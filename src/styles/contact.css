@@ -1,0 +1,245 @@
+/* ============ PAGE CONTACT GLOBAL ============ */
+.contact-page {
+    background-color: #F4F9FB;
+    padding: 120px 24px 60px; /* Padding top pour la navbar */
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+
+/* ============ CARTES ============ */
+.contact-cards-container {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr; /* Le formulaire est un peu plus large */
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.contact-card {
+    background: white;
+    padding: 40px;
+    border-radius: 25px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 150, 199, 0.1);
+}
+
+.contact-card h2 {
+    font-size: 1.8rem;
+    color: var(--primary-dark);
+    margin: 0 0 10px 0;
+}
+
+.card-desc {
+    color: #6C757D;
+    font-size: 1rem;
+    margin-bottom: 30px;
+}
+
+/* --- Liste des coordonnées (Gauche) --- */
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.icon-box {
+    width: 50px;
+    height: 50px;
+    background: rgba(0, 150, 199, 0.1);
+    color: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.info-item h4 {
+    color: var(--primary-dark);
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+}
+
+.info-item p {
+    color: #5A6B7C;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* --- Formulaire (Droite) --- */
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+.input-group {
+    position: relative;
+    width: 100%;
+}
+
+/* Icône dans l'input */
+.input-group i {
+    position: absolute;
+    left: 15px;
+    top: 16px; /* Ajusté pour être au centre de l'input */
+    color: #A0AEC0;
+    font-size: 1.1rem;
+}
+
+.input-group textarea + i {
+    top: 16px; /* Pour le textarea */
+}
+
+/* Champs de saisie */
+.input-group input,
+.input-group textarea {
+    width: 100%;
+    padding: 15px 15px 15px 45px; /* Padding à gauche pour l'icône */
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--text);
+    background: #F8FAFC;
+    transition: all 0.3s ease;
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(0, 150, 199, 0.1);
+}
+
+.input-group textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+/* Bouton Envoyer */
+.btn-submit {
+    background: var(--primary);
+    color: white;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+.btn-submit:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 150, 199, 0.3);
+}
+
+/* ============ BANNIÈRE DU BAS ============ */
+.contact-bottom-banner {
+    background: #E6F4F8; /* Bleu très clair */
+    border-radius: 20px;
+    padding: 30px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.banner-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.banner-item i {
+    font-size: 1.8rem;
+    color: var(--primary);
+}
+
+.banner-item h4 {
+    color: var(--primary-dark);
+    margin: 0 0 5px 0;
+    font-size: 1rem;
+}
+
+.banner-item p {
+    color: #5A6B7C;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.banner-signature h3 {
+    font-family: 'Brush Script MT', cursive, sans-serif; /* Police manuscrite */
+    font-size: 1.8rem;
+    color: var(--primary-dark);
+    margin: 0;
+    text-align: right;
+    line-height: 1.2;
+    transform: rotate(-5deg); /* Effet manuscrit */
+}
+
+.banner-signature i {
+    color: var(--primary);
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1024px) {
+    .contact-cards-container {
+        grid-template-columns: 1fr; /* On empile les cartes */
+    }
+    .contact-title {
+        font-size: 3rem;
+    }
+}
+
+@media (max-width: 900px) {
+    .contact-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    .contact-line {
+        margin: 0 auto;
+    }
+    .contact-header-image img {
+        max-width: 300px;
+    }
+    .contact-bottom-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .banner-signature h3 {
+        text-align: left;
+        transform: none;
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        flex-direction: column; /* Nom et Email l'un sous l'autre */
+    }
+    .contact-card {
+        padding: 25px;
+    }
+}

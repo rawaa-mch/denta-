@@ -1,0 +1,30 @@
+/* Import des icônes Bootstrap */
+@import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css');
+
+/* Variables globales */
+:root {
+    --primary: #00bfff;
+    --primary-dark: #07295e;
+    --text: #1B263B;
+    --shadow: 0 2px 20px rgba(0, 150, 199, 0.08);
+}
+
+/* Reset de base */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background-color: #F4F9FB;
+    color: var(--text);
+    overflow-x: hidden;
+}
+
+/* Les liens par défaut */
+a {
+    text-decoration: none;
+    color: inherit;
+}

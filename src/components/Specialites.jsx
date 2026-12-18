@@ -1,0 +1,126 @@
+// src/components/Specialites.jsx
+import { useEffect, useRef } from 'react';
+import '../styles/specialite.css';
+
+// Importation des images
+import facette from '../assets/facette.jfif';
+import blanchiment from '../assets/blanchiment.jfif';
+import invisalign from '../assets/Invisalign.jpg';
+import occlusodontie from '../assets/occlusodontie.jpg';
+import soins from '../assets/soins.jpg';
+
+function Specialites() {
+  const trackRef = useRef(null);
+  const groupRef = useRef(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const originalGroup = groupRef.current;
+    if (!track || !originalGroup) return;
+
+    // 1. Cloner le groupe pour l'effet infini
+    const clone = originalGroup.cloneNode(true);
+    track.appendChild(clone);
+
+    let position = 0;
+    const vitesse = 1;
+
+    // 2. Lancer l'animation
+    const interval = setInterval(() => {
+      position -= vitesse;
+      // Si on a défilé de la longueur d'un groupe, on remet à 0
+      if (Math.abs(position) >= originalGroup.offsetWidth) {
+        position = 0;
+      }
+      track.style.transform = `translateX(${position}px)`;
+    }, 16);
+
+    // 3. Nettoyer l'intervalle quand le composant est démonté
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <section id="specialites" className="specialties-section">
+      
+      {/* En-tête */}
+      <div className="specialties-header">
+        <div className="line"></div>
+        <h2 className="specialties-title">Nos Spécialités</h2>
+        <div className="line"></div>
+      </div>
+      <p className="specialties-subtitle">
+        Une expertise complète pour prendre soin de votre sourire à Casablanca.
+      </p>
+
+      {/* Carrousel */}
+      <div className="marquee-wrapper">
+        <div className="marquee-track" ref={trackRef}>
+          
+          {/* Groupe original de cartes */}
+          <div className="marquee-group" ref={groupRef}>
+            
+            {/* Carte 1 : Facettes */}
+            <div className="specialty-card">
+              <div className="card-image-wrapper">
+                <img src={facette} alt="Facettes Dentaires" />
+              </div>
+              <div className="card-content">
+                <h3>Facettes</h3>
+                <p>Un sourire harmonieux grâce à une esthétique dentaire personnalisée.</p>
+              </div>
+            </div>
+
+            {/* Carte 2 : Blanchiment */}
+            <div className="specialty-card">
+              <div className="card-image-wrapper">
+                <img src={blanchiment} alt="Blanchiment Dentaire" />
+              </div>
+              <div className="card-content">
+                <h3>Blanchiment</h3>
+                <p>Retrouvez un sourire lumineux grâce à un éclaircissement dentaire.</p>
+              </div>
+            </div>
+
+            {/* Carte 3 : Invisalign */}
+            <div className="specialty-card">
+              <div className="card-image-wrapper">
+                <img src={invisalign} alt="Invisalign" />
+              </div>
+              <div className="card-content">
+                <h3>Invisalign</h3>
+                <p>Alignez vos dents progressivement avec des gouttières transparentes.</p>
+              </div>
+            </div>
+
+            {/* Carte 4 : Occlusodontie */}
+            <div className="specialty-card">
+              <div className="card-image-wrapper">
+                <img src={occlusodontie} alt="Occlusodontie" />
+              </div>
+              <div className="card-content">
+                <h3>Occlusodontie</h3>
+                <p>Améliorez l'équilibre de votre mâchoire et le confort de votre occlusion.</p>
+              </div>
+            </div>
+
+            {/* Carte 5 : Soins Courants */}
+            <div className="specialty-card">
+              <div className="card-image-wrapper">
+                <img src={soins} alt="Soins Courants" />
+              </div>
+              <div className="card-content">
+                <h3>Soins Courants</h3>
+                <p>Préservez votre santé bucco-dentaire grâce à des soins adaptés.</p>
+              </div>
+            </div>
+
+          </div>
+          {/* Fin du groupe original */}
+          
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default Specialites;

@@ -8,15 +8,16 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
 
-function Dashboard() {
+function DashboardRoute() {
   const session = JSON.parse(localStorage.getItem('session') || 'null');
 
   if (session?.role !== 'admin') {
     return <Navigate to="/login" replace />;
   }
 
-  return <div style={{padding: '150px 20px', textAlign: 'center'}}><h1>Tableau de bord (En construction)</h1></div>;
+  return <Dashboard />;
 }
 
 function App() {
@@ -31,7 +32,7 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<DashboardRoute />} />
       </Routes>
       
       <Footer />

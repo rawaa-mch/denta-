@@ -21,10 +21,288 @@ body {
     background-color: #F4F9FB;
     color: var(--text);
     overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Les liens par défaut */
 a {
     text-decoration: none;
     color: inherit;
+}
+
+/* ============ MODE SOMBRE (DARK MODE) ============ */
+body.dark {
+    background-color: #0b1622;
+    color: #e6eef5;
+}
+
+/* Navbar */
+body.dark .navbar {
+    background-color: #132234;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+body.dark .navbar-links {
+    background-color: #132234;
+}
+
+body.dark .nav-link,
+body.dark .user-greeting {
+    color: #e6eef5;
+}
+
+body.dark .nav-link:hover,
+body.dark .nav-link.active {
+    color: var(--primary);
+}
+
+body.dark .navbar-toggle span {
+    background-color: #e6eef5;
+}
+
+body.dark .btn-theme {
+    background-color: #1c3148;
+    border-color: #2c4663;
+    color: #ffd166;
+}
+
+body.dark .btn-theme:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+/* Hero */
+body.dark .hero-badge {
+    background-color: #132a40;
+}
+
+body.dark .hero-title,
+body.dark .btn-hero-play {
+    color: #ffffff;
+}
+
+body.dark .hero-desc {
+    color: #b7c6d6;
+}
+
+body.dark .play-icon {
+    background-color: #132234;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Spécialités */
+body.dark .specialties-section {
+    background-color: #0b1622;
+}
+
+body.dark .specialties-title,
+body.dark .card-content h3 {
+    color: #ffffff;
+}
+
+body.dark .specialties-subtitle,
+body.dark .card-content p {
+    color: #b7c6d6;
+}
+
+body.dark .specialty-card {
+    background-color: #132234;
+    border-color: #21364f;
+}
+
+/* Page À propos */
+body.dark .about-page {
+    background-color: #0b1622;
+}
+
+body.dark .about-title,
+body.dark .story-text h2,
+body.dark .team-header h2,
+body.dark .team-info h3 {
+    color: #ffffff;
+}
+
+body.dark .about-subtitle,
+body.dark .story-text p,
+body.dark .stat-label,
+body.dark .detail-item {
+    color: #b7c6d6;
+}
+
+body.dark .team-card {
+    background-color: #132234;
+}
+
+body.dark .team-details {
+    border-top-color: #21364f;
+}
+
+/* Page Contact */
+body.dark .contact-page {
+    background-color: #0b1622;
+}
+
+body.dark .contact-card {
+    background-color: #132234;
+    border-color: #21364f;
+}
+
+body.dark .contact-card h2,
+body.dark .info-item h4,
+body.dark .banner-item h4,
+body.dark .banner-signature h3 {
+    color: #ffffff;
+}
+
+body.dark .card-desc,
+body.dark .info-item p,
+body.dark .banner-item p {
+    color: #b7c6d6;
+}
+
+body.dark .input-group input,
+body.dark .input-group textarea {
+    background-color: #0f1d2d;
+    border-color: #28415c;
+    color: #e6eef5;
+}
+
+body.dark .input-group input:focus,
+body.dark .input-group textarea:focus {
+    background-color: #13263b;
+    border-color: var(--primary);
+}
+
+body.dark .contact-bottom-banner {
+    background-color: #132a40;
+}
+
+/* Pages Login / Register */
+body.dark .auth-page {
+    background-color: #0b1622;
+}
+
+body.dark .auth-card {
+    background-color: #132234;
+}
+
+body.dark .auth-title,
+body.dark .auth-input-group label {
+    color: #ffffff;
+}
+
+body.dark .auth-subtitle,
+body.dark .auth-switch {
+    color: #b7c6d6;
+}
+
+body.dark .auth-input-group input {
+    background-color: #0f1d2d;
+    border-color: #28415c;
+    color: #e6eef5;
+}
+
+body.dark .auth-input-group input:focus {
+    background-color: #13263b;
+    border-color: var(--primary);
+}
+
+/* Dashboard */
+body.dark .dashboard-page {
+    background-color: #0b1622;
+    color: #e6eef5;
+}
+
+body.dark .dashboard-sidebar,
+body.dark .dashboard-panel,
+body.dark .dashboard-stat-card,
+body.dark .records-heading,
+body.dark .records-patient-card,
+body.dark .records-content,
+body.dark .records-tabs,
+body.dark .records-patient-select,
+body.dark .appointment-side-panel,
+body.dark .schedule-column-heading,
+body.dark .appointment-modal,
+body.dark .inventory-summary,
+body.dark .inventory-panel,
+body.dark .inventory-search,
+body.dark .calendar-view-switch button.is-selected,
+body.dark .odontogram-scroll {
+    background: #132234;
+    border-color: #21364f;
+    color: #e6eef5;
+}
+
+body.dark .section-heading h1,
+body.dark .records-heading h1,
+body.dark .records-panel-heading h2,
+body.dark .dashboard-panel-heading h2,
+body.dark .dashboard-stat-card > strong,
+body.dark .revenue-total,
+body.dark .records-patient-info h2,
+body.dark .records-patient-detail strong,
+body.dark .appointment-patient strong,
+body.dark .patient-info strong,
+body.dark .dashboard-table td:first-child,
+body.dark .sidebar-help strong {
+    color: #ffffff;
+}
+
+body.dark .dashboard-nav-link,
+body.dark .records-tab,
+body.dark .dashboard-table td,
+body.dark .appointment-row time,
+body.dark .records-patient-select select {
+    color: #c2d1e0;
+}
+
+body.dark .dashboard-nav-link:hover,
+body.dark .dashboard-nav-link.is-active,
+body.dark .records-tab.is-active {
+    background: #1b3650;
+    color: var(--primary);
+}
+
+body.dark .dashboard-table th,
+body.dark .inventory-table th,
+body.dark .calendar-view-switch,
+body.dark .modal-close {
+    background: #0f1d2d;
+    border-color: #21364f;
+    color: #b7c6d6;
+}
+
+body.dark .dashboard-table td,
+body.dark .appointment-row,
+body.dark .patient-row,
+body.dark .sidebar-help {
+    border-color: #21364f;
+}
+
+body.dark .odontogram-type,
+body.dark .records-count {
+    background: #1c3148;
+    color: #c2d1e0;
+}
+
+body.dark .schedule-column-heading.is-current-day {
+    background: #1b3650;
+    color: var(--primary);
+}
+
+body.dark .inventory-quantity-control > button {
+    background: #0f1d2d;
+    border-color: #28415c;
+    color: #e6eef5;
+}
+
+/* Footer */
+body.dark .footer {
+    background-color: #061322;
+}
+
+body.dark .footer-wave path {
+    fill: #061322;
 }

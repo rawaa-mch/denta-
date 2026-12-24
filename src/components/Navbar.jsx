@@ -1,11 +1,28 @@
 // src/components/Navbar.jsx
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import '../styles/nav.css';
 import logo from '../assets/logo.png';
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // État du mode sombre (Dark / Light), sauvegardé dans localStorage
+  const [darkMode, setDarkMode] = useState(
+    localStorage.getItem('theme') === 'dark'
+  );
+
+  // À chaque changement de darkMode, on ajoute ou retire la classe "dark" sur <body>
+  useEffect(() => {
+    if (darkMode) {
+      document.body.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.body.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [darkMode]);
+
   const navigate = useNavigate();
   const location = useLocation();
   const savedSession = localStorage.getItem('session');
@@ -37,6 +54,17 @@ function Navbar() {
         </ul>
 
         <div className="navbar-actions">
+          {/* Bouton pour changer entre mode clair et mode sombre */}
+          <button
+            type="button"
+            className="btn-theme"
+            onClick={() => setDarkMode(!darkMode)}
+            title={darkMode ? 'Mode clair' : 'Mode sombre'}
+            aria-label={darkMode ? 'Activer le mode clair' : 'Activer le mode sombre'}
+          >
+            <i className={darkMode ? 'bi bi-sun-fill' : 'bi bi-moon-fill'}></i>
+          </button>
+
           {session ? (
             // Si connecté
             <>

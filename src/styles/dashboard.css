@@ -948,21 +948,60 @@
 }
 
 .patients-table td:first-child {
-    min-width: 180px;
+    min-width: 190px;
+}
+
+.patient-table-name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.patient-table-name > div,
+.patient-age-cell {
+    display: grid;
+    gap: 2px;
+}
+
+.patient-table-name strong,
+.patient-age-cell strong {
+    color: #34465e;
+    font-weight: 650;
+}
+
+.patient-table-meta,
+.patient-age-cell span {
+    color: #8290a4;
+    font-size: 0.68rem;
+    font-weight: 500;
 }
 
 .patients-table-avatar {
     display: inline-grid;
-    margin-right: 9px;
+    margin-right: 0;
     vertical-align: middle;
 }
 
-.patients-table td:nth-child(2),
-.patients-table td:nth-child(3) {
+.badge-danger {
+    color: #c34e53;
+    background: #ffeded;
+}
+
+.allergy-none {
+    color: #8995a5;
+    font-size: 0.72rem;
+}
+
+.text-allergy-alert {
+    color: #c34e53 !important;
+}
+
+.patients-table td:nth-child(3),
+.patients-table td:nth-child(4) {
     color: #718096;
 }
 
-.patients-table td:nth-child(3) {
+.patients-table td:nth-child(4) {
     text-transform: none;
 }
 
@@ -1004,6 +1043,13 @@
     margin: 7px 0 0;
     color: #8290a4;
     font-size: 0.82rem;
+}
+
+.records-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 .records-patient-select {
@@ -1865,6 +1911,41 @@
     box-shadow: 0 20px 70px rgba(15, 35, 62, 0.24);
 }
 
+.patient-modal {
+    width: min(100%, 540px);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.readonly-age-input {
+    background: #f4f8fb !important;
+    color: #087da5 !important;
+    font-weight: 700 !important;
+}
+
+.birth-date-group {
+    display: grid;
+    gap: 8px;
+}
+
+.birth-date-label {
+    color: #485a72;
+    font-size: 0.75rem;
+    font-weight: 650;
+}
+
+.birth-date-row {
+    display: grid;
+    grid-template-columns: 0.85fr 1.35fr 1fr;
+    gap: 10px;
+}
+
+@media (max-width: 520px) {
+    .birth-date-row {
+        grid-template-columns: 1fr;
+    }
+}
+
 .appointment-modal-heading {
     display: flex;
     justify-content: space-between;
@@ -2595,6 +2676,12 @@
     font-size: 0.67rem;
 }
 
+.inventory-table-footer .pagination-bar {
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+}
+
 .inventory-modal {
     max-height: calc(100vh - 40px);
     overflow-y: auto;
@@ -2709,6 +2796,34 @@
     margin: 0;
     color: #c34e53;
     font-size: 0.75rem;
+}
+
+.delete-success-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 15px;
+    border: 1px solid #b7e4c7;
+    border-radius: 10px;
+    background: #e9f9f0;
+    color: #166534;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.delete-success-banner > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.delete-success-close {
+    border: 0;
+    background: transparent;
+    color: #166534;
+    font-size: 1rem;
+    cursor: pointer;
 }
 
 .confirm-modal-message {
@@ -2846,5 +2961,157 @@
 @media (max-width: 420px) {
     .appointment-form-row {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .records-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .records-actions {
+        width: 100%;
+    }
+
+    .records-actions .dashboard-primary-button,
+    .records-patient-select {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+/* ============ EXPORT PDF DU DOSSIER MÉDICAL ============ */
+.print-record-sheet {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    body,
+    body.dark {
+        background: #ffffff !important;
+        color: #1b263b !important;
+    }
+
+    .navbar,
+    .footer,
+    .dashboard-sidebar,
+    .dashboard-mobile-heading,
+    .records-heading,
+    .records-patient-card,
+    .records-tabs,
+    .records-content {
+        display: none !important;
+    }
+
+    .dashboard-page,
+    body.dark .dashboard-page {
+        min-height: auto;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+
+    .dashboard-layout {
+        display: block !important;
+        max-width: 100% !important;
+    }
+
+    .print-record-sheet {
+        display: block !important;
+        color: #1b263b;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .print-record-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+        border-bottom: 2px solid #087da5;
+    }
+
+    .print-record-header strong {
+        font-size: 16px;
+        color: #102b56;
+    }
+
+    .print-record-header p {
+        margin: 3px 0 0;
+        color: #53647b;
+        font-size: 11px;
+    }
+
+    .print-record-meta {
+        text-align: right;
+    }
+
+    .print-record-section {
+        margin-bottom: 18px;
+        page-break-inside: avoid;
+    }
+
+    .print-record-section h3 {
+        margin: 0 0 8px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid #d9e2ec;
+        color: #102b56;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .print-patient-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 18px;
+    }
+
+    .print-patient-grid span {
+        color: #53647b;
+    }
+
+    .print-patient-allergies {
+        grid-column: 1 / -1;
+    }
+
+    .print-record-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+
+    .print-record-table th,
+    .print-record-table td {
+        padding: 7px 9px;
+        border: 1px solid #d9e2ec;
+        text-align: left;
+    }
+
+    .print-record-table th {
+        background: #f4f8fb !important;
+        color: #102b56;
+        font-weight: 700;
+    }
+
+    .print-empty-note,
+    .print-prescription-item {
+        margin: 4px 0;
+        color: #33465f;
+    }
+
+    .print-docs-list {
+        margin: 4px 0 0;
+        padding-left: 18px;
+    }
+
+    .print-docs-list li {
+        margin-bottom: 4px;
     }
 }

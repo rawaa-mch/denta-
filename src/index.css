@@ -341,6 +341,32 @@ body.dark .appointment-modal select {
     color: #e6eef5;
 }
 
+body.dark .appointment-modal .readonly-age-input {
+    background: #0b1622 !important;
+    color: var(--primary) !important;
+}
+
+body.dark .patient-table-name strong,
+body.dark .patient-age-cell strong,
+body.dark .birth-date-label {
+    color: #ffffff;
+}
+
+body.dark .patient-table-meta,
+body.dark .patient-age-cell span,
+body.dark .allergy-none {
+    color: #9bb0c6;
+}
+
+body.dark .badge-danger {
+    background: #3a1a1f;
+    color: #ff8787;
+}
+
+body.dark .text-allergy-alert {
+    color: #ff8787 !important;
+}
+
 /* Footer */
 body.dark .footer {
     background-color: #061322;

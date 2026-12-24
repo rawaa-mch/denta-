@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import '../styles/dashboard.css';
 
 const navigation = [
@@ -10,11 +10,22 @@ const navigation = [
   { id: 'inventory', label: 'Gestion du stock', icon: 'bi-box-seam' },
 ];
 
-const patients = [
-  { initials: 'SB', name: 'Sara Bennani', detail: 'Dernière visite : 18 déc. 2026', status: 'Actif' },
-  { initials: 'YA', name: 'Youssef Amrani', detail: 'Dernière visite : 17 déc. 2026', status: 'Actif' },
-  { initials: 'NK', name: 'Nadia Kabbaj', detail: 'Nouveau patient', status: 'Nouveau' },
-  { initials: 'OM', name: 'Omar Mansouri', detail: 'Dernière visite : 15 déc. 2026', status: 'Actif' },
+// Liste vide : les patients sont ajoutés manuellement par l'utilisateur
+const initialPatients = [];
+
+const initialInvoices = [
+  { id: 1, ref: 'FAC-2026-084', patient: 'Sara Bennani', amount: '650 DH', status: 'Payée' },
+  { id: 2, ref: 'FAC-2026-083', patient: 'Youssef Amrani', amount: '1 200 DH', status: 'En attente' },
+  { id: 3, ref: 'FAC-2026-082', patient: 'Omar Mansouri', amount: '400 DH', status: 'Payée' },
+  { id: 4, ref: 'FAC-2026-081', patient: 'Lina Alaoui', amount: '900 DH', status: 'Payée' },
+  { id: 5, ref: 'FAC-2026-080', patient: 'Mehdi Fassi', amount: '550 DH', status: 'En attente' },
+  { id: 6, ref: 'FAC-2026-079', patient: 'Imane Berrada', amount: '750 DH', status: 'Payée' },
+  { id: 7, ref: 'FAC-2026-078', patient: 'Amine Tazi', amount: '1 500 DH', status: 'Payée' },
+  { id: 8, ref: 'FAC-2026-077', patient: 'Salma Idrissi', amount: '350 DH', status: 'Payée' },
+  { id: 9, ref: 'FAC-2026-076', patient: 'Adam Chraibi', amount: '800 DH', status: 'En attente' },
+  { id: 10, ref: 'FAC-2026-075', patient: 'Kenza Zniber', amount: '600 DH', status: 'Payée' },
+  { id: 11, ref: 'FAC-2026-074', patient: 'Hamza Benjelloun', amount: '950 DH', status: 'Payée' },
+  { id: 12, ref: 'FAC-2026-073', patient: 'Nadia Kabbaj', amount: '450 DH', status: 'En attente' },
 ];
 
 const appointments = [
@@ -23,31 +34,6 @@ const appointments = [
   { time: '12:00', patient: 'Nadia Kabbaj', treatment: 'Première visite', status: 'Confirmé' },
   { time: '14:30', patient: 'Omar Mansouri', treatment: 'Contrôle', status: 'Confirmé' },
 ];
-
-const sectionContent = {
-  patients: {
-    eyebrow: 'VOTRE CABINET',
-    title: 'Gestion des patients',
-    description: 'Consultez les patients et retrouvez rapidement leurs informations.',
-    action: 'Ajouter un patient',
-    icon: 'bi-person-plus',
-    columns: ['Patient', 'Informations', 'Statut'],
-    rows: patients.map((patient) => [patient.name, patient.detail, patient.status]),
-  },
-  billing: {
-    eyebrow: 'FINANCES',
-    title: 'Facturation et paiements',
-    description: 'Suivez les factures, les paiements reçus et les montants restants.',
-    action: 'Créer une facture',
-    icon: 'bi-file-earmark-plus',
-    columns: ['Référence', 'Patient', 'Montant', 'Statut'],
-    rows: [
-      ['FAC-2026-084', 'Sara Bennani', '650 DH', 'Payée'],
-      ['FAC-2026-083', 'Youssef Amrani', '1 200 DH', 'En attente'],
-      ['FAC-2026-082', 'Omar Mansouri', '400 DH', 'Payée'],
-    ],
-  },
-};
 
 const revenuePoints = '0,76 48,66 96,72 144,44 192,52 240,30 288,42 336,14';
 const initialInventory = [
@@ -58,6 +44,11 @@ const initialInventory = [
   { id: 5, name: 'Composite dentaire', type: 'Matériel dentaire', sku: 'DNT-98120', supplier: 'K24', quantity: 18, minimum: 6, unit: 'unités', unitPrice: 210 },
   { id: 6, name: 'Aiguilles dentaires', type: 'Matériel dentaire', sku: 'DNT-98119', supplier: 'Barone LLC.', quantity: 30, minimum: 10, unit: 'boîtes', unitPrice: 55 },
   { id: 7, name: 'Paracétamol', type: 'Médicaments', sku: 'DNT-98118', supplier: 'PharmaDent', quantity: 5, minimum: 8, unit: 'boîtes', unitPrice: 32 },
+  { id: 8, name: 'Compresses stériles', type: 'Matériel dentaire', sku: 'DNT-98117', supplier: 'Dentalku', quantity: 40, minimum: 15, unit: 'boîtes', unitPrice: 28 },
+  { id: 9, name: 'Ciment dentaire', type: 'Matériel dentaire', sku: 'DNT-98116', supplier: 'K24', quantity: 12, minimum: 4, unit: 'unités', unitPrice: 175 },
+  { id: 10, name: 'Gel fluoré', type: 'Médicaments', sku: 'DNT-98115', supplier: 'PharmaDent', quantity: 16, minimum: 5, unit: 'tubes', unitPrice: 90 },
+  { id: 11, name: 'Miroirs dentaires', type: 'Matériel dentaire', sku: 'DNT-98114', supplier: 'Barone LLC.', quantity: 22, minimum: 8, unit: 'unités', unitPrice: 45 },
+  { id: 12, name: 'Brosses à polir', type: 'Matériel dentaire', sku: 'DNT-98113', supplier: 'Dentalku', quantity: 14, minimum: 6, unit: 'boîtes', unitPrice: 60 },
 ];
 const appointmentColors = ['blue', 'purple', 'green', 'orange'];
 const initialSchedule = [
@@ -95,10 +86,220 @@ const sameDay = (first, second) =>
   && first.getMonth() === second.getMonth()
   && first.getDate() === second.getDate();
 
+// ============ COMPOSANT SIMPLE : BARRE DE PAGINATION ============
+function PaginationBar({ page, totalItems, itemsPerPage, onPageChange, onItemsPerPageChange }) {
+  // Nombre total de pages (minimum 1)
+  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+  const start = totalItems === 0 ? 0 : (page - 1) * itemsPerPage + 1;
+  const end = Math.min(page * itemsPerPage, totalItems);
+
+  return (
+    <div className="pagination-bar">
+      {/* Choix du nombre d'éléments par page : 10, 25 ou 50 */}
+      <label className="pagination-size">
+        Afficher
+        <select
+          value={itemsPerPage}
+          onChange={(event) => onItemsPerPageChange(Number(event.target.value))}
+        >
+          <option value={10}>10</option>
+          <option value={25}>25</option>
+          <option value={50}>50</option>
+        </select>
+        éléments / page
+      </label>
+
+      <span>Affichage de {start} à {end} sur {totalItems}</span>
+
+      {/* Boutons Précédent / Suivant */}
+      <div className="pagination-controls">
+        <button
+          type="button"
+          className="pagination-btn"
+          disabled={page <= 1}
+          onClick={() => onPageChange(page - 1)}
+        >
+          <i className="bi bi-chevron-left"></i> Précédent
+        </button>
+        <span className="pagination-page-info">Page {page} / {totalPages}</span>
+        <button
+          type="button"
+          className="pagination-btn"
+          disabled={page >= totalPages}
+          onClick={() => onPageChange(page + 1)}
+        >
+          Suivant <i className="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ============ COMPOSANT SIMPLE : MODAL DE CONFIRMATION ============
+function ConfirmDeleteModal({ itemName, itemType, onCancel, onConfirm }) {
+  return (
+    <div
+      className="appointment-modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onCancel();
+      }}
+    >
+      <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div className="appointment-modal-heading">
+          <div>
+            <p className="dashboard-eyebrow">CONFIRMATION</p>
+            <h2 id="delete-modal-title">Confirmer la suppression</h2>
+          </div>
+          <button type="button" className="modal-close" aria-label="Fermer" onClick={onCancel}>
+            <i className="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        {/* Message explicite avant suppression */}
+        <p className="confirm-modal-message">
+          Voulez-vous vraiment supprimer {itemType} <strong>« {itemName} »</strong> ?
+        </p>
+
+        <div className="confirm-modal-warning">
+          <i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          Attention : cette action est définitive et ne peut pas être annulée.
+        </div>
+
+        <div className="appointment-form-actions">
+          <button type="button" className="calendar-today" onClick={onCancel}>
+            Annuler
+          </button>
+          <button type="button" className="btn-confirm-delete" onClick={onConfirm}>
+            <i className="bi bi-trash" aria-hidden="true"></i>
+            Oui, supprimer
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function Dashboard() {
   const [activeSection, setActiveSection] = useState('overview');
   const [inventoryItems, setInventoryItems] = useState(initialInventory);
+
+  // Patients chargés depuis localStorage (liste vide au départ)
+  const [patientItems, setPatientItems] = useState(() => {
+    const saved = localStorage.getItem('patients');
+    return saved ? JSON.parse(saved) : initialPatients;
+  });
+  const [patientFormOpen, setPatientFormOpen] = useState(false);
+
+  const [invoiceItems, setInvoiceItems] = useState(initialInvoices);
+
+  // Sauvegarder automatiquement les patients dans localStorage
+  useEffect(() => {
+    localStorage.setItem('patients', JSON.stringify(patientItems));
+  }, [patientItems]);
+
+  // États simples pour la pagination (Patients et Facturation)
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  // États simples pour la suppression + message de confirmation
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [successMessage, setSuccessMessage] = useState('');
+
+  // Ajouter un patient manuellement depuis la modal
+  const addPatient = (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get('name').trim();
+    const detail = formData.get('detail').trim() || 'Nouveau patient';
+    const status = formData.get('status');
+    if (!name) return;
+
+    const initials = name
+      .split(' ')
+      .filter(Boolean)
+      .map((mot) => mot[0].toUpperCase())
+      .join('')
+      .slice(0, 2);
+
+    const newPatient = {
+      id: Date.now(),
+      initials,
+      name,
+      detail,
+      status,
+    };
+
+    setPatientItems([...patientItems, newPatient]);
+    setPatientFormOpen(false);
+    setSuccessMessage(`Le patient « ${name} » a bien été ajouté.`);
+  };
+
   const lowStockCount = inventoryItems.filter((item) => item.quantity > 0 && item.quantity <= item.minimum).length;
+
+  // Quand on change de section dans le menu, on revient à la page 1
+  const changeSection = (sectionId) => {
+    setActiveSection(sectionId);
+    setCurrentPage(1);
+    setSuccessMessage('');
+  };
+
+  // Quand on change le nombre d'éléments par page (10, 25 ou 50)
+  const handleItemsPerPageChange = (value) => {
+    setItemsPerPage(value);
+    setCurrentPage(1);
+  };
+
+  // Confirmer la suppression dans la modal
+  const confirmDelete = () => {
+    if (!itemToDelete) return;
+
+    if (itemToDelete.section === 'patients') {
+      const updated = patientItems.filter((p) => p.id !== itemToDelete.id);
+      setPatientItems(updated);
+      const maxPage = Math.max(1, Math.ceil(updated.length / itemsPerPage));
+      if (currentPage > maxPage) setCurrentPage(maxPage);
+      setSuccessMessage(`Le patient « ${itemToDelete.name} » a bien été supprimé.`);
+    } else if (itemToDelete.section === 'billing') {
+      const updated = invoiceItems.filter((f) => f.id !== itemToDelete.id);
+      setInvoiceItems(updated);
+      const maxPage = Math.max(1, Math.ceil(updated.length / itemsPerPage));
+      if (currentPage > maxPage) setCurrentPage(maxPage);
+      setSuccessMessage(`La facture « ${itemToDelete.name} » a bien été supprimée.`);
+    }
+
+    setItemToDelete(null); // Fermer la modal
+  };
+
+  const sectionContent = {
+    patients: {
+      eyebrow: 'VOTRE CABINET',
+      title: 'Gestion des patients',
+      description: 'Consultez les patients et retrouvez rapidement leurs informations.',
+      action: 'Ajouter un patient',
+      icon: 'bi-person-plus',
+      columns: ['Patient', 'Informations', 'Statut', 'Actions'],
+      itemType: 'le patient',
+      rows: patientItems.map((patient) => ({
+        id: patient.id,
+        name: patient.name,
+        cells: [patient.name, patient.detail, patient.status],
+      })),
+    },
+    billing: {
+      eyebrow: 'FINANCES',
+      title: 'Facturation et paiements',
+      description: 'Suivez les factures, les paiements reçus et les montants restants.',
+      action: 'Créer une facture',
+      icon: 'bi-file-earmark-plus',
+      columns: ['Référence', 'Patient', 'Montant', 'Statut', 'Actions'],
+      itemType: 'la facture',
+      rows: invoiceItems.map((invoice) => ({
+        id: invoice.id,
+        name: invoice.ref,
+        cells: [invoice.ref, invoice.patient, invoice.amount, invoice.status],
+      })),
+    },
+  };
 
   const renderOverview = () => (
     <>
@@ -189,9 +390,9 @@ function Dashboard() {
             <h2>Patients récents</h2>
             <p>Les dernières activités de vos patients</p>
           </div>
-          <button className="text-button" onClick={() => setActiveSection('patients')}>Voir tous les patients <i className="bi bi-arrow-right" aria-hidden="true"></i></button>
+          <button className="text-button" onClick={() => changeSection('patients')}>Voir tous les patients <i className="bi bi-arrow-right" aria-hidden="true"></i></button>
         </div>
-        <PatientList />
+        <PatientList items={patientItems.slice(0, 4)} />
       </section>
     </>
   );
@@ -201,7 +402,7 @@ function Dashboard() {
       return <AppointmentCalendar />;
     }
     if (activeSection === 'records') {
-      return <MedicalRecords />;
+      return <MedicalRecords patients={patientItems} />;
     }
     if (activeSection === 'inventory') {
       return <InventoryManagement inventory={inventoryItems} onInventoryChange={setInventoryItems} />;
@@ -209,6 +410,11 @@ function Dashboard() {
 
     const section = sectionContent[activeSection];
     if (!section) return renderOverview();
+
+    // Calcul simple des lignes à afficher selon la page actuelle
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const visibleRows = section.rows.slice(startIndex, endIndex);
 
     return (
       <section className="dashboard-panel section-panel">
@@ -218,28 +424,130 @@ function Dashboard() {
             <h1>{section.title}</h1>
             <p>{section.description}</p>
           </div>
-          <button className="dashboard-primary-button">
+          <button
+            className="dashboard-primary-button"
+            onClick={() => {
+              if (activeSection === 'patients') setPatientFormOpen(true);
+            }}
+          >
             <i className={`bi ${section.icon}`} aria-hidden="true"></i>
             {section.action}
           </button>
         </div>
+
+        {/* Message de confirmation affiché après une suppression */}
+        {successMessage && (
+          <div className="delete-success-banner" role="status">
+            <span><i className="bi bi-check-circle-fill" aria-hidden="true"></i>{successMessage}</span>
+            <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => setSuccessMessage('')}>
+              <i className="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+          </div>
+        )}
+
         <div className="dashboard-table-wrap">
           <table className="dashboard-table">
             <thead><tr>{section.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
             <tbody>
-              {section.rows.map((row) => (
-                <tr key={row[0]}>
-                  {row.map((cell, index) => (
-                    <td key={`${row[0]}-${index}`}>
-                      {index === row.length - 1 ? <span className={`table-badge ${cell === 'Nouveau' || cell === 'En attente' || cell === 'Stock faible' ? 'badge-warning' : 'badge-success'}`}>{cell}</span> : cell}
+              {visibleRows.map((row) => (
+                <tr key={row.id}>
+                  {row.cells.map((cell, index) => (
+                    <td key={`${row.id}-${index}`}>
+                      {index === row.cells.length - 1 ? <span className={`table-badge ${cell === 'Nouveau' || cell === 'En attente' || cell === 'Stock faible' ? 'badge-warning' : 'badge-success'}`}>{cell}</span> : cell}
                     </td>
                   ))}
+                  <td>
+                    <button
+                      type="button"
+                      className="btn-delete-row"
+                      onClick={() => setItemToDelete({
+                        id: row.id,
+                        name: row.name,
+                        itemType: section.itemType,
+                        section: activeSection,
+                      })}
+                    >
+                      <i className="bi bi-trash" aria-hidden="true"></i> Supprimer
+                    </button>
+                  </td>
                 </tr>
               ))}
+              {visibleRows.length === 0 && (
+                <tr>
+                  <td colSpan={section.columns.length} style={{ textAlign: 'center', padding: '24px' }}>
+                    Aucun élément à afficher.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-        {activeSection === 'patients' && <PatientList compact />}
+
+        {/* Pagination (10, 25 ou 50 éléments par page) */}
+        <PaginationBar
+          page={currentPage}
+          totalItems={section.rows.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={handleItemsPerPageChange}
+        />
+
+        {/* Modal de confirmation avant suppression */}
+        {itemToDelete && (
+          <ConfirmDeleteModal
+            itemName={itemToDelete.name}
+            itemType={itemToDelete.itemType}
+            onCancel={() => setItemToDelete(null)}
+            onConfirm={confirmDelete}
+          />
+        )}
+
+        {/* Modal simple pour ajouter un patient manuellement */}
+        {patientFormOpen && (
+          <div
+            className="appointment-modal-backdrop"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setPatientFormOpen(false);
+            }}
+          >
+            <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="patient-form-title">
+              <div className="appointment-modal-heading">
+                <div>
+                  <p className="dashboard-eyebrow">PATIENTS</p>
+                  <h2 id="patient-form-title">Ajouter un patient</h2>
+                </div>
+                <button type="button" className="modal-close" aria-label="Fermer" onClick={() => setPatientFormOpen(false)}>
+                  <i className="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+              </div>
+              <form onSubmit={addPatient}>
+                <label>
+                  Nom complet
+                  <input name="name" required autoFocus placeholder="Ex. Sara Bennani" />
+                </label>
+                <label>
+                  Informations (visite, téléphone...)
+                  <input name="detail" placeholder="Ex. Dernière visite : 24 déc. 2026" />
+                </label>
+                <label>
+                  Statut
+                  <select name="status" defaultValue="Nouveau">
+                    <option value="Nouveau">Nouveau</option>
+                    <option value="Actif">Actif</option>
+                  </select>
+                </label>
+                <div className="appointment-form-actions">
+                  <button type="button" className="calendar-today" onClick={() => setPatientFormOpen(false)}>
+                    Annuler
+                  </button>
+                  <button type="submit" className="dashboard-primary-button">
+                    <i className="bi bi-person-plus" aria-hidden="true"></i> Enregistrer
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
       </section>
     );
   };
@@ -254,7 +562,7 @@ function Dashboard() {
               <button
                 className={`dashboard-nav-link ${activeSection === item.id ? 'is-active' : ''}`}
                 key={item.id}
-                onClick={() => setActiveSection(item.id)}
+                onClick={() => changeSection(item.id)}
                 aria-current={activeSection === item.id ? 'page' : undefined}
               >
                 <i className={`bi ${item.icon}`} aria-hidden="true"></i>
@@ -272,7 +580,7 @@ function Dashboard() {
         <div className="dashboard-content">
           <div className="dashboard-mobile-heading">
             <span>ESPACE CABINET</span>
-            <select value={activeSection} onChange={(event) => setActiveSection(event.target.value)} aria-label="Choisir une section">
+            <select value={activeSection} onChange={(event) => changeSection(event.target.value)} aria-label="Choisir une section">
               {navigation.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
             </select>
           </div>
@@ -481,11 +789,19 @@ function AppointmentCalendar() {
   );
 }
 
-function PatientList({ compact = false }) {
+function PatientList({ items = [], compact = false }) {
+  if (items.length === 0) {
+    return (
+      <p style={{ color: '#8290a4', fontSize: '0.85rem', padding: '12px 0' }}>
+        Aucun patient pour le moment. Ajoutez-en un dans la section Patients.
+      </p>
+    );
+  }
+
   return (
     <div className={`patient-list ${compact ? 'patient-list-compact' : ''}`}>
-      {patients.map((patient) => (
-        <div className="patient-row" key={patient.name}>
+      {items.map((patient) => (
+        <div className="patient-row" key={patient.id}>
           <span className="patient-avatar">{patient.initials}</span>
           <div className="patient-info"><strong>{patient.name}</strong><span>{patient.detail}</span></div>
           <span className={`table-badge ${patient.status === 'Nouveau' ? 'badge-info' : 'badge-success'}`}>{patient.status}</span>
@@ -501,6 +817,12 @@ function InventoryManagement({ inventory, onInventoryChange }) {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [formOpen, setFormOpen] = useState(false);
+
+  // États simples pour la pagination et la suppression
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemToDelete, setItemToDelete] = useState(null);
+  const [successMessage, setSuccessMessage] = useState('');
 
   const getStatus = (item) => {
     if (item.quantity === 0) return 'out';
@@ -521,6 +843,22 @@ function InventoryManagement({ inventory, onInventoryChange }) {
       .some((value) => value.toLocaleLowerCase('fr').includes(query));
     return matchesType && matchesStatus && matchesSearch;
   });
+
+  // Calcul simple des produits affichés sur la page actuelle
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const visibleInventory = filteredInventory.slice(startIndex, endIndex);
+
+  const confirmDeleteProduct = () => {
+    if (!itemToDelete) return;
+    const updated = inventory.filter((item) => item.id !== itemToDelete.id);
+    onInventoryChange(updated);
+    const remainingFiltered = Math.max(0, filteredInventory.length - 1);
+    const maxPage = Math.max(1, Math.ceil(remainingFiltered / itemsPerPage));
+    if (currentPage > maxPage) setCurrentPage(maxPage);
+    setSuccessMessage(`Le produit « ${itemToDelete.name} » a bien été supprimé.`);
+    setItemToDelete(null);
+  };
 
   const changeQuantity = (itemId, adjustment) => {
     onInventoryChange((current) => current.map((item) => item.id === itemId
@@ -611,10 +949,19 @@ function InventoryManagement({ inventory, onInventoryChange }) {
         </div>
       )}
 
+      {successMessage && (
+        <div className="delete-success-banner" role="status">
+          <span><i className="bi bi-check-circle-fill" aria-hidden="true"></i>{successMessage}</span>
+          <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => setSuccessMessage('')}>
+            <i className="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+      )}
+
       <section className="inventory-panel">
         <div className="inventory-tabs" role="tablist" aria-label="Filtrer les produits par état">
           {filterTabs.map((tab) => (
-            <button className={`inventory-tab ${activeFilter === tab.id ? 'is-active' : ''}`} role="tab" aria-selected={activeFilter === tab.id} key={tab.id} onClick={() => setActiveFilter(tab.id)}>
+            <button className={`inventory-tab ${activeFilter === tab.id ? 'is-active' : ''}`} role="tab" aria-selected={activeFilter === tab.id} key={tab.id} onClick={() => { setActiveFilter(tab.id); setCurrentPage(1); }}>
               {tab.label}<span>{tab.count}</span>
             </button>
           ))}
@@ -622,11 +969,11 @@ function InventoryManagement({ inventory, onInventoryChange }) {
         <div className="inventory-toolbar">
           <label className="inventory-search">
             <i className="bi bi-search" aria-hidden="true"></i>
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un produit, SKU ou fournisseur..." aria-label="Rechercher dans le stock" />
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }} placeholder="Rechercher un produit, SKU ou fournisseur..." aria-label="Rechercher dans le stock" />
           </label>
           <label className="inventory-type-filter">
             <i className="bi bi-filter" aria-hidden="true"></i>
-            <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} aria-label="Filtrer par catégorie">
+            <select value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setCurrentPage(1); }} aria-label="Filtrer par catégorie">
               <option value="all">Toutes les catégories</option>
               <option value="Médicaments">Médicaments</option>
               <option value="Matériel dentaire">Matériel dentaire</option>
@@ -637,10 +984,10 @@ function InventoryManagement({ inventory, onInventoryChange }) {
         <div className="inventory-table-wrap">
           <table className="inventory-table">
             <thead>
-              <tr><th>Produit</th><th>Catégorie</th><th>SKU</th><th>Fournisseur</th><th>Quantité</th><th>Statut</th><th>Valeur</th></tr>
+              <tr><th>Produit</th><th>Catégorie</th><th>SKU</th><th>Fournisseur</th><th>Quantité</th><th>Statut</th><th>Valeur</th><th>Actions</th></tr>
             </thead>
             <tbody>
-              {filteredInventory.map((item) => {
+              {visibleInventory.map((item) => {
                 const status = getStatus(item);
                 const statusLabels = { in: 'En stock', low: 'Stock faible', out: 'Rupture' };
                 return (
@@ -656,17 +1003,44 @@ function InventoryManagement({ inventory, onInventoryChange }) {
                     </div></td>
                     <td><span className={`inventory-status status-${status}`}><i></i>{statusLabels[status]}</span></td>
                     <td className="inventory-value">{(item.quantity * item.unitPrice).toLocaleString('fr-FR')} DH</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn-delete-row"
+                        onClick={() => setItemToDelete(item)}
+                      >
+                        <i className="bi bi-trash" aria-hidden="true"></i> Supprimer
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
-              {filteredInventory.length === 0 && (
-                <tr><td className="inventory-empty" colSpan="7">Aucun produit ne correspond à ces filtres.</td></tr>
+              {visibleInventory.length === 0 && (
+                <tr><td className="inventory-empty" colSpan="8">Aucun produit ne correspond à ces filtres.</td></tr>
               )}
             </tbody>
           </table>
         </div>
-        <div className="inventory-table-footer">Affichage de {filteredInventory.length} sur {inventory.length} produits · Données de démonstration</div>
+        <div className="inventory-table-footer">
+          <PaginationBar
+            page={currentPage}
+            totalItems={filteredInventory.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={setCurrentPage}
+            onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
+          />
+        </div>
       </section>
+
+      {/* Modal de confirmation avant suppression d'un produit */}
+      {itemToDelete && (
+        <ConfirmDeleteModal
+          itemName={itemToDelete.name}
+          itemType="le produit"
+          onCancel={() => setItemToDelete(null)}
+          onConfirm={confirmDeleteProduct}
+        />
+      )}
 
       {formOpen && (
         <div className="appointment-modal-backdrop" onMouseDown={(event) => {
@@ -719,9 +1093,9 @@ const initialToothStatuses = {
   44: 'to-treat',
 };
 
-function MedicalRecords() {
+function MedicalRecords({ patients = [] }) {
   const [activeTab, setActiveTab] = useState('odontogram');
-  const [selectedPatient, setSelectedPatient] = useState(patients[0].name);
+  const [selectedPatient, setSelectedPatient] = useState(patients[0]?.name || '');
   const [toothStatuses, setToothStatuses] = useState(initialToothStatuses);
   const [toothNotes, setToothNotes] = useState({});
   const [selectedTooth, setSelectedTooth] = useState(null);
@@ -737,6 +1111,20 @@ function MedicalRecords() {
     { name: 'Compte rendu de consultation', detail: '02 oct. 2026 · Document PDF', icon: 'bi-file-earmark-text' },
   ]);
   const currentPatient = patients.find((patient) => patient.name === selectedPatient) || patients[0];
+
+  if (!currentPatient) {
+    return (
+      <section className="dashboard-panel section-panel">
+        <div className="section-heading">
+          <div>
+            <p className="dashboard-eyebrow">SUIVI DES SOINS</p>
+            <h1>Dossiers médicaux</h1>
+            <p>Aucun patient enregistré pour le moment. Ajoutez un patient dans la section Patients.</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   const selectTooth = (tooth) => {
     setSelectedTooth(tooth);

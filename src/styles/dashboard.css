@@ -573,6 +573,162 @@
     color: #0798c2;
 }
 
+/* ============ PAGINATION & SUPPRESSION (SIMPLE) ============ */
+.pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #edf1f5;
+    font-size: 0.78rem;
+    color: #53647b;
+}
+
+.pagination-size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagination-size select {
+    padding: 6px 10px;
+    border: 1px solid #dbe4ec;
+    border-radius: 8px;
+    background: #fff;
+    color: #23334d;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagination-btn {
+    padding: 7px 12px;
+    border: 1px solid #dbe4ec;
+    border-radius: 8px;
+    background: #fff;
+    color: #23334d;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.pagination-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.pagination-page-info {
+    font-weight: 600;
+    color: #34465e;
+}
+
+.btn-delete-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border: 1px solid #f5c2c7;
+    border-radius: 8px;
+    background: #fff5f5;
+    color: #c92a2a;
+    font: inherit;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-delete-row:hover {
+    background: #e03131;
+    border-color: #e03131;
+    color: #fff;
+}
+
+.delete-success-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px 15px;
+    border: 1px solid #b7e4c7;
+    border-radius: 10px;
+    background: #e9f9f0;
+    color: #166534;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.delete-success-banner > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.delete-success-close {
+    border: 0;
+    background: transparent;
+    color: #166534;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.confirm-modal-message {
+    margin: 12px 0 20px;
+    color: #485a72;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.confirm-modal-warning {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff5f5;
+    color: #b42318;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.btn-confirm-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #e03131;
+    color: #fff;
+    font: inherit;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-confirm-delete:hover {
+    background: #c92a2a;
+}
+
 .medical-records-page {
     display: grid;
     gap: 16px;
@@ -2154,6 +2310,12 @@
     border-top: 1px solid #edf1f5;
     color: #8995a5;
     font-size: 0.67rem;
+}
+
+.inventory-table-footer .pagination-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
 }
 
 .inventory-modal {

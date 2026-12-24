@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import '../styles/dashboard.css';
 
 const navigation = [
@@ -10,63 +10,16 @@ const navigation = [
   { id: 'inventory', label: 'Gestion du stock', icon: 'bi-box-seam' },
 ];
 
-// Liste vide : les patients sont ajoutés manuellement par l'utilisateur
 const initialPatients = [];
 
-const initialInvoices = [
-  { id: 1, ref: 'FAC-2026-084', patient: 'Sara Bennani', amount: '650 DH', status: 'Payée' },
-  { id: 2, ref: 'FAC-2026-083', patient: 'Youssef Amrani', amount: '1 200 DH', status: 'En attente' },
-  { id: 3, ref: 'FAC-2026-082', patient: 'Omar Mansouri', amount: '400 DH', status: 'Payée' },
-  { id: 4, ref: 'FAC-2026-081', patient: 'Lina Alaoui', amount: '900 DH', status: 'Payée' },
-  { id: 5, ref: 'FAC-2026-080', patient: 'Mehdi Fassi', amount: '550 DH', status: 'En attente' },
-  { id: 6, ref: 'FAC-2026-079', patient: 'Imane Berrada', amount: '750 DH', status: 'Payée' },
-  { id: 7, ref: 'FAC-2026-078', patient: 'Amine Tazi', amount: '1 500 DH', status: 'Payée' },
-  { id: 8, ref: 'FAC-2026-077', patient: 'Salma Idrissi', amount: '350 DH', status: 'Payée' },
-  { id: 9, ref: 'FAC-2026-076', patient: 'Adam Chraibi', amount: '800 DH', status: 'En attente' },
-  { id: 10, ref: 'FAC-2026-075', patient: 'Kenza Zniber', amount: '600 DH', status: 'Payée' },
-  { id: 11, ref: 'FAC-2026-074', patient: 'Hamza Benjelloun', amount: '950 DH', status: 'Payée' },
-  { id: 12, ref: 'FAC-2026-073', patient: 'Nadia Kabbaj', amount: '450 DH', status: 'En attente' },
-];
-
-const appointments = [
-  { time: '09:00', patient: 'Sara Bennani', treatment: 'Détartrage', status: 'Confirmé' },
-  { time: '10:30', patient: 'Youssef Amrani', treatment: 'Consultation', status: 'En attente' },
-  { time: '12:00', patient: 'Nadia Kabbaj', treatment: 'Première visite', status: 'Confirmé' },
-  { time: '14:30', patient: 'Omar Mansouri', treatment: 'Contrôle', status: 'Confirmé' },
-];
-
-const revenuePoints = '0,76 48,66 96,72 144,44 192,52 240,30 288,42 336,14';
-const initialInventory = [
-  { id: 1, name: 'Anesthésie locale', type: 'Médicaments', sku: 'DNT-98124', supplier: 'Dentalku', quantity: 24, minimum: 8, unit: 'boîtes', unitPrice: 120 },
-  { id: 2, name: 'Antiseptique buccal', type: 'Médicaments', sku: 'DNT-98123', supplier: 'PharmaDent', quantity: 7, minimum: 10, unit: 'flacons', unitPrice: 65 },
-  { id: 3, name: 'Gants nitrile', type: 'Matériel dentaire', sku: 'DNT-98122', supplier: 'Barone LLC.', quantity: 8, minimum: 12, unit: 'boîtes', unitPrice: 85 },
-  { id: 4, name: 'Masques chirurgicaux', type: 'Matériel dentaire', sku: 'DNT-98121', supplier: 'Dentalku', quantity: 0, minimum: 10, unit: 'boîtes', unitPrice: 40 },
-  { id: 5, name: 'Composite dentaire', type: 'Matériel dentaire', sku: 'DNT-98120', supplier: 'K24', quantity: 18, minimum: 6, unit: 'unités', unitPrice: 210 },
-  { id: 6, name: 'Aiguilles dentaires', type: 'Matériel dentaire', sku: 'DNT-98119', supplier: 'Barone LLC.', quantity: 30, minimum: 10, unit: 'boîtes', unitPrice: 55 },
-  { id: 7, name: 'Paracétamol', type: 'Médicaments', sku: 'DNT-98118', supplier: 'PharmaDent', quantity: 5, minimum: 8, unit: 'boîtes', unitPrice: 32 },
-  { id: 8, name: 'Compresses stériles', type: 'Matériel dentaire', sku: 'DNT-98117', supplier: 'Dentalku', quantity: 40, minimum: 15, unit: 'boîtes', unitPrice: 28 },
-  { id: 9, name: 'Ciment dentaire', type: 'Matériel dentaire', sku: 'DNT-98116', supplier: 'K24', quantity: 12, minimum: 4, unit: 'unités', unitPrice: 175 },
-  { id: 10, name: 'Gel fluoré', type: 'Médicaments', sku: 'DNT-98115', supplier: 'PharmaDent', quantity: 16, minimum: 5, unit: 'tubes', unitPrice: 90 },
-  { id: 11, name: 'Miroirs dentaires', type: 'Matériel dentaire', sku: 'DNT-98114', supplier: 'Barone LLC.', quantity: 22, minimum: 8, unit: 'unités', unitPrice: 45 },
-  { id: 12, name: 'Brosses à polir', type: 'Matériel dentaire', sku: 'DNT-98113', supplier: 'Dentalku', quantity: 14, minimum: 6, unit: 'boîtes', unitPrice: 60 },
-];
+const initialInventory = [];
+const inventoryStorageKey = 'denta-inventory';
+const patientStorageKey = 'denta-patients';
+const appointmentStorageKey = 'denta-appointments';
+const invoiceStorageKey = 'denta-invoices';
 const appointmentColors = ['blue', 'purple', 'green', 'orange'];
-const initialSchedule = [
-  { id: 1, day: 0, start: '09:00', duration: 60, patient: 'Sara Bennani', reason: 'Détartrage', color: 'blue' },
-  { id: 2, day: 0, start: '11:00', duration: 90, patient: 'Youssef Amrani', reason: 'Consultation', color: 'purple' },
-  { id: 3, day: 1, start: '10:00', duration: 60, patient: 'Nadia Kabbaj', reason: 'Première visite', color: 'green' },
-  { id: 4, day: 1, start: '14:00', duration: 60, patient: 'Omar Mansouri', reason: 'Contrôle', color: 'blue' },
-  { id: 5, day: 2, start: '09:30', duration: 90, patient: 'Lina Alaoui', reason: 'Soin dentaire', color: 'orange' },
-  { id: 6, day: 2, start: '13:00', duration: 60, patient: 'Mehdi Fassi', reason: 'Consultation', color: 'purple' },
-  { id: 7, day: 3, start: '10:00', duration: 60, patient: 'Imane Berrada', reason: 'Détartrage', color: 'blue' },
-  { id: 8, day: 3, start: '15:00', duration: 90, patient: 'Amine Tazi', reason: 'Suivi orthodontique', color: 'green' },
-  { id: 9, day: 4, start: '09:00', duration: 60, patient: 'Salma Idrissi', reason: 'Contrôle', color: 'purple' },
-  { id: 10, day: 4, start: '12:00', duration: 90, patient: 'Adam Chraibi', reason: 'Soin dentaire', color: 'orange' },
-  { id: 11, day: 5, start: '09:00', duration: 60, patient: 'Sara Bennani', reason: 'Détartrage', color: 'blue' },
-  { id: 12, day: 5, start: '10:30', duration: 60, patient: 'Youssef Amrani', reason: 'Consultation', color: 'purple' },
-  { id: 13, day: 5, start: '12:00', duration: 60, patient: 'Nadia Kabbaj', reason: 'Première visite', color: 'green' },
-  { id: 14, day: 5, start: '14:30', duration: 60, patient: 'Omar Mansouri', reason: 'Contrôle', color: 'orange' },
-];
+const chartColors = ['#08a9d2', '#8870d8', '#36a887', '#edae45', '#aab4c0'];
+const initialSchedule = [];
 
 const startOfWeek = (date) => {
   const monday = new Date(date);
@@ -86,220 +39,261 @@ const sameDay = (first, second) =>
   && first.getMonth() === second.getMonth()
   && first.getDate() === second.getDate();
 
-// ============ COMPOSANT SIMPLE : BARRE DE PAGINATION ============
+const formatDateKey = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+const formatCurrency = (amount) => `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(amount)} DH`;
+
+function getRevenueForMonth(invoices, monthDate) {
+  return invoices.reduce((total, invoice) => total + invoice.payments.reduce((invoiceTotal, payment) => {
+    const paymentDate = new Date(payment.date);
+    return paymentDate.getFullYear() === monthDate.getFullYear()
+      && paymentDate.getMonth() === monthDate.getMonth()
+      ? invoiceTotal + payment.amount
+      : invoiceTotal;
+  }, 0), 0);
+}
+
 function PaginationBar({ page, totalItems, itemsPerPage, onPageChange, onItemsPerPageChange }) {
-  // Nombre total de pages (minimum 1)
+  if (totalItems === 0) return null;
+
   const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
-  const start = totalItems === 0 ? 0 : (page - 1) * itemsPerPage + 1;
+  const start = (page - 1) * itemsPerPage + 1;
   const end = Math.min(page * itemsPerPage, totalItems);
 
   return (
     <div className="pagination-bar">
-      {/* Choix du nombre d'éléments par page : 10, 25 ou 50 */}
       <label className="pagination-size">
         Afficher
-        <select
-          value={itemsPerPage}
-          onChange={(event) => onItemsPerPageChange(Number(event.target.value))}
-        >
+        <select value={itemsPerPage} onChange={(event) => onItemsPerPageChange(Number(event.target.value))} aria-label="Éléments par page">
           <option value={10}>10</option>
           <option value={25}>25</option>
           <option value={50}>50</option>
         </select>
         éléments / page
       </label>
-
       <span>Affichage de {start} à {end} sur {totalItems}</span>
-
-      {/* Boutons Précédent / Suivant */}
       <div className="pagination-controls">
-        <button
-          type="button"
-          className="pagination-btn"
-          disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
-        >
-          <i className="bi bi-chevron-left"></i> Précédent
+        <button type="button" className="pagination-btn" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+          <i className="bi bi-chevron-left" aria-hidden="true"></i> Précédent
         </button>
         <span className="pagination-page-info">Page {page} / {totalPages}</span>
-        <button
-          type="button"
-          className="pagination-btn"
-          disabled={page >= totalPages}
-          onClick={() => onPageChange(page + 1)}
-        >
-          Suivant <i className="bi bi-chevron-right"></i>
+        <button type="button" className="pagination-btn" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)}>
+          Suivant <i className="bi bi-chevron-right" aria-hidden="true"></i>
         </button>
       </div>
     </div>
   );
 }
 
-// ============ COMPOSANT SIMPLE : MODAL DE CONFIRMATION ============
 function ConfirmDeleteModal({ itemName, itemType, onCancel, onConfirm }) {
   return (
-    <div
-      className="appointment-modal-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onCancel();
-      }}
-    >
+    <div className="appointment-modal-backdrop" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) onCancel();
+    }}>
       <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
         <div className="appointment-modal-heading">
-          <div>
-            <p className="dashboard-eyebrow">CONFIRMATION</p>
-            <h2 id="delete-modal-title">Confirmer la suppression</h2>
-          </div>
-          <button type="button" className="modal-close" aria-label="Fermer" onClick={onCancel}>
-            <i className="bi bi-x-lg" aria-hidden="true"></i>
-          </button>
+          <div><p className="dashboard-eyebrow">CONFIRMATION</p><h2 id="delete-modal-title">Confirmer la suppression</h2></div>
+          <button type="button" className="modal-close" aria-label="Fermer" onClick={onCancel}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
         </div>
-
-        {/* Message explicite avant suppression */}
-        <p className="confirm-modal-message">
-          Voulez-vous vraiment supprimer {itemType} <strong>« {itemName} »</strong> ?
-        </p>
-
-        <div className="confirm-modal-warning">
-          <i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-          Attention : cette action est définitive et ne peut pas être annulée.
-        </div>
-
+        <p className="confirm-modal-message">Voulez-vous vraiment supprimer {itemType} <strong>« {itemName} »</strong> ?</p>
+        <div className="confirm-modal-warning"><i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>Cette action est définitive.</div>
         <div className="appointment-form-actions">
-          <button type="button" className="calendar-today" onClick={onCancel}>
-            Annuler
-          </button>
-          <button type="button" className="btn-confirm-delete" onClick={onConfirm}>
-            <i className="bi bi-trash" aria-hidden="true"></i>
-            Oui, supprimer
-          </button>
+          <button type="button" className="calendar-today" onClick={onCancel}>Annuler</button>
+          <button type="button" className="btn-confirm-delete" onClick={onConfirm}><i className="bi bi-trash" aria-hidden="true"></i>Supprimer</button>
         </div>
       </section>
     </div>
   );
 }
 
+function loadInventory() {
+  const storedInventory = localStorage.getItem(inventoryStorageKey);
+  if (storedInventory === null) return initialInventory;
+
+  let parsedInventory;
+  try {
+    parsedInventory = JSON.parse(storedInventory);
+  } catch (error) {
+    console.error('Impossible de lire le stock enregistré.', error);
+    throw new Error('Les données du stock enregistrées sont invalides.');
+  }
+
+  if (!Array.isArray(parsedInventory) || parsedInventory.some((item) => (
+    !item
+    || typeof item.id !== 'number'
+    || typeof item.name !== 'string'
+    || typeof item.type !== 'string'
+    || typeof item.sku !== 'string'
+    || typeof item.supplier !== 'string'
+    || !Number.isFinite(item.quantity)
+    || !Number.isFinite(item.minimum)
+    || typeof item.unit !== 'string'
+    || !Number.isFinite(item.unitPrice)
+  ))) {
+    throw new Error('Les données du stock enregistrées ont un format invalide.');
+  }
+
+  return parsedInventory;
+}
+
+function loadPatients() {
+  const storedPatients = localStorage.getItem(patientStorageKey);
+  if (storedPatients === null) return initialPatients;
+
+  let parsedPatients;
+  try {
+    parsedPatients = JSON.parse(storedPatients);
+  } catch (error) {
+    console.error('Impossible de lire les patients enregistrés.', error);
+    throw new Error('Les données des patients enregistrées sont invalides.');
+  }
+
+  if (!Array.isArray(parsedPatients) || parsedPatients.some((patient) => (
+    !patient
+    || typeof patient.initials !== 'string'
+    || typeof patient.name !== 'string'
+    || typeof patient.detail !== 'string'
+    || typeof patient.phone !== 'string'
+    || typeof patient.email !== 'string'
+    || typeof patient.status !== 'string'
+    || typeof patient.createdAt !== 'string'
+    || !Number.isFinite(Date.parse(patient.createdAt))
+  ))) {
+    throw new Error('Les données des patients enregistrées ont un format invalide.');
+  }
+
+  return parsedPatients.map((patient, index) => ({
+    ...patient,
+    id: Number.isFinite(patient.id) ? patient.id : Date.now() + index,
+  }));
+}
+
+function loadAppointments() {
+  const storedAppointments = localStorage.getItem(appointmentStorageKey);
+  if (storedAppointments === null) return initialSchedule;
+
+  let parsedAppointments;
+  try {
+    parsedAppointments = JSON.parse(storedAppointments);
+  } catch (error) {
+    console.error('Impossible de lire les rendez-vous enregistrés.', error);
+    throw new Error('Les données des rendez-vous enregistrées sont invalides.');
+  }
+
+  if (!Array.isArray(parsedAppointments) || parsedAppointments.some((appointment) => (
+    !appointment
+    || typeof appointment.id !== 'number'
+    || typeof appointment.date !== 'string'
+    || !Number.isFinite(Date.parse(`${appointment.date}T00:00:00`))
+    || typeof appointment.start !== 'string'
+    || typeof appointment.patient !== 'string'
+    || typeof appointment.reason !== 'string'
+    || typeof appointment.duration !== 'number'
+    || typeof appointment.color !== 'string'
+    || !['Confirmé', 'En attente', 'Annulé', 'Terminé'].includes(appointment.status)
+  ))) {
+    throw new Error('Les données des rendez-vous enregistrées ont un format invalide.');
+  }
+
+  return parsedAppointments;
+}
+
+function loadInvoices() {
+  const storedInvoices = localStorage.getItem(invoiceStorageKey);
+  if (storedInvoices === null) return [];
+
+  let parsedInvoices;
+  try {
+    parsedInvoices = JSON.parse(storedInvoices);
+  } catch (error) {
+    console.error('Impossible de lire les factures enregistrées.', error);
+    throw new Error('Les données des factures enregistrées sont invalides.');
+  }
+
+  if (!Array.isArray(parsedInvoices) || parsedInvoices.some((invoice) => (
+    !invoice
+    || typeof invoice.id !== 'number'
+    || typeof invoice.reference !== 'string'
+    || typeof invoice.patient !== 'string'
+    || !Number.isFinite(invoice.amount)
+    || invoice.amount <= 0
+    || !Number.isFinite(invoice.paidAmount)
+    || invoice.paidAmount < 0
+    || invoice.paidAmount > invoice.amount
+    || (invoice.payments !== undefined && (!Array.isArray(invoice.payments) || invoice.payments.some((payment) => (
+      !payment
+      || typeof payment.id !== 'number'
+      || !Number.isFinite(payment.amount)
+      || payment.amount <= 0
+      || typeof payment.date !== 'string'
+      || !Number.isFinite(Date.parse(payment.date))
+    ))))
+  ))) {
+    throw new Error('Les données des factures enregistrées ont un format invalide.');
+  }
+
+  return parsedInvoices.map((invoice) => ({
+    ...invoice,
+    payments: invoice.payments || [],
+  }));
+}
+
 function Dashboard() {
   const [activeSection, setActiveSection] = useState('overview');
-  const [inventoryItems, setInventoryItems] = useState(initialInventory);
-
-  // Patients chargés depuis localStorage (liste vide au départ)
-  const [patientItems, setPatientItems] = useState(() => {
-    const saved = localStorage.getItem('patients');
-    return saved ? JSON.parse(saved) : initialPatients;
-  });
-  const [patientFormOpen, setPatientFormOpen] = useState(false);
-
-  const [invoiceItems, setInvoiceItems] = useState(initialInvoices);
-
-  // Sauvegarder automatiquement les patients dans localStorage
-  useEffect(() => {
-    localStorage.setItem('patients', JSON.stringify(patientItems));
-  }, [patientItems]);
-
-  // États simples pour la pagination (Patients et Facturation)
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-
-  // États simples pour la suppression + message de confirmation
-  const [itemToDelete, setItemToDelete] = useState(null);
-  const [successMessage, setSuccessMessage] = useState('');
-
-  // Ajouter un patient manuellement depuis la modal
-  const addPatient = (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const name = formData.get('name').trim();
-    const detail = formData.get('detail').trim() || 'Nouveau patient';
-    const status = formData.get('status');
-    if (!name) return;
-
-    const initials = name
-      .split(' ')
-      .filter(Boolean)
-      .map((mot) => mot[0].toUpperCase())
-      .join('')
-      .slice(0, 2);
-
-    const newPatient = {
-      id: Date.now(),
-      initials,
-      name,
-      detail,
-      status,
+  const [today] = useState(() => new Date());
+  const [patientList, setPatientList] = useState(loadPatients);
+  const [inventoryItems, setInventoryItems] = useState(loadInventory);
+  const [appointmentList, setAppointmentList] = useState(loadAppointments);
+  const [invoiceList, setInvoiceList] = useState(loadInvoices);
+  const todayLabel = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const todayAppointments = appointmentList
+    .filter((appointment) => appointment.date === formatDateKey(today))
+    .sort((first, second) => first.start.localeCompare(second.start));
+  const completedAppointmentsToday = todayAppointments.filter((appointment) => appointment.status === 'Terminé').length;
+  const newPatientsCount = patientList.filter((patient) => patient.status === 'Nouveau').length;
+  const inventoryAlertCount = inventoryItems.filter((item) => item.quantity <= item.minimum).length;
+  const currentMonthRevenue = getRevenueForMonth(invoiceList, today);
+  const previousMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  const previousMonthRevenue = getRevenueForMonth(invoiceList, previousMonth);
+  const revenueTrend = previousMonthRevenue > 0
+    ? `${currentMonthRevenue > previousMonthRevenue ? '+' : ''}${((currentMonthRevenue - previousMonthRevenue) / previousMonthRevenue * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} % vs mois dernier`
+    : currentMonthRevenue > 0 ? 'Nouveau ce mois' : 'Aucun encaissement ce mois';
+  const revenueTrendIcon = currentMonthRevenue >= previousMonthRevenue ? 'bi-arrow-up-right' : 'bi-arrow-down-right';
+  const revenueMonths = Array.from({ length: 8 }, (_, index) => {
+    const monthDate = new Date(today.getFullYear(), today.getMonth() - 7 + index, 1);
+    const monthLabel = monthDate.toLocaleDateString('fr-FR', { month: 'short' });
+    return {
+      label: monthLabel.charAt(0).toLocaleUpperCase('fr') + monthLabel.slice(1),
+      amount: getRevenueForMonth(invoiceList, monthDate),
     };
+  });
+  const revenueMax = Math.max(...revenueMonths.map((month) => month.amount));
+  const revenueScale = revenueMax || 1;
+  const revenuePoints = revenueMonths.map(({ amount }, index) => {
+    const x = index * 336 / (revenueMonths.length - 1);
+    const y = revenueMax ? 80 - amount / revenueScale * 60 : 80;
+    return `${x},${y}`;
+  }).join(' ');
+  const revenueChartLabels = revenueMax
+    ? [revenueMax, revenueMax * 2 / 3, revenueMax / 3, 0]
+    : [0, 0, 0, 0];
 
-    setPatientItems([...patientItems, newPatient]);
-    setPatientFormOpen(false);
-    setSuccessMessage(`Le patient « ${name} » a bien été ajouté.`);
-  };
+  useEffect(() => {
+    localStorage.setItem(patientStorageKey, JSON.stringify(patientList));
+  }, [patientList]);
 
-  const lowStockCount = inventoryItems.filter((item) => item.quantity > 0 && item.quantity <= item.minimum).length;
+  useEffect(() => {
+    localStorage.setItem(inventoryStorageKey, JSON.stringify(inventoryItems));
+  }, [inventoryItems]);
 
-  // Quand on change de section dans le menu, on revient à la page 1
-  const changeSection = (sectionId) => {
-    setActiveSection(sectionId);
-    setCurrentPage(1);
-    setSuccessMessage('');
-  };
+  useEffect(() => {
+    localStorage.setItem(appointmentStorageKey, JSON.stringify(appointmentList));
+  }, [appointmentList]);
 
-  // Quand on change le nombre d'éléments par page (10, 25 ou 50)
-  const handleItemsPerPageChange = (value) => {
-    setItemsPerPage(value);
-    setCurrentPage(1);
-  };
-
-  // Confirmer la suppression dans la modal
-  const confirmDelete = () => {
-    if (!itemToDelete) return;
-
-    if (itemToDelete.section === 'patients') {
-      const updated = patientItems.filter((p) => p.id !== itemToDelete.id);
-      setPatientItems(updated);
-      const maxPage = Math.max(1, Math.ceil(updated.length / itemsPerPage));
-      if (currentPage > maxPage) setCurrentPage(maxPage);
-      setSuccessMessage(`Le patient « ${itemToDelete.name} » a bien été supprimé.`);
-    } else if (itemToDelete.section === 'billing') {
-      const updated = invoiceItems.filter((f) => f.id !== itemToDelete.id);
-      setInvoiceItems(updated);
-      const maxPage = Math.max(1, Math.ceil(updated.length / itemsPerPage));
-      if (currentPage > maxPage) setCurrentPage(maxPage);
-      setSuccessMessage(`La facture « ${itemToDelete.name} » a bien été supprimée.`);
-    }
-
-    setItemToDelete(null); // Fermer la modal
-  };
-
-  const sectionContent = {
-    patients: {
-      eyebrow: 'VOTRE CABINET',
-      title: 'Gestion des patients',
-      description: 'Consultez les patients et retrouvez rapidement leurs informations.',
-      action: 'Ajouter un patient',
-      icon: 'bi-person-plus',
-      columns: ['Patient', 'Informations', 'Statut', 'Actions'],
-      itemType: 'le patient',
-      rows: patientItems.map((patient) => ({
-        id: patient.id,
-        name: patient.name,
-        cells: [patient.name, patient.detail, patient.status],
-      })),
-    },
-    billing: {
-      eyebrow: 'FINANCES',
-      title: 'Facturation et paiements',
-      description: 'Suivez les factures, les paiements reçus et les montants restants.',
-      action: 'Créer une facture',
-      icon: 'bi-file-earmark-plus',
-      columns: ['Référence', 'Patient', 'Montant', 'Statut', 'Actions'],
-      itemType: 'la facture',
-      rows: invoiceItems.map((invoice) => ({
-        id: invoice.id,
-        name: invoice.ref,
-        cells: [invoice.ref, invoice.patient, invoice.amount, invoice.status],
-      })),
-    },
-  };
+  useEffect(() => {
+    localStorage.setItem(invoiceStorageKey, JSON.stringify(invoiceList));
+  }, [invoiceList]);
 
   const renderOverview = () => (
     <>
@@ -307,26 +301,38 @@ function Dashboard() {
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon patients-icon"><i className="bi bi-people" aria-hidden="true"></i></div>
           <span className="dashboard-stat-label">Total patients</span>
-          <strong>248</strong>
-          <span className="dashboard-stat-note"><i className="bi bi-arrow-up-right" aria-hidden="true"></i> 12 nouveaux ce mois</span>
+          <strong>{patientList.length}</strong>
+          <span className="dashboard-stat-note">Patients enregistrés</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon appointments-icon"><i className="bi bi-calendar2-check" aria-hidden="true"></i></div>
           <span className="dashboard-stat-label">Rendez-vous aujourd’hui</span>
-          <strong>18</strong>
-          <span className="dashboard-stat-note">4 prochains rendez-vous</span>
+          <strong>{todayAppointments.length}</strong>
+          <span className="dashboard-stat-note">{todayAppointments.length} rendez-vous programmés</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon revenue-icon"><i className="bi bi-cash-coin" aria-hidden="true"></i></div>
           <span className="dashboard-stat-label">Revenus ce mois</span>
-          <strong>12 500 <small>DH</small></strong>
-          <span className="dashboard-stat-note"><i className="bi bi-arrow-up-right" aria-hidden="true"></i> +8,2 % vs mois dernier</span>
+          <strong>{formatCurrency(currentMonthRevenue)}</strong>
+          <span className="dashboard-stat-note"><i className={`bi ${revenueTrendIcon}`} aria-hidden="true"></i> {revenueTrend}</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon new-patients-icon"><i className="bi bi-person-plus" aria-hidden="true"></i></div>
           <span className="dashboard-stat-label">Nouveaux patients</span>
-          <strong>12</strong>
-          <span className="dashboard-stat-note">Depuis le début du mois</span>
+          <strong>{newPatientsCount}</strong>
+          <span className="dashboard-stat-note">À suivre</span>
+        </article>
+        <article className="dashboard-stat-card">
+          <div className="dashboard-stat-icon treatments-icon"><i className="bi bi-clipboard2-check" aria-hidden="true"></i></div>
+          <span className="dashboard-stat-label">Soins réalisés</span>
+          <strong>{completedAppointmentsToday}</strong>
+          <span className="dashboard-stat-note">Aujourd’hui</span>
+        </article>
+        <article className="dashboard-stat-card">
+          <div className="dashboard-stat-icon stock-alert-icon"><i className="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
+          <span className="dashboard-stat-label">Alertes de stock</span>
+          <strong>{inventoryAlertCount}</strong>
+          <span className="dashboard-stat-note">Produits à réapprovisionner</span>
         </article>
       </section>
 
@@ -335,13 +341,13 @@ function Dashboard() {
           <div className="dashboard-panel-heading">
             <div>
               <h2>Revenus du cabinet</h2>
-              <p>Évolution de vos revenus sur les 8 derniers mois</p>
+              <p>Encaissements des factures · 8 derniers mois</p>
             </div>
-            <span className="dashboard-period">Cette année <i className="bi bi-chevron-down" aria-hidden="true"></i></span>
+            <span className="dashboard-period">8 derniers mois</span>
           </div>
-          <div className="revenue-total">12 500 <small>DH</small><span>+8,2 %</span></div>
-          <div className="revenue-chart" role="img" aria-label="Graphique des revenus mensuels de mai à décembre">
-            <div className="chart-y-labels"><span>15k</span><span>10k</span><span>5k</span><span>0</span></div>
+          <div className="revenue-total">{formatCurrency(currentMonthRevenue)}<span className={currentMonthRevenue < previousMonthRevenue ? 'is-negative' : ''}>{revenueTrend}</span></div>
+          <div className="revenue-chart" role="img" aria-label={`Revenus encaissés par mois : ${revenueMonths.map(({ label, amount }) => `${label} ${formatCurrency(amount)}`).join(', ')}`}>
+            <div className="chart-y-labels">{revenueChartLabels.map((label, index) => <span key={`${label}-${index}`}>{new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(label)}</span>)}</div>
             <svg viewBox="0 0 336 100" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="revenueFill" x1="0" x2="0" y1="0" y2="1">
@@ -356,7 +362,7 @@ function Dashboard() {
                 return <circle key={point} cx={cx} cy={cy} r="3.5" fill="#fff" stroke="#00a9dc" strokeWidth="2" vectorEffect="non-scaling-stroke" />;
               })}
             </svg>
-            <div className="chart-x-labels"><span>Mai</span><span>Juin</span><span>Juil.</span><span>Août</span><span>Sept.</span><span>Oct.</span><span>Nov.</span><span>Déc.</span></div>
+            <div className="chart-x-labels">{revenueMonths.map(({ label }) => <span key={label}>{label}</span>)}</div>
           </div>
         </article>
 
@@ -364,25 +370,28 @@ function Dashboard() {
           <div className="dashboard-panel-heading">
             <div>
               <h2>Rendez-vous du jour</h2>
-              <p>Samedi 19 décembre · 4 prochains</p>
+              <p className="dashboard-date-label">{todayLabel} · {todayAppointments.length} rendez-vous</p>
             </div>
-            <button className="text-button" onClick={() => setActiveSection('appointments')}>Tout voir <i className="bi bi-arrow-right" aria-hidden="true"></i></button>
+            <button className="text-button" onClick={() => setActiveSection('appointments')}>{todayAppointments.length ? 'Tout voir' : 'Ajouter'} <i className="bi bi-arrow-right" aria-hidden="true"></i></button>
           </div>
           <div className="appointment-list">
-            {appointments.map((appointment) => (
-              <div className="appointment-row" key={appointment.time}>
-                <time>{appointment.time}</time>
+            {todayAppointments.length === 0 && <p className="appointment-list-empty">Aucun rendez-vous prévu aujourd’hui.</p>}
+            {todayAppointments.slice(0, 4).map((appointment) => (
+              <div className="appointment-row" key={appointment.id}>
+                <time>{appointment.start}</time>
                 <span className="appointment-avatar">{appointment.patient.split(' ').map((part) => part[0]).join('')}</span>
                 <div className="appointment-patient">
                   <strong>{appointment.patient}</strong>
-                  <span>{appointment.treatment}</span>
+                  <span>{appointment.reason}</span>
                 </div>
-                <span className={`appointment-status ${appointment.status === 'Confirmé' ? 'is-confirmed' : 'is-pending'}`}>{appointment.status}</span>
+                <span className={`appointment-status ${appointment.status === 'Confirmé' ? 'is-confirmed' : appointment.status === 'Annulé' ? 'is-cancelled' : appointment.status === 'Terminé' ? 'is-completed' : 'is-pending'}`}>{appointment.status}</span>
               </div>
             ))}
           </div>
         </article>
       </section>
+
+      <DashboardCharts patients={patientList} appointments={appointmentList} currentDate={today} />
 
       <section className="dashboard-panel recent-patients-panel">
         <div className="dashboard-panel-heading">
@@ -390,166 +399,43 @@ function Dashboard() {
             <h2>Patients récents</h2>
             <p>Les dernières activités de vos patients</p>
           </div>
-          <button className="text-button" onClick={() => changeSection('patients')}>Voir tous les patients <i className="bi bi-arrow-right" aria-hidden="true"></i></button>
+          <button className="text-button" onClick={() => setActiveSection('patients')}>Voir tous les patients <i className="bi bi-arrow-right" aria-hidden="true"></i></button>
         </div>
-        <PatientList items={patientItems.slice(0, 4)} />
+        <PatientList patients={patientList} />
       </section>
     </>
   );
 
   const renderSection = () => {
     if (activeSection === 'appointments') {
-      return <AppointmentCalendar />;
+      return <AppointmentCalendar appointments={appointmentList} onAppointmentsChange={setAppointmentList} />;
     }
     if (activeSection === 'records') {
-      return <MedicalRecords patients={patientItems} />;
+      return <MedicalRecords patients={patientList} onAddPatient={() => setActiveSection('patients')} />;
     }
     if (activeSection === 'inventory') {
       return <InventoryManagement inventory={inventoryItems} onInventoryChange={setInventoryItems} />;
     }
-
-    const section = sectionContent[activeSection];
-    if (!section) return renderOverview();
-
-    // Calcul simple des lignes à afficher selon la page actuelle
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const visibleRows = section.rows.slice(startIndex, endIndex);
-
-    return (
-      <section className="dashboard-panel section-panel">
-        <div className="section-heading">
-          <div>
-            <p className="dashboard-eyebrow">{section.eyebrow}</p>
-            <h1>{section.title}</h1>
-            <p>{section.description}</p>
-          </div>
-          <button
-            className="dashboard-primary-button"
-            onClick={() => {
-              if (activeSection === 'patients') setPatientFormOpen(true);
-            }}
-          >
-            <i className={`bi ${section.icon}`} aria-hidden="true"></i>
-            {section.action}
-          </button>
-        </div>
-
-        {/* Message de confirmation affiché après une suppression */}
-        {successMessage && (
-          <div className="delete-success-banner" role="status">
-            <span><i className="bi bi-check-circle-fill" aria-hidden="true"></i>{successMessage}</span>
-            <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => setSuccessMessage('')}>
-              <i className="bi bi-x-lg" aria-hidden="true"></i>
-            </button>
-          </div>
-        )}
-
-        <div className="dashboard-table-wrap">
-          <table className="dashboard-table">
-            <thead><tr>{section.columns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
-            <tbody>
-              {visibleRows.map((row) => (
-                <tr key={row.id}>
-                  {row.cells.map((cell, index) => (
-                    <td key={`${row.id}-${index}`}>
-                      {index === row.cells.length - 1 ? <span className={`table-badge ${cell === 'Nouveau' || cell === 'En attente' || cell === 'Stock faible' ? 'badge-warning' : 'badge-success'}`}>{cell}</span> : cell}
-                    </td>
-                  ))}
-                  <td>
-                    <button
-                      type="button"
-                      className="btn-delete-row"
-                      onClick={() => setItemToDelete({
-                        id: row.id,
-                        name: row.name,
-                        itemType: section.itemType,
-                        section: activeSection,
-                      })}
-                    >
-                      <i className="bi bi-trash" aria-hidden="true"></i> Supprimer
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {visibleRows.length === 0 && (
-                <tr>
-                  <td colSpan={section.columns.length} style={{ textAlign: 'center', padding: '24px' }}>
-                    Aucun élément à afficher.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination (10, 25 ou 50 éléments par page) */}
-        <PaginationBar
-          page={currentPage}
-          totalItems={section.rows.length}
-          itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage}
-          onItemsPerPageChange={handleItemsPerPageChange}
+    if (activeSection === 'patients') {
+      return (
+        <PatientsManagement
+          patients={patientList}
+          onPatientsChange={setPatientList}
+          onPatientRenamed={(previousName, nextName) => {
+            setAppointmentList((current) => current.map((appointment) => (
+              appointment.patient === previousName ? { ...appointment, patient: nextName } : appointment
+            )));
+            setInvoiceList((current) => current.map((invoice) => (
+              invoice.patient === previousName ? { ...invoice, patient: nextName } : invoice
+            )));
+          }}
         />
-
-        {/* Modal de confirmation avant suppression */}
-        {itemToDelete && (
-          <ConfirmDeleteModal
-            itemName={itemToDelete.name}
-            itemType={itemToDelete.itemType}
-            onCancel={() => setItemToDelete(null)}
-            onConfirm={confirmDelete}
-          />
-        )}
-
-        {/* Modal simple pour ajouter un patient manuellement */}
-        {patientFormOpen && (
-          <div
-            className="appointment-modal-backdrop"
-            onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setPatientFormOpen(false);
-            }}
-          >
-            <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="patient-form-title">
-              <div className="appointment-modal-heading">
-                <div>
-                  <p className="dashboard-eyebrow">PATIENTS</p>
-                  <h2 id="patient-form-title">Ajouter un patient</h2>
-                </div>
-                <button type="button" className="modal-close" aria-label="Fermer" onClick={() => setPatientFormOpen(false)}>
-                  <i className="bi bi-x-lg" aria-hidden="true"></i>
-                </button>
-              </div>
-              <form onSubmit={addPatient}>
-                <label>
-                  Nom complet
-                  <input name="name" required autoFocus placeholder="Ex. Sara Bennani" />
-                </label>
-                <label>
-                  Informations (visite, téléphone...)
-                  <input name="detail" placeholder="Ex. Dernière visite : 24 déc. 2026" />
-                </label>
-                <label>
-                  Statut
-                  <select name="status" defaultValue="Nouveau">
-                    <option value="Nouveau">Nouveau</option>
-                    <option value="Actif">Actif</option>
-                  </select>
-                </label>
-                <div className="appointment-form-actions">
-                  <button type="button" className="calendar-today" onClick={() => setPatientFormOpen(false)}>
-                    Annuler
-                  </button>
-                  <button type="submit" className="dashboard-primary-button">
-                    <i className="bi bi-person-plus" aria-hidden="true"></i> Enregistrer
-                  </button>
-                </div>
-              </form>
-            </section>
-          </div>
-        )}
-      </section>
-    );
+      );
+    }
+    if (activeSection === 'billing') {
+      return <BillingManagement invoices={invoiceList} onInvoicesChange={setInvoiceList} patients={patientList} />;
+    }
+    return renderOverview();
   };
 
   return (
@@ -562,12 +448,12 @@ function Dashboard() {
               <button
                 className={`dashboard-nav-link ${activeSection === item.id ? 'is-active' : ''}`}
                 key={item.id}
-                onClick={() => changeSection(item.id)}
+                onClick={() => setActiveSection(item.id)}
                 aria-current={activeSection === item.id ? 'page' : undefined}
               >
                 <i className={`bi ${item.icon}`} aria-hidden="true"></i>
                 {item.label}
-                {item.id === 'inventory' && lowStockCount > 0 && <span className="sidebar-alert" aria-label={`${lowStockCount} produits en stock faible`}>{lowStockCount}</span>}
+                {item.id === 'inventory' && inventoryAlertCount > 0 && <span className="sidebar-alert" aria-label={`${inventoryAlertCount} alertes de stock`}>{inventoryAlertCount}</span>}
               </button>
             ))}
           </nav>
@@ -580,7 +466,7 @@ function Dashboard() {
         <div className="dashboard-content">
           <div className="dashboard-mobile-heading">
             <span>ESPACE CABINET</span>
-            <select value={activeSection} onChange={(event) => changeSection(event.target.value)} aria-label="Choisir une section">
+            <select value={activeSection} onChange={(event) => setActiveSection(event.target.value)} aria-label="Choisir une section">
               {navigation.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
             </select>
           </div>
@@ -591,11 +477,10 @@ function Dashboard() {
   );
 }
 
-function AppointmentCalendar() {
+function AppointmentCalendar({ appointments, onAppointmentsChange }) {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [visibleMonth, setVisibleMonth] = useState(() => new Date());
   const [view, setView] = useState('day');
-  const [schedule, setSchedule] = useState(initialSchedule);
   const [formOpen, setFormOpen] = useState(false);
 
   const weekStart = startOfWeek(selectedDate);
@@ -613,11 +498,12 @@ function AppointmentCalendar() {
   const calendarTitle = view === 'day'
     ? selectedDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     : `${weekDays[0].toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${weekDays[6].toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
-  const dateForColumn = (column) => view === 'day' ? selectedDate : column.date;
-  const appointmentsForColumn = (column) => schedule.filter((appointment) => {
-    const appointmentDate = addDays(weekStart, appointment.day);
-    return sameDay(appointmentDate, dateForColumn(column));
-  });
+  const appointmentsForColumn = (column) => {
+    const columnDate = view === 'day' ? selectedDate : column.date;
+    return appointments
+      .filter((appointment) => appointment.date === formatDateKey(columnDate))
+      .sort((first, second) => first.start.localeCompare(second.start));
+  };
 
   const changeDate = (amount) => {
     const nextDate = addDays(selectedDate, amount);
@@ -631,17 +517,19 @@ function AppointmentCalendar() {
     const start = formData.get('start');
     const patient = formData.get('patient').trim();
     const reason = formData.get('reason').trim();
+    const status = formData.get('status');
 
     if (!patient || !reason) return;
 
-    setSchedule((current) => [...current, {
+    onAppointmentsChange((current) => [...current, {
       id: Date.now(),
-      day: (selectedDate.getDay() + 6) % 7,
+      date: formatDateKey(selectedDate),
       start,
       duration: 60,
       patient,
       reason,
-      color: appointmentColors[schedule.length % appointmentColors.length],
+      status,
+      color: appointmentColors[current.length % appointmentColors.length],
     }]);
     setFormOpen(false);
     event.currentTarget.reset();
@@ -727,7 +615,7 @@ function AppointmentCalendar() {
               </div>
             </div>
           </div>
-          <div className="schedule-note"><i className="bi bi-info-circle" aria-hidden="true"></i> Planning de démonstration · horaires de 09:00 à 18:00</div>
+          <div className="schedule-note"><i className="bi bi-info-circle" aria-hidden="true"></i> Horaires de 09:00 à 18:00</div>
         </div>
 
         <aside className="appointment-side-panel">
@@ -777,6 +665,7 @@ function AppointmentCalendar() {
               <label>Nom du patient<input name="patient" required autoFocus placeholder="Ex. Sara Bennani" /></label>
               <label>Heure<select name="start" defaultValue="09:00">{Array.from({ length: 9 }, (_, index) => `${String(index + 9).padStart(2, '0')}:00`).map((time) => <option key={time}>{time}</option>)}</select></label>
               <label>Motif<input name="reason" required placeholder="Ex. Consultation" /></label>
+              <label>Statut<select name="status" defaultValue="Confirmé"><option>En attente</option><option>Confirmé</option><option>Terminé</option><option>Annulé</option></select></label>
               <div className="appointment-form-actions">
                 <button type="button" className="calendar-today" onClick={() => setFormOpen(false)}>Annuler</button>
                 <button type="submit" className="dashboard-primary-button">Ajouter au planning</button>
@@ -789,19 +678,12 @@ function AppointmentCalendar() {
   );
 }
 
-function PatientList({ items = [], compact = false }) {
-  if (items.length === 0) {
-    return (
-      <p style={{ color: '#8290a4', fontSize: '0.85rem', padding: '12px 0' }}>
-        Aucun patient pour le moment. Ajoutez-en un dans la section Patients.
-      </p>
-    );
-  }
-
+function PatientList({ patients, compact = false }) {
   return (
     <div className={`patient-list ${compact ? 'patient-list-compact' : ''}`}>
-      {items.map((patient) => (
-        <div className="patient-row" key={patient.id}>
+      {patients.length === 0 && <p className="patient-list-empty">Aucun patient ajouté. Ajoutez votre premier patient pour le voir ici.</p>}
+      {patients.map((patient) => (
+        <div className="patient-row" key={patient.name}>
           <span className="patient-avatar">{patient.initials}</span>
           <div className="patient-info"><strong>{patient.name}</strong><span>{patient.detail}</span></div>
           <span className={`table-badge ${patient.status === 'Nouveau' ? 'badge-info' : 'badge-success'}`}>{patient.status}</span>
@@ -812,17 +694,681 @@ function PatientList({ items = [], compact = false }) {
   );
 }
 
+function PatientsManagement({ patients, onPatientsChange, onPatientRenamed }) {
+  const [formOpen, setFormOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [patientToDelete, setPatientToDelete] = useState(null);
+  const [patientToEdit, setPatientToEdit] = useState(null);
+  const filteredPatients = patients.filter((patient) =>
+    [patient.name, patient.phone, patient.email]
+      .some((value) => value.toLocaleLowerCase('fr').includes(search.trim().toLocaleLowerCase('fr'))));
+  const visiblePatients = filteredPatients.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const confirmPatientDelete = () => {
+    if (!patientToDelete) return;
+    const updatedPatients = patients.filter((patient) => patient !== patientToDelete);
+    const remainingMatches = updatedPatients.filter((patient) =>
+      [patient.name, patient.phone, patient.email]
+        .some((value) => value.toLocaleLowerCase('fr').includes(search.trim().toLocaleLowerCase('fr'))));
+    onPatientsChange(updatedPatients);
+    setCurrentPage(Math.min(currentPage, Math.max(1, Math.ceil(remainingMatches.length / itemsPerPage))));
+    setPatientToDelete(null);
+  };
+
+  const savePatientEdit = (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const name = String(formData.get('name') || '').trim();
+    const phone = String(formData.get('phone') || '').trim();
+    const email = String(formData.get('email') || '').trim();
+
+    if (!patientToEdit || !name || !phone) return;
+
+    const previousName = patientToEdit.name;
+    const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0].toLocaleUpperCase('fr')).join('');
+    onPatientsChange((current) => current.map((patient) => (
+      patient.id === patientToEdit.id
+        ? { ...patient, initials, name, phone, email: email || '—' }
+        : patient
+    )));
+    if (previousName !== name) onPatientRenamed(previousName, name);
+    setPatientToEdit(null);
+  };
+
+  const addPatient = (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const name = formData.get('name').trim();
+    const phone = formData.get('phone').trim();
+    const email = formData.get('email').trim();
+    if (!name || !phone) return;
+
+    const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0].toLocaleUpperCase('fr')).join('');
+    const id = Date.now();
+    onPatientsChange((current) => [
+      { id, initials, name, phone, email: email || '—', detail: 'Patient ajouté', status: 'Nouveau', createdAt: new Date().toISOString() },
+      ...current,
+    ]);
+    setFormOpen(false);
+    setCurrentPage(1);
+    form.reset();
+  };
+
+  return (
+    <section className="patients-management">
+      <header className="patients-heading">
+        <div>
+          <p className="dashboard-eyebrow">VOTRE CABINET</p>
+          <h1>Gestion des patients</h1>
+          <p>Consultez les patients et retrouvez rapidement leurs informations.</p>
+        </div>
+        <button className="dashboard-primary-button" onClick={() => setFormOpen(true)}>
+          <i className="bi bi-person-plus" aria-hidden="true"></i>
+          Ajouter un patient
+        </button>
+      </header>
+
+      <section className="dashboard-panel patients-management-panel">
+        <div className="patients-list-toolbar">
+          <div><h2>Liste des patients</h2><span>{patients.length} patients</span></div>
+          <label className="inventory-search">
+            <i className="bi bi-search" aria-hidden="true"></i>
+            <input value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }} placeholder="Rechercher un patient..." aria-label="Rechercher un patient" />
+          </label>
+        </div>
+        <div className="dashboard-table-wrap">
+          <table className="dashboard-table patients-table">
+            <thead><tr><th>Patient</th><th>Téléphone</th><th>Email</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+              {visiblePatients.map((patient) => (
+                <tr key={patient.id}>
+                  <td><span className="patient-avatar patients-table-avatar">{patient.initials}</span>{patient.name}</td>
+                  <td>{patient.phone}</td>
+                  <td>{patient.email}</td>
+                  <td><span className={`table-badge ${patient.status === 'Nouveau' ? 'badge-info' : 'badge-success'}`}>{patient.status}</span></td>
+                  <td className="patient-table-actions">
+                    <button type="button" className="btn-edit-row" aria-label={`Modifier le patient ${patient.name}`} onClick={() => setPatientToEdit(patient)}><i className="bi bi-pencil" aria-hidden="true"></i>Modifier</button>
+                    <button type="button" className="btn-delete-row" aria-label={`Supprimer le patient ${patient.name}`} onClick={() => setPatientToDelete(patient)}><i className="bi bi-trash" aria-hidden="true"></i>Supprimer</button>
+                  </td>
+                </tr>
+              ))}
+              {filteredPatients.length === 0 && <tr><td className="inventory-empty" colSpan="5">{patients.length ? 'Aucun patient ne correspond à cette recherche.' : 'Aucun patient enregistré. Utilisez « Ajouter un patient » pour commencer.'}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <PaginationBar
+          page={currentPage}
+          totalItems={filteredPatients.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
+        />
+      </section>
+
+      {patientToDelete && (
+        <ConfirmDeleteModal
+          itemName={patientToDelete.name}
+          itemType="le patient"
+          onCancel={() => setPatientToDelete(null)}
+          onConfirm={confirmPatientDelete}
+        />
+      )}
+
+      {patientToEdit && (
+        <div className="appointment-modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setPatientToEdit(null);
+        }}>
+          <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="edit-patient-title">
+            <div className="appointment-modal-heading">
+              <div><p className="dashboard-eyebrow">GESTION DES PATIENTS</p><h2 id="edit-patient-title">Modifier le patient</h2></div>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => setPatientToEdit(null)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <p className="appointment-form-date">Modifiez les coordonnées du patient.</p>
+            <form onSubmit={savePatientEdit}>
+              <label>Nom complet<input name="name" required autoFocus defaultValue={patientToEdit.name} /></label>
+              <label>Téléphone<input name="phone" type="tel" required defaultValue={patientToEdit.phone} /></label>
+              <label>Email (facultatif)<input name="email" type="email" defaultValue={patientToEdit.email === '—' ? '' : patientToEdit.email} /></label>
+              <div className="appointment-form-actions">
+                <button type="button" className="calendar-today" onClick={() => setPatientToEdit(null)}>Annuler</button>
+                <button type="submit" className="dashboard-primary-button">Enregistrer les modifications</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {formOpen && (
+        <div className="appointment-modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setFormOpen(false);
+        }}>
+          <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="patient-form-title">
+            <div className="appointment-modal-heading">
+              <div><p className="dashboard-eyebrow">GESTION DES PATIENTS</p><h2 id="patient-form-title">Ajouter un patient</h2></div>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => setFormOpen(false)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <p className="appointment-form-date">Renseignez les coordonnées du nouveau patient.</p>
+            <form onSubmit={addPatient}>
+              <label>Nom complet<input name="name" required autoFocus placeholder="Ex. Sara Bennani" /></label>
+              <label>Téléphone<input name="phone" type="tel" required placeholder="+212 6 00 00 00 00" /></label>
+              <label>Email (facultatif)<input name="email" type="email" placeholder="patient@example.com" /></label>
+              <div className="appointment-form-actions">
+                <button type="button" className="calendar-today" onClick={() => setFormOpen(false)}>Annuler</button>
+                <button type="submit" className="dashboard-primary-button"><i className="bi bi-person-plus" aria-hidden="true"></i>Enregistrer le patient</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function BillingManagement({ invoices, onInvoicesChange, patients }) {
+  const [formOpen, setFormOpen] = useState(false);
+  const [paymentInvoiceId, setPaymentInvoiceId] = useState(null);
+  const [invoiceToDelete, setInvoiceToDelete] = useState(null);
+  const [invoiceToEdit, setInvoiceToEdit] = useState(null);
+  const [formError, setFormError] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const paymentInvoice = invoices.find((invoice) => invoice.id === paymentInvoiceId);
+  const visibleInvoices = invoices.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const collectedAmount = invoices.reduce((total, invoice) => total + invoice.paidAmount, 0);
+  const remainingAmount = invoices.reduce((total, invoice) => total + invoice.amount - invoice.paidAmount, 0);
+
+  const addInvoice = (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const patient = String(formData.get('patient') || '').trim();
+    const amount = Math.round(Number(formData.get('amount')) * 100) / 100;
+    const paidAmount = Math.round(Number(formData.get('paidAmount') || 0) * 100) / 100;
+
+    if (!patients.some((item) => item.name === patient) || !Number.isFinite(amount) || amount <= 0 || !Number.isFinite(paidAmount) || paidAmount < 0 || paidAmount > amount) {
+      setFormError('Vérifiez le nom du patient et les montants saisis.');
+      return;
+    }
+
+    const id = Date.now();
+    const year = new Date().getFullYear();
+    onInvoicesChange((current) => {
+      const sequence = current.filter((invoice) => invoice.reference.startsWith(`FAC-${year}-`)).length + 1;
+      return [{
+        id,
+        reference: `FAC-${year}-${String(sequence).padStart(3, '0')}`,
+        patient,
+        amount,
+        paidAmount,
+        payments: paidAmount > 0 ? [{ id, amount: paidAmount, date: new Date().toISOString() }] : [],
+      }, ...current];
+    });
+    setFormOpen(false);
+    setFormError('');
+    setCurrentPage(1);
+    form.reset();
+  };
+
+  const addPayment = (event) => {
+    event.preventDefault();
+    const invoice = invoices.find((item) => item.id === paymentInvoiceId);
+    const form = event.currentTarget;
+    const payment = Math.round(Number(new FormData(form).get('payment')) * 100) / 100;
+    const due = invoice ? invoice.amount - invoice.paidAmount : 0;
+
+    if (!invoice || !Number.isFinite(payment) || payment <= 0 || payment > due) {
+      setFormError('Le paiement doit être supérieur à 0 et ne pas dépasser le montant restant.');
+      return;
+    }
+
+    const paymentRecord = { id: Date.now(), amount: payment, date: new Date().toISOString() };
+    onInvoicesChange((current) => current.map((item) => (
+      item.id === invoice.id
+        ? {
+          ...item,
+          paidAmount: Math.min(item.amount, Math.round((item.paidAmount + payment) * 100) / 100),
+          payments: [...item.payments, paymentRecord],
+        }
+        : item
+    )));
+    setPaymentInvoiceId(null);
+    setFormError('');
+    form.reset();
+  };
+
+  const openInvoiceForm = () => {
+    setFormError('');
+    setFormOpen(true);
+  };
+
+  const openPaymentForm = (invoice) => {
+    setFormError('');
+    setPaymentInvoiceId(invoice.id);
+  };
+
+  const confirmInvoiceDelete = () => {
+    if (!invoiceToDelete) return;
+    const updatedInvoices = invoices.filter((invoice) => invoice.id !== invoiceToDelete.id);
+    onInvoicesChange(updatedInvoices);
+    setCurrentPage(Math.min(currentPage, Math.max(1, Math.ceil(updatedInvoices.length / itemsPerPage))));
+    setInvoiceToDelete(null);
+  };
+
+  const saveInvoiceEdit = (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const patient = String(formData.get('patient') || '').trim();
+    const amount = Math.round(Number(formData.get('amount')) * 100) / 100;
+    const patientExists = patients.some((item) => item.name === patient) || patient === invoiceToEdit?.patient;
+
+    if (!invoiceToEdit || !patientExists || !Number.isFinite(amount) || amount <= 0 || amount < invoiceToEdit.paidAmount) {
+      setFormError('Le total doit être positif, couvrir les paiements déjà enregistrés et le patient doit être valide.');
+      return;
+    }
+
+    onInvoicesChange((current) => current.map((invoice) => (
+      invoice.id === invoiceToEdit.id ? { ...invoice, patient, amount } : invoice
+    )));
+    setInvoiceToEdit(null);
+    setFormError('');
+  };
+
+  return (
+    <section className="billing-page">
+      <header className="inventory-heading">
+        <div>
+          <p className="dashboard-eyebrow">FINANCES</p>
+          <h1>Facturation et paiements</h1>
+          <p>Suivez les factures, les paiements reçus et les montants restants.</p>
+        </div>
+        <button className="dashboard-primary-button" onClick={openInvoiceForm} disabled={patients.length === 0}>
+          <i className="bi bi-file-earmark-plus" aria-hidden="true"></i>
+          Créer une facture
+        </button>
+      </header>
+      {patients.length === 0 && <p className="billing-patient-notice">Ajoutez d’abord un patient dans « Patients » pour pouvoir créer une facture.</p>}
+
+      <section className="inventory-summary billing-summary" aria-label="Résumé de la facturation">
+        <article className="inventory-summary-card">
+          <span className="inventory-summary-icon asset-icon"><i className="bi bi-receipt" aria-hidden="true"></i></span>
+          <div><span>Factures enregistrées</span><strong>{invoices.length}</strong></div>
+        </article>
+        <article className="inventory-summary-card">
+          <span className="inventory-summary-icon product-icon"><i className="bi bi-cash-coin" aria-hidden="true"></i></span>
+          <div><span>Montant encaissé</span><strong>{formatCurrency(collectedAmount)}</strong></div>
+        </article>
+        <article className="inventory-summary-card">
+          <span className="inventory-summary-icon alert-icon"><i className="bi bi-hourglass-split" aria-hidden="true"></i></span>
+          <div><span>Montant restant</span><strong>{formatCurrency(remainingAmount)}</strong></div>
+        </article>
+      </section>
+
+      <section className="inventory-panel">
+        <div className="dashboard-table-wrap">
+          <table className="dashboard-table billing-table">
+            <thead>
+              <tr><th>Référence</th><th>Patient</th><th>Montant</th><th>Payé</th><th>Reste</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {visibleInvoices.map((invoice) => {
+                const due = invoice.amount - invoice.paidAmount;
+                const status = due === 0 ? 'Payée' : invoice.paidAmount > 0 ? 'Partiellement payée' : 'En attente';
+                const statusClass = due === 0 ? 'badge-success' : invoice.paidAmount > 0 ? 'badge-info' : 'badge-warning';
+                return (
+                  <tr key={invoice.id}>
+                    <td>{invoice.reference}</td>
+                    <td>{invoice.patient}</td>
+                    <td>{formatCurrency(invoice.amount)}</td>
+                    <td>{formatCurrency(invoice.paidAmount)}</td>
+                    <td>{formatCurrency(due)}</td>
+                    <td><span className={`table-badge ${statusClass}`}>{status}</span></td>
+                    <td className="billing-table-actions">
+                      <button type="button" className="btn-edit-row" aria-label={`Modifier la facture ${invoice.reference}`} onClick={() => { setFormError(''); setInvoiceToEdit(invoice); }}>
+                        <i className="bi bi-pencil" aria-hidden="true"></i>Modifier
+                      </button>
+                      {due > 0 && (
+                        <button className="billing-payment-button" onClick={() => openPaymentForm(invoice)}>
+                          Enregistrer un paiement
+                        </button>
+                      )}
+                      <button type="button" className="btn-delete-row" aria-label={`Supprimer la facture ${invoice.reference}`} onClick={() => setInvoiceToDelete(invoice)}>
+                        <i className="bi bi-trash" aria-hidden="true"></i>Supprimer
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+              {invoices.length === 0 && (
+                <tr><td className="inventory-empty" colSpan="7">Aucune facture enregistrée. Utilisez « Créer une facture » pour commencer.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <PaginationBar
+          page={currentPage}
+          totalItems={invoices.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+          onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
+        />
+      </section>
+
+      {formOpen && (
+        <div className="appointment-modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) {
+            setFormOpen(false);
+            setFormError('');
+          }
+        }}>
+          <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="invoice-form-title">
+            <div className="appointment-modal-heading">
+              <div><p className="dashboard-eyebrow">FINANCES</p><h2 id="invoice-form-title">Créer une facture</h2></div>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => { setFormOpen(false); setFormError(''); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <p className="appointment-form-date">Saisissez les informations de la facture.</p>
+            <form onSubmit={addInvoice}>
+              <label>Patient
+                <select name="patient" required defaultValue="" autoFocus>
+                  <option value="" disabled>Choisir un patient</option>
+                  {patients.map((patient) => (
+                    <option key={`${patient.name}-${patient.phone}`} value={patient.name}>
+                      {patient.name}{patient.phone ? ` · ${patient.phone}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>Montant total (DH)<input name="amount" type="number" min="0.01" step="0.01" required /></label>
+              <label>Montant déjà payé (DH)<input name="paidAmount" type="number" min="0" step="0.01" defaultValue="0" required /></label>
+              {formError && <p className="billing-form-error" role="alert">{formError}</p>}
+              <div className="appointment-form-actions">
+                <button type="button" className="calendar-today" onClick={() => { setFormOpen(false); setFormError(''); }}>Annuler</button>
+                <button type="submit" className="dashboard-primary-button">Enregistrer la facture</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      {paymentInvoice && (
+        <div className="appointment-modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) {
+            setPaymentInvoiceId(null);
+            setFormError('');
+          }
+        }}>
+          <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-form-title">
+            <div className="appointment-modal-heading">
+              <div><p className="dashboard-eyebrow">FACTURE {paymentInvoice.reference}</p><h2 id="payment-form-title">Enregistrer un paiement</h2></div>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => { setPaymentInvoiceId(null); setFormError(''); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <p className="appointment-form-date">Montant restant : {formatCurrency(paymentInvoice.amount - paymentInvoice.paidAmount)}</p>
+            <form onSubmit={addPayment}>
+              <label>Montant du paiement (DH)<input name="payment" type="number" min="0.01" max={(paymentInvoice.amount - paymentInvoice.paidAmount).toFixed(2)} step="0.01" required autoFocus /></label>
+              {formError && <p className="billing-form-error" role="alert">{formError}</p>}
+              <div className="appointment-form-actions">
+                <button type="button" className="calendar-today" onClick={() => { setPaymentInvoiceId(null); setFormError(''); }}>Annuler</button>
+                <button type="submit" className="dashboard-primary-button">Enregistrer le paiement</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+      {invoiceToDelete && (
+        <ConfirmDeleteModal
+          itemName={invoiceToDelete.reference}
+          itemType="la facture"
+          onCancel={() => setInvoiceToDelete(null)}
+          onConfirm={confirmInvoiceDelete}
+        />
+      )}
+      {invoiceToEdit && (
+        <div className="appointment-modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) {
+            setInvoiceToEdit(null);
+            setFormError('');
+          }
+        }}>
+          <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="edit-invoice-title">
+            <div className="appointment-modal-heading">
+              <div><p className="dashboard-eyebrow">FINANCES · {invoiceToEdit.reference}</p><h2 id="edit-invoice-title">Modifier la facture</h2></div>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => { setInvoiceToEdit(null); setFormError(''); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <p className="appointment-form-date">Les paiements déjà enregistrés restent inchangés.</p>
+            <form onSubmit={saveInvoiceEdit}>
+              <label>Patient
+                <select name="patient" required defaultValue={invoiceToEdit.patient}>
+                  {!patients.some((patient) => patient.name === invoiceToEdit.patient) && <option value={invoiceToEdit.patient}>{invoiceToEdit.patient}</option>}
+                  {patients.map((patient) => (
+                    <option key={`${patient.name}-${patient.phone}`} value={patient.name}>
+                      {patient.name}{patient.phone ? ` · ${patient.phone}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>Montant total (DH)<input name="amount" type="number" min={Math.max(0.01, invoiceToEdit.paidAmount)} step="0.01" defaultValue={invoiceToEdit.amount} required /></label>
+              {formError && <p className="billing-form-error" role="alert">{formError}</p>}
+              <div className="appointment-form-actions">
+                <button type="button" className="calendar-today" onClick={() => { setInvoiceToEdit(null); setFormError(''); }}>Annuler</button>
+                <button type="submit" className="dashboard-primary-button">Enregistrer les modifications</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function DashboardCharts({ patients, appointments, currentDate }) {
+  const currentWeekStart = startOfWeek(currentDate);
+  const monthlyPatients = Array.from({ length: 6 }, (_, index) => {
+    const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 5 + index, 1);
+    const count = patients.filter((patient) => {
+      const createdAt = new Date(patient.createdAt);
+      return createdAt.getFullYear() === monthDate.getFullYear()
+        && createdAt.getMonth() === monthDate.getMonth();
+    }).length;
+
+    return {
+      month: monthDate.toLocaleDateString('fr-FR', { month: 'short' }),
+      count,
+      x: 42 + index * 59,
+    };
+  });
+  const chartMax = Math.max(3, Math.ceil(Math.max(...monthlyPatients.map((month) => month.count)) / 3) * 3);
+  const chartPoints = monthlyPatients.map((month) => ({
+    ...month,
+    y: 145 - (month.count / chartMax) * 110,
+  }));
+  const areaPoints = chartPoints.map(({ x, y }) => `${x},${y}`).join(' ');
+  const areaPath = `M ${chartPoints.map(({ x, y }) => `${x} ${y}`).join(' L ')} L ${chartPoints.at(-1).x} 145 L ${chartPoints[0].x} 145 Z`;
+  const chartLabels = [chartMax, Math.round(chartMax * 2 / 3), Math.round(chartMax / 3), 0];
+  const monthlyAppointmentReasons = appointments
+    .filter((appointment) => {
+      const appointmentDate = new Date(`${appointment.date}T00:00:00`);
+      return appointment.status !== 'Annulé'
+        && appointmentDate.getFullYear() === currentDate.getFullYear()
+        && appointmentDate.getMonth() === currentDate.getMonth();
+    })
+    .reduce((counts, appointment) => {
+      counts.set(appointment.reason, (counts.get(appointment.reason) || 0) + 1);
+      return counts;
+    }, new Map());
+  const sortedReasons = [...monthlyAppointmentReasons.entries()]
+    .map(([label, count]) => ({ label, count }))
+    .sort((first, second) => second.count - first.count || first.label.localeCompare(second.label))
+    .slice(0, 4);
+  const otherReasonCount = [...monthlyAppointmentReasons.values()].reduce((total, count) => total + count, 0)
+    - sortedReasons.reduce((total, reason) => total + reason.count, 0);
+  if (otherReasonCount > 0) sortedReasons.push({ label: 'Autres', count: otherReasonCount });
+  const appointmentReasonTotal = sortedReasons.reduce((total, reason) => total + reason.count, 0);
+  const appointmentReasonSegments = sortedReasons.map((reason, index) => {
+    const countBefore = sortedReasons.slice(0, index).reduce((total, item) => total + item.count, 0);
+    return {
+      ...reason,
+      color: chartColors[index % chartColors.length],
+      percentage: Math.round(reason.count / appointmentReasonTotal * 100),
+      start: countBefore / appointmentReasonTotal * 100,
+      end: (countBefore + reason.count) / appointmentReasonTotal * 100,
+    };
+  });
+  const pieBackground = appointmentReasonTotal
+    ? `conic-gradient(${appointmentReasonSegments.map((segment) => `${segment.color} ${segment.start}% ${segment.end}%`).join(', ')})`
+    : '#edf1f5';
+  const appointmentStatuses = [
+    { label: 'Confirmés', value: appointments.filter((appointment) => appointment.status === 'Confirmé').length, className: 'donut-confirmed', legendClass: 'legend-green' },
+    { label: 'En attente', value: appointments.filter((appointment) => appointment.status === 'En attente').length, className: 'donut-pending', legendClass: 'legend-orange' },
+    { label: 'Terminés', value: appointments.filter((appointment) => appointment.status === 'Terminé').length, className: 'donut-completed', legendClass: 'legend-cyan' },
+    { label: 'Annulés', value: appointments.filter((appointment) => appointment.status === 'Annulé').length, className: 'donut-cancelled', legendClass: 'legend-muted' },
+  ];
+  const appointmentTotal = appointments.length;
+  const donutCircumference = 2 * Math.PI * 52;
+  let donutOffset = 0;
+  const donutSegments = appointmentStatuses.map((status) => {
+    const length = appointmentTotal ? status.value / appointmentTotal * donutCircumference : 0;
+    const segment = { ...status, length, offset: -donutOffset };
+    donutOffset += length;
+    return segment;
+  });
+  const appointmentsByDay = Array.from({ length: 6 }, (_, index) => {
+    const date = addDays(currentWeekStart, index);
+    return {
+      day: date.toLocaleDateString('fr-FR', { weekday: 'short' }),
+      count: appointments.filter((appointment) => appointment.date === formatDateKey(date)).length,
+      x: 48 + index * 52,
+    };
+  });
+  const appointmentChartMax = Math.max(5, Math.ceil(Math.max(...appointmentsByDay.map((day) => day.count)) / 5) * 5);
+  const appointmentChartLabels = [
+    appointmentChartMax,
+    Math.round(appointmentChartMax * 2 / 3),
+    Math.round(appointmentChartMax / 3),
+    0,
+  ];
+
+  return (
+    <section className="dashboard-chart-grid" aria-label="Analyses graphiques">
+      <article className="dashboard-panel dashboard-chart-panel">
+        <div className="dashboard-panel-heading">
+          <div><h2>Motifs des rendez-vous</h2><p>Rendez-vous non annulés · ce mois</p></div>
+        </div>
+        <div className="pie-chart-content">
+          <div
+            className={`pie-chart ${appointmentReasonTotal ? '' : 'pie-chart-empty'}`}
+            style={{ background: pieBackground }}
+            role="img"
+            aria-label={appointmentReasonTotal
+              ? `Motifs des rendez-vous : ${appointmentReasonSegments.map(({ label, percentage }) => `${label} ${percentage} %`).join(', ')}`
+              : 'Aucun rendez-vous non annulé ce mois'}
+          >
+            {!appointmentReasonTotal && <span>0</span>}
+          </div>
+          <div className="dashboard-chart-legend">
+            {appointmentReasonSegments.map((segment) => (
+              <span key={segment.label}>
+                <i className="chart-legend-dot" style={{ backgroundColor: segment.color }}></i>
+                {segment.label} <strong>{segment.percentage} %</strong>
+              </span>
+            ))}
+            {!appointmentReasonTotal && <span className="chart-empty-note">Aucun rendez-vous enregistré</span>}
+          </div>
+        </div>
+      </article>
+
+      <article className="dashboard-panel dashboard-chart-panel">
+        <div className="dashboard-panel-heading">
+          <div><h2>Statut des rendez-vous</h2><p>Répartition des consultations planifiées</p></div>
+        </div>
+        <div className="donut-chart-content">
+          <svg className="donut-chart" viewBox="0 0 140 140" role="img" aria-label={`Rendez-vous : ${appointmentStatuses.map((status) => `${status.value} ${status.label.toLowerCase()}`).join(', ')}`}>
+            <circle className="donut-track" cx="70" cy="70" r="52" />
+            {donutSegments.map((segment) => (
+              <circle
+                className={`donut-segment ${segment.className}`}
+                cx="70"
+                cy="70"
+                r="52"
+                key={segment.className}
+                style={{ strokeDasharray: `${segment.length} ${donutCircumference}`, strokeDashoffset: segment.offset }}
+              />
+            ))}
+            <text className="donut-total" x="70" y="67" textAnchor="middle">{appointmentTotal}</text>
+            <text className="donut-caption" x="70" y="84" textAnchor="middle">rendez-vous</text>
+          </svg>
+          <div className="dashboard-chart-legend">
+            {appointmentStatuses.map((status) => (
+              <span key={status.className}><i className={`chart-legend-dot ${status.legendClass}`}></i>{status.label} <strong>{status.value}</strong></span>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      <article className="dashboard-panel dashboard-chart-panel">
+        <div className="dashboard-panel-heading">
+          <div><h2>Rendez-vous par jour</h2><p>Volume des consultations cette semaine</p></div>
+        </div>
+        <div className="dashboard-bar-chart" role="img" aria-label={`Rendez-vous par jour : ${appointmentsByDay.map(({ day, count }) => `${day} ${count}`).join(', ')}`}>
+          <svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
+            <line className="chart-grid-line" x1="28" y1="25" x2="355" y2="25" />
+            <line className="chart-grid-line" x1="28" y1="65" x2="355" y2="65" />
+            <line className="chart-grid-line" x1="28" y1="105" x2="355" y2="105" />
+            <line className="chart-grid-line" x1="28" y1="145" x2="355" y2="145" />
+            {appointmentChartLabels.map((label, index) => <text className="bar-axis-label" x="0" y={29 + index * 40} key={`${label}-${index}`}>{label}</text>)}
+            {appointmentsByDay.map(({ day, count, x }) => {
+              const height = count / appointmentChartMax * 120;
+              return (
+              <g key={day}>
+                <rect className="bar-chart-bar" x={x} y={145 - height} width="29" height={height} rx="5" />
+                <text className="bar-value-label" x={x + 14.5} y={139 - height} textAnchor="middle">{count}</text>
+                <text className="bar-day-label" x={x + 14.5} y="164" textAnchor="middle">{day}</text>
+              </g>
+              );
+            })}
+          </svg>
+        </div>
+      </article>
+
+      <article className="dashboard-panel dashboard-chart-panel">
+        <div className="dashboard-panel-heading">
+          <div><h2>Nouveaux patients</h2><p>Inscriptions enregistrées · 6 derniers mois</p></div>
+        </div>
+        <div className="dashboard-area-chart" role="img" aria-label={`Nouveaux patients par mois : ${monthlyPatients.map(({ month, count }) => `${month} ${count}`).join(', ')}`}>
+          <svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="patientAreaFill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor="#8870d8" stopOpacity=".28" />
+                <stop offset="100%" stopColor="#8870d8" stopOpacity=".02" />
+              </linearGradient>
+            </defs>
+            <line className="chart-grid-line" x1="27" y1="25" x2="355" y2="25" />
+            <line className="chart-grid-line" x1="27" y1="65" x2="355" y2="65" />
+            <line className="chart-grid-line" x1="27" y1="105" x2="355" y2="105" />
+            <line className="chart-grid-line" x1="27" y1="145" x2="355" y2="145" />
+            {chartLabels.map((label, index) => <text className="bar-axis-label" x="0" y={29 + index * 40} key={`${label}-${index}`}>{label}</text>)}
+            <path className="area-chart-fill" d={areaPath} />
+            <polyline className="area-chart-line" points={areaPoints} />
+            {chartPoints.map(({ month, count, x, y }) => (
+              <g key={month}>
+                <circle className="area-chart-point" cx={x} cy={y} r="4" />
+                <text className="bar-day-label" x={x} y="164" textAnchor="middle">{month}</text>
+                <title>{month}: {count} nouveau(x) patient(s)</title>
+              </g>
+            ))}
+          </svg>
+        </div>
+      </article>
+    </section>
+  );
+}
+
 function InventoryManagement({ inventory, onInventoryChange }) {
   const [activeFilter, setActiveFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [formOpen, setFormOpen] = useState(false);
-
-  // États simples pour la pagination et la suppression
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [itemToDelete, setItemToDelete] = useState(null);
-  const [successMessage, setSuccessMessage] = useState('');
 
   const getStatus = (item) => {
     if (item.quantity === 0) return 'out';
@@ -843,22 +1389,6 @@ function InventoryManagement({ inventory, onInventoryChange }) {
       .some((value) => value.toLocaleLowerCase('fr').includes(query));
     return matchesType && matchesStatus && matchesSearch;
   });
-
-  // Calcul simple des produits affichés sur la page actuelle
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const visibleInventory = filteredInventory.slice(startIndex, endIndex);
-
-  const confirmDeleteProduct = () => {
-    if (!itemToDelete) return;
-    const updated = inventory.filter((item) => item.id !== itemToDelete.id);
-    onInventoryChange(updated);
-    const remainingFiltered = Math.max(0, filteredInventory.length - 1);
-    const maxPage = Math.max(1, Math.ceil(remainingFiltered / itemsPerPage));
-    if (currentPage > maxPage) setCurrentPage(maxPage);
-    setSuccessMessage(`Le produit « ${itemToDelete.name} » a bien été supprimé.`);
-    setItemToDelete(null);
-  };
 
   const changeQuantity = (itemId, adjustment) => {
     onInventoryChange((current) => current.map((item) => item.id === itemId
@@ -949,19 +1479,10 @@ function InventoryManagement({ inventory, onInventoryChange }) {
         </div>
       )}
 
-      {successMessage && (
-        <div className="delete-success-banner" role="status">
-          <span><i className="bi bi-check-circle-fill" aria-hidden="true"></i>{successMessage}</span>
-          <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => setSuccessMessage('')}>
-            <i className="bi bi-x-lg" aria-hidden="true"></i>
-          </button>
-        </div>
-      )}
-
       <section className="inventory-panel">
         <div className="inventory-tabs" role="tablist" aria-label="Filtrer les produits par état">
           {filterTabs.map((tab) => (
-            <button className={`inventory-tab ${activeFilter === tab.id ? 'is-active' : ''}`} role="tab" aria-selected={activeFilter === tab.id} key={tab.id} onClick={() => { setActiveFilter(tab.id); setCurrentPage(1); }}>
+            <button className={`inventory-tab ${activeFilter === tab.id ? 'is-active' : ''}`} role="tab" aria-selected={activeFilter === tab.id} key={tab.id} onClick={() => setActiveFilter(tab.id)}>
               {tab.label}<span>{tab.count}</span>
             </button>
           ))}
@@ -969,11 +1490,11 @@ function InventoryManagement({ inventory, onInventoryChange }) {
         <div className="inventory-toolbar">
           <label className="inventory-search">
             <i className="bi bi-search" aria-hidden="true"></i>
-            <input value={search} onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }} placeholder="Rechercher un produit, SKU ou fournisseur..." aria-label="Rechercher dans le stock" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un produit, SKU ou fournisseur..." aria-label="Rechercher dans le stock" />
           </label>
           <label className="inventory-type-filter">
             <i className="bi bi-filter" aria-hidden="true"></i>
-            <select value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setCurrentPage(1); }} aria-label="Filtrer par catégorie">
+            <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} aria-label="Filtrer par catégorie">
               <option value="all">Toutes les catégories</option>
               <option value="Médicaments">Médicaments</option>
               <option value="Matériel dentaire">Matériel dentaire</option>
@@ -984,10 +1505,10 @@ function InventoryManagement({ inventory, onInventoryChange }) {
         <div className="inventory-table-wrap">
           <table className="inventory-table">
             <thead>
-              <tr><th>Produit</th><th>Catégorie</th><th>SKU</th><th>Fournisseur</th><th>Quantité</th><th>Statut</th><th>Valeur</th><th>Actions</th></tr>
+              <tr><th>Produit</th><th>Catégorie</th><th>SKU</th><th>Fournisseur</th><th>Quantité</th><th>Statut</th><th>Valeur</th></tr>
             </thead>
             <tbody>
-              {visibleInventory.map((item) => {
+              {filteredInventory.map((item) => {
                 const status = getStatus(item);
                 const statusLabels = { in: 'En stock', low: 'Stock faible', out: 'Rupture' };
                 return (
@@ -1003,44 +1524,25 @@ function InventoryManagement({ inventory, onInventoryChange }) {
                     </div></td>
                     <td><span className={`inventory-status status-${status}`}><i></i>{statusLabels[status]}</span></td>
                     <td className="inventory-value">{(item.quantity * item.unitPrice).toLocaleString('fr-FR')} DH</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn-delete-row"
-                        onClick={() => setItemToDelete(item)}
-                      >
-                        <i className="bi bi-trash" aria-hidden="true"></i> Supprimer
-                      </button>
-                    </td>
                   </tr>
                 );
               })}
-              {visibleInventory.length === 0 && (
-                <tr><td className="inventory-empty" colSpan="8">Aucun produit ne correspond à ces filtres.</td></tr>
+              {filteredInventory.length === 0 && (
+                <tr>
+                  <td className="inventory-empty" colSpan="7">
+                    <div>
+                      <i className={`bi ${inventory.length ? 'bi-search' : 'bi-box-seam'}`} aria-hidden="true"></i>
+                      <span>{inventory.length ? 'Aucun produit ne correspond à ces filtres.' : 'Votre stock est vide. Ajoutez les produits de votre cabinet.'}</span>
+                      {!inventory.length && <button className="text-button" onClick={() => setFormOpen(true)}>Ajouter un produit <i className="bi bi-arrow-right" aria-hidden="true"></i></button>}
+                    </div>
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
         </div>
-        <div className="inventory-table-footer">
-          <PaginationBar
-            page={currentPage}
-            totalItems={filteredInventory.length}
-            itemsPerPage={itemsPerPage}
-            onPageChange={setCurrentPage}
-            onItemsPerPageChange={(value) => { setItemsPerPage(value); setCurrentPage(1); }}
-          />
-        </div>
+        <div className="inventory-table-footer">Affichage de {filteredInventory.length} sur {inventory.length} produits · Données de démonstration</div>
       </section>
-
-      {/* Modal de confirmation avant suppression d'un produit */}
-      {itemToDelete && (
-        <ConfirmDeleteModal
-          itemName={itemToDelete.name}
-          itemType="le produit"
-          onCancel={() => setItemToDelete(null)}
-          onConfirm={confirmDeleteProduct}
-        />
-      )}
 
       {formOpen && (
         <div className="appointment-modal-backdrop" onMouseDown={(event) => {
@@ -1093,9 +1595,9 @@ const initialToothStatuses = {
   44: 'to-treat',
 };
 
-function MedicalRecords({ patients = [] }) {
+function MedicalRecords({ patients, onAddPatient }) {
   const [activeTab, setActiveTab] = useState('odontogram');
-  const [selectedPatient, setSelectedPatient] = useState(patients[0]?.name || '');
+  const [selectedPatient, setSelectedPatient] = useState(() => patients[0]?.name || '');
   const [toothStatuses, setToothStatuses] = useState(initialToothStatuses);
   const [toothNotes, setToothNotes] = useState({});
   const [selectedTooth, setSelectedTooth] = useState(null);
@@ -1111,20 +1613,6 @@ function MedicalRecords({ patients = [] }) {
     { name: 'Compte rendu de consultation', detail: '02 oct. 2026 · Document PDF', icon: 'bi-file-earmark-text' },
   ]);
   const currentPatient = patients.find((patient) => patient.name === selectedPatient) || patients[0];
-
-  if (!currentPatient) {
-    return (
-      <section className="dashboard-panel section-panel">
-        <div className="section-heading">
-          <div>
-            <p className="dashboard-eyebrow">SUIVI DES SOINS</p>
-            <h1>Dossiers médicaux</h1>
-            <p>Aucun patient enregistré pour le moment. Ajoutez un patient dans la section Patients.</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   const selectTooth = (tooth) => {
     setSelectedTooth(tooth);
@@ -1189,6 +1677,20 @@ function MedicalRecords({ patients = [] }) {
       </g>
     );
   };
+
+  if (!currentPatient) {
+    return (
+      <section className="records-content records-empty-state">
+        <i className="bi bi-person-plus" aria-hidden="true"></i>
+        <h1>Aucun dossier médical</h1>
+        <p>Ajoutez d’abord un patient pour créer et consulter son dossier médical.</p>
+        <button className="dashboard-primary-button" onClick={onAddPatient}>
+          <i className="bi bi-person-plus" aria-hidden="true"></i>
+          Ajouter un patient
+        </button>
+      </section>
+    );
+  }
 
   return (
     <section className="medical-records-page">

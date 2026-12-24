@@ -177,7 +177,7 @@
 
 .dashboard-stats {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 15px;
     margin-bottom: 20px;
 }
@@ -214,6 +214,16 @@
 
 .new-patients-icon {
     color: #d48519;
+    background: #fff4df;
+}
+
+.treatments-icon {
+    color: #16835d;
+    background: #e7f7ef;
+}
+
+.stock-alert-icon {
+    color: #c77d1c;
     background: #fff4df;
 }
 
@@ -257,6 +267,218 @@
     margin-bottom: 18px;
 }
 
+.dashboard-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.dashboard-chart-panel {
+    min-height: 260px;
+}
+
+.pie-chart-content,
+.donut-chart-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 4vw, 44px);
+    min-height: 184px;
+    padding-top: 10px;
+}
+
+.pie-chart {
+    width: 148px;
+    height: 148px;
+    flex: 0 0 148px;
+    border-radius: 50%;
+    background: #edf1f5;
+    box-shadow: 0 5px 16px rgba(13, 47, 92, 0.12);
+}
+
+.pie-chart-empty {
+    display: grid;
+    place-items: center;
+    color: #8995a5;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.donut-chart {
+    width: 150px;
+    height: 150px;
+    flex: 0 0 150px;
+    overflow: visible;
+}
+
+.donut-track,
+.donut-segment {
+    fill: none;
+    stroke-width: 15;
+}
+
+.donut-track {
+    stroke: #edf1f5;
+}
+
+.donut-segment {
+    transform: rotate(-90deg);
+    transform-origin: center;
+    stroke-linecap: butt;
+}
+
+.donut-confirmed {
+    stroke: #36a887;
+    stroke-dasharray: 217.8 326.7;
+    stroke-dashoffset: 0;
+}
+
+.donut-pending {
+    stroke: #edae45;
+    stroke-dasharray: 72.6 326.7;
+    stroke-dashoffset: -217.8;
+}
+
+.donut-cancelled {
+    stroke: #aab4c0;
+    stroke-dasharray: 36.3 326.7;
+    stroke-dashoffset: -290.4;
+}
+
+.donut-completed {
+    stroke: #08a9d2;
+}
+
+.donut-total {
+    fill: #18345c;
+    font-size: 25px;
+    font-weight: 750;
+}
+
+.donut-caption {
+    fill: #8995a5;
+    font-size: 9px;
+}
+
+.dashboard-chart-legend {
+    display: grid;
+    gap: 11px;
+    min-width: 130px;
+}
+
+.dashboard-chart-legend > span {
+    display: grid;
+    grid-template-columns: 8px minmax(75px, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    color: #718096;
+    font-size: 0.69rem;
+    white-space: nowrap;
+}
+
+.dashboard-chart-legend strong {
+    color: #40516a;
+    font-size: 0.69rem;
+}
+
+.chart-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.legend-cyan {
+    background: #08a9d2;
+}
+
+.legend-purple {
+    background: #8870d8;
+}
+
+.legend-green {
+    background: #36a887;
+}
+
+.legend-orange {
+    background: #edae45;
+}
+
+.legend-muted {
+    background: #aab4c0;
+}
+
+.chart-empty-note {
+    grid-column: 1 / -1;
+    color: #8995a5;
+    font-size: 0.69rem;
+}
+
+.dashboard-bar-chart,
+.dashboard-area-chart {
+    width: 100%;
+    height: 180px;
+    padding-top: 8px;
+}
+
+.dashboard-bar-chart svg,
+.dashboard-area-chart svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.chart-grid-line {
+    stroke: #edf1f5;
+    stroke-width: 1;
+}
+
+.bar-axis-label {
+    fill: #9aa5b4;
+    font-size: 9px;
+}
+
+.bar-chart-bar {
+    fill: #42b6d8;
+    transition: fill 0.15s ease;
+}
+
+.bar-chart-bar:hover {
+    fill: #087da5;
+}
+
+.bar-value-label {
+    fill: #66768c;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.bar-day-label {
+    fill: #8995a5;
+    font-size: 9px;
+}
+
+.area-chart-fill {
+    fill: url(#patientAreaFill);
+}
+
+.area-chart-line {
+    fill: none;
+    stroke: #8870d8;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.area-chart-point {
+    fill: #fff;
+    stroke: #8870d8;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
 .dashboard-panel {
     min-width: 0;
     padding: 21px;
@@ -280,6 +502,10 @@
     margin: 5px 0 0;
     color: #8a96a8;
     font-size: 0.74rem;
+}
+
+.dashboard-date-label {
+    text-transform: capitalize;
 }
 
 .dashboard-period {
@@ -310,6 +536,11 @@
     font-size: 0.66rem;
     font-weight: 700;
     vertical-align: 3px;
+}
+
+.revenue-total > span.is-negative {
+    color: #bd4d55;
+    background: #fff0f0;
 }
 
 .revenue-chart {
@@ -375,6 +606,14 @@
 
 .appointment-list {
     margin-top: 12px;
+}
+
+.appointment-list-empty {
+    margin: 0;
+    padding: 22px 0;
+    color: #8290a4;
+    font-size: 0.75rem;
+    text-align: center;
 }
 
 .appointment-row {
@@ -457,6 +696,7 @@
 }
 
 .is-confirmed,
+.is-completed,
 .badge-success {
     color: #16835d;
     background: #e7f7ef;
@@ -466,6 +706,11 @@
 .badge-warning {
     color: #a76716;
     background: #fff3df;
+}
+
+.is-cancelled {
+    color: #c34e53;
+    background: #ffeded;
 }
 
 .badge-info {
@@ -479,6 +724,13 @@
 
 .patient-list {
     margin-top: 10px;
+}
+
+.patient-list-empty {
+    margin: 0;
+    padding: 18px 4px;
+    color: #8290a4;
+    font-size: 0.76rem;
 }
 
 .patient-row {
@@ -573,59 +825,51 @@
     color: #0798c2;
 }
 
-/* ============ PAGINATION & SUPPRESSION (SIMPLE) ============ */
 .pagination-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-top: 16px;
-    padding-top: 14px;
+    margin: 0 16px 4px;
+    padding: 13px 0;
     border-top: 1px solid #edf1f5;
-    font-size: 0.78rem;
     color: #53647b;
+    font-size: 0.75rem;
 }
 
-.pagination-size {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.pagination-size select {
-    padding: 6px 10px;
-    border: 1px solid #dbe4ec;
-    border-radius: 8px;
-    background: #fff;
-    color: #23334d;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-}
-
+.pagination-size,
 .pagination-controls {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
+.pagination-size select,
 .pagination-btn {
-    padding: 7px 12px;
+    padding: 6px 9px;
     border: 1px solid #dbe4ec;
     border-radius: 8px;
+    color: #34465e;
     background: #fff;
-    color: #23334d;
     font: inherit;
-    font-size: 0.75rem;
+}
+
+.pagination-size select {
+    cursor: pointer;
+}
+
+.pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.2s;
 }
 
 .pagination-btn:hover:not(:disabled) {
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: #08a9d2;
+    color: #087da5;
 }
 
 .pagination-btn:disabled {
@@ -634,99 +878,92 @@
 }
 
 .pagination-page-info {
-    font-weight: 600;
     color: #34465e;
+    font-weight: 650;
+    white-space: nowrap;
 }
 
-.btn-delete-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 10px;
-    border: 1px solid #f5c2c7;
-    border-radius: 8px;
-    background: #fff5f5;
-    color: #c92a2a;
-    font: inherit;
-    font-size: 0.73rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
+.patients-management {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
 }
 
-.btn-delete-row:hover {
-    background: #e03131;
-    border-color: #e03131;
-    color: #fff;
-}
-
-.delete-success-banner {
+.patients-heading {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 16px;
-    padding: 12px 15px;
-    border: 1px solid #b7e4c7;
-    border-radius: 10px;
-    background: #e9f9f0;
-    color: #166534;
-    font-size: 0.82rem;
-    font-weight: 600;
-}
-
-.delete-success-banner > span {
-    display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 20px;
 }
 
-.delete-success-close {
-    border: 0;
-    background: transparent;
-    color: #166534;
-    font-size: 1rem;
-    cursor: pointer;
+.patients-heading .dashboard-eyebrow {
+    margin: 0 0 7px;
 }
 
-.confirm-modal-message {
-    margin: 12px 0 20px;
-    color: #485a72;
-    font-size: 0.88rem;
-    line-height: 1.5;
+.patients-heading h1 {
+    margin: 0;
+    color: #102b56;
+    font-size: 1.8rem;
+    letter-spacing: -0.035em;
 }
 
-.confirm-modal-warning {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 20px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: #fff5f5;
-    color: #b42318;
-    font-size: 0.78rem;
-    font-weight: 600;
-}
-
-.btn-confirm-delete {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 10px 16px;
-    border: 0;
-    border-radius: 10px;
-    background: #e03131;
-    color: #fff;
-    font: inherit;
+.patients-heading > div > p:last-child {
+    margin: 7px 0 0;
+    color: #8290a4;
     font-size: 0.83rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.2s;
 }
 
-.btn-confirm-delete:hover {
-    background: #c92a2a;
+.patients-management-panel {
+    padding: 0;
+    overflow: hidden;
+}
+
+.patients-list-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 17px;
+}
+
+.patients-list-toolbar > div {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+}
+
+.patients-list-toolbar h2 {
+    margin: 0;
+    color: #18345c;
+    font-size: 0.95rem;
+}
+
+.patients-list-toolbar > div > span {
+    color: #8995a5;
+    font-size: 0.69rem;
+}
+
+.patients-list-toolbar .inventory-search {
+    width: min(100%, 300px);
+}
+
+.patients-table td:first-child {
+    min-width: 180px;
+}
+
+.patients-table-avatar {
+    display: inline-grid;
+    margin-right: 9px;
+    vertical-align: middle;
+}
+
+.patients-table td:nth-child(2),
+.patients-table td:nth-child(3) {
+    color: #718096;
+}
+
+.patients-table td:nth-child(3) {
+    text-transform: none;
 }
 
 .medical-records-page {
@@ -869,6 +1106,32 @@
 .records-content {
     min-width: 0;
     padding: 21px;
+}
+
+.records-empty-state {
+    display: grid;
+    justify-items: center;
+    gap: 11px;
+    min-height: 300px;
+    align-content: center;
+    text-align: center;
+}
+
+.records-empty-state > i {
+    color: #08a9d2;
+    font-size: 1.8rem;
+}
+
+.records-empty-state h1 {
+    margin: 0;
+    color: #18345c;
+    font-size: 1.2rem;
+}
+
+.records-empty-state p {
+    margin: 0 0 4px;
+    color: #8290a4;
+    font-size: 0.78rem;
 }
 
 .records-panel-heading {
@@ -1690,6 +1953,10 @@
         grid-template-columns: 1fr;
     }
 
+    .dashboard-chart-grid {
+        gap: 13px;
+    }
+
     .appointment-calendar-layout {
         grid-template-columns: minmax(0, 1fr) 220px;
         gap: 11px;
@@ -1755,6 +2022,11 @@
     }
 
     .dashboard-overview-grid {
+        gap: 13px;
+    }
+
+    .dashboard-chart-grid {
+        grid-template-columns: 1fr;
         gap: 13px;
     }
 
@@ -2305,6 +2577,17 @@
     text-align: center;
 }
 
+.inventory-empty > div {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+}
+
+.inventory-empty > div > i {
+    color: #08a9d2;
+    font-size: 1.25rem;
+}
+
 .inventory-table-footer {
     padding: 11px 15px;
     border-top: 1px solid #edf1f5;
@@ -2312,15 +2595,159 @@
     font-size: 0.67rem;
 }
 
-.inventory-table-footer .pagination-bar {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-}
-
 .inventory-modal {
     max-height: calc(100vh - 40px);
     overflow-y: auto;
+}
+
+.billing-page {
+    display: grid;
+    gap: 17px;
+    min-width: 0;
+}
+
+.billing-summary strong {
+    font-size: 0.92rem;
+}
+
+.billing-page > .dashboard-primary-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+}
+
+.billing-patient-notice {
+    margin: -5px 0 0;
+    padding: 11px 14px;
+    border: 1px solid #ccecf5;
+    border-radius: 10px;
+    color: #087da5;
+    background: #f0fbfe;
+    font-size: 0.76rem;
+}
+
+.billing-table th,
+.billing-table td {
+    padding-right: 12px;
+    padding-left: 12px;
+}
+
+.billing-payment-button {
+    padding: 5px 0;
+    border: 0;
+    color: #0785ad;
+    background: transparent;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.billing-payment-button:hover {
+    color: #075f7d;
+    text-decoration: underline;
+}
+
+.billing-table-actions {
+    white-space: nowrap;
+}
+
+.billing-table-actions > button + button {
+    margin-left: 10px;
+}
+
+.patient-table-actions {
+    white-space: nowrap;
+}
+
+.patient-table-actions > button + button {
+    margin-left: 8px;
+}
+
+.btn-edit-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border: 1px solid #ccecf5;
+    border-radius: 8px;
+    color: #087da5;
+    background: #f0fbfe;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.btn-edit-row:hover {
+    border-color: #08a9d2;
+    background: #e5f7fc;
+}
+
+.btn-delete-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border: 1px solid #f5c2c7;
+    border-radius: 8px;
+    color: #c92a2a;
+    background: #fff5f5;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.btn-delete-row:hover {
+    border-color: #e03131;
+    color: #fff;
+    background: #e03131;
+}
+
+.billing-form-error {
+    margin: 0;
+    color: #c34e53;
+    font-size: 0.75rem;
+}
+
+.confirm-modal-message {
+    margin: 12px 0 20px;
+    color: #485a72;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.confirm-modal-warning {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #b42318;
+    background: #fff5f5;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.btn-confirm-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    color: #fff;
+    background: #e03131;
+    font: inherit;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-confirm-delete:hover {
+    background: #c92a2a;
 }
 
 .appointment-form-row {
@@ -2342,6 +2769,35 @@
 }
 
 @media (max-width: 760px) {
+    .pagination-bar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pagination-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .patients-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .patients-heading .dashboard-primary-button {
+        width: 100%;
+    }
+
+    .patients-list-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .patients-list-toolbar .inventory-search {
+        width: 100%;
+        max-width: none;
+    }
+
     .inventory-heading {
         align-items: flex-start;
         flex-direction: column;

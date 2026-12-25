@@ -77,11 +77,22 @@ function PatientFormModal({ patient, onClose, onSave }) {
   const [error, setError] = useState('');
 
   // 2. Calcul automatique de l'âge dès que le jour, le mois ou l'année change
-  const hasFullBirthDate = birthDay && birthMonth && birthYear;
+  const hasFullBirthDate = Boolean(birthDay && birthMonth && birthYear);
   const fullBirthDate = hasFullBirthDate ? formatBirthDate(birthDay, birthMonth, birthYear) : '';
-  const calculatedAge = hasFullBirthDate ? calculateAge(fullBirthDate) : null;
+  const hasLegacyBirthYear = Boolean(
+    patient && !patient.birthDate && patient.birthYear && !birthDay && !birthMonth && birthYear
+  );
+  const hasValidLegacyBirthYear = hasLegacyBirthYear && calculateAge('', birthYear) !== null;
+  const hasIncompleteBirthDate = Boolean(
+    (birthDay || birthMonth || birthYear) && !hasFullBirthDate && !hasValidLegacyBirthYear
+  );
+  const calculatedAge = hasFullBirthDate
+    ? calculateAge(fullBirthDate)
+    : hasValidLegacyBirthYear
+      ? calculateAge('', birthYear)
+      : null;
 
-  let ageDisplay = 'Saisir la date complète';
+  let ageDisplay = hasIncompleteBirthDate ? 'Saisir une date complète' : '—';
   if (calculatedAge !== null) {
     ageDisplay = calculatedAge > 1 ? `${calculatedAge} ans` : `${calculatedAge} an`;
   }
@@ -94,8 +105,14 @@ function PatientFormModal({ patient, onClose, onSave }) {
     const cleanName = name.trim();
     const cleanPhone = phone.trim();
 
-    if (!cleanName || !cleanPhone || calculatedAge === null) {
-      setError(`Veuillez saisir le nom, le téléphone et une date de naissance valide (entre 1900 et aujourd'hui).`);
+    if (!cleanName || !cleanPhone || hasIncompleteBirthDate || (hasFullBirthDate && calculatedAge === null)) {
+      setError(`Veuillez saisir le nom et le téléphone. Si vous renseignez une date de naissance, complétez-la avec une date valide (entre 1900 et aujourd'hui).`);
+      return;
+    }
+
+    const emailInput = e.currentTarget.elements.namedItem('email');
+    if (email.trim() && emailInput && !emailInput.checkValidity()) {
+      setError('Veuillez saisir une adresse email valide.');
       return;
     }
 
@@ -103,18 +120,21 @@ function PatientFormModal({ patient, onClose, onSave }) {
     const numericYear = Number(birthYear);
 
     // Résumé affiché dans la liste "Patients récents"
-    let detailText = ageDisplay;
+    const detailParts = [];
+    if (calculatedAge !== null) {
+      detailParts.push(ageDisplay);
+    }
     if (cleanAllergies !== 'Aucune connue') {
-      detailText += ` · Allergies : ${cleanAllergies}`;
+      detailParts.push(`Allergies : ${cleanAllergies}`);
     } else {
-      detailText += ` · ${cleanPhone}`;
+      detailParts.push(cleanPhone);
     }
 
     onSave({
       initials: getInitials(cleanName),
       name: cleanName,
-      birthDate: fullBirthDate,
-      birthYear: numericYear,
+      birthDate: hasFullBirthDate ? fullBirthDate : '',
+      birthYear: hasFullBirthDate || hasValidLegacyBirthYear ? numericYear : null,
       gender,
       status,
       phone: cleanPhone,
@@ -122,7 +142,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
       bloodGroup,
       address: address.trim() || '—',
       allergies: cleanAllergies,
-      detail: detailText,
+      detail: detailParts.join(' · '),
     });
   };
 
@@ -150,7 +170,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
           {isEditing ? 'Modifiez les informations du patient.' : 'Renseignez les informations du nouveau patient.'}
         </p>
 
-        <form onSubmit={handleSubmit}>
+        <form noValidate onSubmit={handleSubmit}>
           <label>
             Nom complet
             <input
@@ -165,7 +185,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
 
           {/* Date de naissance (Jour / Mois / Année) */}
           <div className="birth-date-group">
-            <span className="birth-date-label">Date de naissance (Jour / Mois / Année)</span>
+            <span className="birth-date-label">Date de naissance (facultative : Jour / Mois / Année)</span>
             <div className="birth-date-row">
               <select
                 aria-label="Jour de naissance"
@@ -174,7 +194,6 @@ function PatientFormModal({ patient, onClose, onSave }) {
                   setBirthDay(e.target.value);
                   setError('');
                 }}
-                required
               >
                 <option value="">Jour</option>
                 {daysList.map((d) => (
@@ -189,7 +208,6 @@ function PatientFormModal({ patient, onClose, onSave }) {
                   setBirthMonth(e.target.value);
                   setError('');
                 }}
-                required
               >
                 <option value="">Mois</option>
                 {monthsList.map((m) => (
@@ -208,7 +226,6 @@ function PatientFormModal({ patient, onClose, onSave }) {
                   setError('');
                 }}
                 placeholder="Année (ex. 1995)"
-                required
               />
             </div>
           </div>
@@ -249,6 +266,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
               Email (facultatif)
               <input
                 type="email"
+                name="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="patient@example.com"

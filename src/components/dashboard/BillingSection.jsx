@@ -23,13 +23,12 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
-  // Calcul des totaux avec une boucle simple
-  let collectedAmount = 0;
-  let remainingAmount = 0;
-  for (let i = 0; i < invoices.length; i++) {
-    collectedAmount += invoices[i].paidAmount;
-    remainingAmount += invoices[i].amount - invoices[i].paidAmount;
-  }
+  // Calcul des totaux avec reduce
+  const { collectedAmount, remainingAmount } = invoices.reduce((totals, invoice) => {
+    totals.collectedAmount += invoice.paidAmount;
+    totals.remainingAmount += invoice.amount - invoice.paidAmount;
+    return totals;
+  }, { collectedAmount: 0, remainingAmount: 0 });
 
   const startIndex = (currentPage - 1) * itemsPerPage;
   const visibleInvoices = invoices.slice(startIndex, startIndex + itemsPerPage);

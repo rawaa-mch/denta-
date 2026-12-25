@@ -33,20 +33,15 @@ function InventorySection({ inventory, onInventoryChange }) {
     return 'in';
   };
 
-  // Calcul des compteurs avec des boucles simples
-  let inStockCount = 0;
-  let lowStockCount = 0;
-  let outStockCount = 0;
-  let totalAssetValue = 0;
-
-  for (let i = 0; i < inventory.length; i++) {
-    const item = inventory[i];
-    totalAssetValue += item.quantity * item.unitPrice;
+  // Calcul des compteurs avec reduce
+  const { inStockCount, lowStockCount, outStockCount, totalAssetValue } = inventory.reduce((totals, item) => {
     const status = getStatus(item);
-    if (status === 'in') inStockCount++;
-    if (status === 'low') lowStockCount++;
-    if (status === 'out') outStockCount++;
-  }
+    totals.totalAssetValue += item.quantity * item.unitPrice;
+    if (status === 'in') totals.inStockCount++;
+    if (status === 'low') totals.lowStockCount++;
+    if (status === 'out') totals.outStockCount++;
+    return totals;
+  }, { inStockCount: 0, lowStockCount: 0, outStockCount: 0, totalAssetValue: 0 });
 
   const alertsCount = lowStockCount + outStockCount;
 

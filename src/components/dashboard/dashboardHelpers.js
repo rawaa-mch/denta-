@@ -1,18 +1,59 @@
 // Fonctions simples et réutilisables pour le tableau de bord
 
+export const DASHBOARD_STORAGE_KEYS = {
+  patients: 'denta-patients',
+  inventory: 'denta-inventory',
+  appointments: 'denta-appointments',
+  invoices: 'denta-invoices',
+};
+
 // 1. Lire une liste sauvegardée dans le navigateur (localStorage)
-export function loadFromStorage(key) {
-  try {
-    const savedData = localStorage.getItem(key);
-    if (!savedData) {
-      return [];
-    }
-    const parsedData = JSON.parse(savedData);
-    return Array.isArray(parsedData) ? parsedData : [];
-  } catch (error) {
-    console.error('Erreur de lecture localStorage :', error);
-    return [];
+export function loadFromStorage(key, fallback = []) {
+  const savedData = localStorage.getItem(key);
+  if (savedData === null) {
+    return fallback;
   }
+
+  let parsedData;
+  try {
+    parsedData = JSON.parse(savedData);
+  } catch (error) {
+    throw new Error(`Impossible de lire les données « ${key} » dans localStorage.`, { cause: error });
+  }
+
+  if (!Array.isArray(parsedData)) {
+    throw new Error(`Les données « ${key} » dans localStorage ne sont pas une liste valide.`);
+  }
+
+  return parsedData;
+}
+
+function fetchDashboardSeed() {
+  return fetch(`${import.meta.env.BASE_URL}dashboard-data.json`)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Le chargement des données initiales a échoué (${response.status}).`);
+      }
+      return response.json();
+    })
+    .then((data) => {
+      const lists = ['patients', 'inventory', 'appointments', 'invoices'];
+      if (!data || lists.some((key) => !Array.isArray(data[key]))) {
+        throw new Error('Le fichier des données initiales a un format invalide.');
+      }
+      return data;
+    });
+}
+
+export async function loadDashboardData() {
+  const initialData = await fetchDashboardSeed();
+
+  return Object.fromEntries(
+    Object.entries(DASHBOARD_STORAGE_KEYS).map(([listName, storageKey]) => [
+      listName,
+      loadFromStorage(storageKey, initialData[listName]),
+    ])
+  );
 }
 
 // 2. Calculer automatiquement l'âge à partir de la date de naissance (Jour/Mois/Année)

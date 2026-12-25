@@ -29,20 +29,131 @@ function getRevenueForMonth(invoices, year, month) {
   return total;
 }
 
+function getPeriodRange(period, date) {
+  if (period === 'day') {
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    return { start, end: new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1) };
+  }
+
+  if (period === 'week') {
+    const start = startOfWeek(date);
+    return { start, end: addDays(start, 7) };
+  }
+
+  if (period === 'year') {
+    const start = new Date(date.getFullYear(), 0, 1);
+    return { start, end: new Date(date.getFullYear() + 1, 0, 1) };
+  }
+
+  const start = new Date(date.getFullYear(), date.getMonth(), 1);
+  return { start, end: new Date(date.getFullYear(), date.getMonth() + 1, 1) };
+}
+
+function getPreviousPeriodRange(period, date) {
+  if (period === 'day') {
+    const end = getPeriodRange(period, date).start;
+    return { start: addDays(end, -1), end };
+  }
+
+  if (period === 'week') {
+    const end = getPeriodRange(period, date).start;
+    return { start: addDays(end, -7), end };
+  }
+
+  if (period === 'year') {
+    const end = getPeriodRange(period, date).start;
+    return { start: new Date(end.getFullYear() - 1, 0, 1), end };
+  }
+
+  const end = getPeriodRange(period, date).start;
+  return { start: new Date(end.getFullYear(), end.getMonth() - 1, 1), end };
+}
+
+function getPeriodBuckets(period, date) {
+  const { start, end } = getPeriodRange(period, date);
+  if (period === 'day') {
+    return [{ start, end, label: 'Aujourd’hui' }];
+  }
+
+  if (period === 'week') {
+    return Array.from({ length: 7 }, (_, index) => {
+      const bucketStart = addDays(start, index);
+      return {
+        start: bucketStart,
+        end: addDays(bucketStart, 1),
+        label: bucketStart.toLocaleDateString('fr-FR', { weekday: 'short' }),
+      };
+    });
+  }
+
+  if (period === 'year') {
+    return Array.from({ length: 12 }, (_, month) => {
+      const bucketStart = new Date(start.getFullYear(), month, 1);
+      return {
+        start: bucketStart,
+        end: new Date(start.getFullYear(), month + 1, 1),
+        label: bucketStart.toLocaleDateString('fr-FR', { month: 'short' }),
+      };
+    });
+  }
+
+  const dayCount = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
+  return Array.from({ length: Math.ceil(dayCount / 7) }, (_, index) => {
+    const firstDay = index * 7 + 1;
+    const bucketStart = new Date(start.getFullYear(), start.getMonth(), firstDay);
+    const bucketEnd = new Date(start.getFullYear(), start.getMonth(), Math.min(firstDay + 7, dayCount + 1));
+    return {
+      start: bucketStart,
+      end: bucketEnd,
+      label: `${firstDay}–${Math.min(firstDay + 6, dayCount)}`,
+    };
+  });
+}
+
+function getBucketTotals(items, buckets, getDate, getValue = () => 1) {
+  return buckets.map((bucket) => items.reduce((total, item) => {
+    const date = getDate(item);
+    if (!Number.isNaN(date.getTime()) && date >= bucket.start && date < bucket.end) {
+      return total + getValue(item);
+    }
+    return total;
+  }, 0));
+}
+
+function getRevenueInRange(invoices, range) {
+  return invoices.reduce((total, invoice) => (
+    total + (invoice.payments || []).reduce((invoiceTotal, payment) => {
+      const paymentDate = new Date(payment.date);
+      return !Number.isNaN(paymentDate.getTime()) && paymentDate >= range.start && paymentDate < range.end
+        ? invoiceTotal + payment.amount
+        : invoiceTotal;
+    }, 0)
+  ), 0);
+}
+
 // Graphiques statistiques du tableau de bord
-function DashboardCharts({ patients, appointments, currentDate }) {
-  const currentWeekStart = startOfWeek(currentDate);
+function DashboardCharts({ patients, appointments, currentDate, period, category }) {
+  const buckets = getPeriodBuckets(period, currentDate);
+  const periodLabel = {
+    day: 'aujourd’hui',
+    week: 'cette semaine',
+    month: 'ce mois',
+    year: 'cette année',
+  }[period];
+  const periodRange = getPeriodRange(period, currentDate);
+  const periodAppointments = appointments.filter((appointment) => {
+    const appointmentDate = new Date(`${appointment.date}T00:00:00`);
+    const matchesPeriod = !Number.isNaN(appointmentDate.getTime())
+      && appointmentDate >= periodRange.start
+      && appointmentDate < periodRange.end;
+    const matchesCategory = category === 'all' || appointment.reason.trim() === category;
+    return matchesPeriod && matchesCategory;
+  });
 
-  // 1. Compter les motifs des rendez-vous ce mois-ci (avec un simple objet)
+  // 1. Compter les motifs des rendez-vous sur la période sélectionnée
   const reasonCounts = {};
-  for (let i = 0; i < appointments.length; i++) {
-    const app = appointments[i];
-    const appDate = new Date(`${app.date}T00:00:00`);
-    const isSameMonth =
-      appDate.getFullYear() === currentDate.getFullYear() &&
-      appDate.getMonth() === currentDate.getMonth();
-
-    if (app.status !== 'Annulé' && isSameMonth) {
+  for (const app of periodAppointments) {
+    if (app.status !== 'Annulé') {
       reasonCounts[app.reason] = (reasonCounts[app.reason] || 0) + 1;
     }
   }
@@ -79,13 +190,13 @@ function DashboardCharts({ patients, appointments, currentDate }) {
 
   // 2. Compter les statuts des rendez-vous
   const statusList = [
-    { label: 'Confirmés', value: appointments.filter((a) => a.status === 'Confirmé').length, className: 'donut-confirmed', legendClass: 'legend-green' },
-    { label: 'En attente', value: appointments.filter((a) => a.status === 'En attente').length, className: 'donut-pending', legendClass: 'legend-orange' },
-    { label: 'Terminés', value: appointments.filter((a) => a.status === 'Terminé').length, className: 'donut-completed', legendClass: 'legend-cyan' },
-    { label: 'Annulés', value: appointments.filter((a) => a.status === 'Annulé').length, className: 'donut-cancelled', legendClass: 'legend-muted' },
+    { label: 'Confirmés', value: periodAppointments.filter((a) => a.status === 'Confirmé').length, className: 'donut-confirmed', legendClass: 'legend-green' },
+    { label: 'En attente', value: periodAppointments.filter((a) => a.status === 'En attente').length, className: 'donut-pending', legendClass: 'legend-orange' },
+    { label: 'Terminés', value: periodAppointments.filter((a) => a.status === 'Terminé').length, className: 'donut-completed', legendClass: 'legend-cyan' },
+    { label: 'Annulés', value: periodAppointments.filter((a) => a.status === 'Annulé').length, className: 'donut-cancelled', legendClass: 'legend-muted' },
   ];
 
-  const appointmentTotal = appointments.length;
+  const appointmentTotal = periodAppointments.length;
   const donutCircumference = 2 * Math.PI * 52;
   let donutOffset = 0;
   const donutSegments = statusList.map((status) => {
@@ -95,57 +206,41 @@ function DashboardCharts({ patients, appointments, currentDate }) {
     return segment;
   });
 
-  // 3. Rendez-vous par jour (Lundi à Samedi)
-  const appointmentsByDay = [];
-  let maxDailyCount = 5;
-  for (let i = 0; i < 6; i++) {
-    const date = addDays(currentWeekStart, i);
-    const key = formatDateKey(date);
-    const count = appointments.filter((a) => a.date === key).length;
-    if (count > maxDailyCount) maxDailyCount = count;
-    appointmentsByDay.push({
-      day: date.toLocaleDateString('fr-FR', { weekday: 'short' }),
-      count,
-      x: 48 + i * 52,
-    });
-  }
+  // 3. Rendez-vous et nouveaux patients regroupés selon la période
+  const appointmentCounts = getBucketTotals(
+    periodAppointments,
+    buckets,
+    (appointment) => new Date(`${appointment.date}T00:00:00`)
+  );
+  const patientCounts = getBucketTotals(
+    patients,
+    buckets,
+    (patient) => new Date(patient.createdAt)
+  );
+  const maxDailyCount = Math.max(5, ...appointmentCounts);
   const barLabels = [maxDailyCount, Math.round((maxDailyCount * 2) / 3), Math.round(maxDailyCount / 3), 0];
-
-  // 4. Nouveaux patients sur les 6 derniers mois
-  const monthlyPatients = [];
-  let maxPatientCount = 3;
-  for (let i = 0; i < 6; i++) {
-    const monthDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 5 + i, 1);
-    let count = 0;
-
-    for (let j = 0; j < patients.length; j++) {
-      const createdAt = new Date(patients[j].createdAt);
-      if (createdAt.getFullYear() === monthDate.getFullYear() && createdAt.getMonth() === monthDate.getMonth()) {
-        count++;
-      }
-    }
-
-    if (count > maxPatientCount) maxPatientCount = count;
-    monthlyPatients.push({
-      month: monthDate.toLocaleDateString('fr-FR', { month: 'short' }),
-      count,
-      x: 42 + i * 59,
-    });
-  }
-
-  const chartPoints = monthlyPatients.map((m) => ({
-    ...m,
-    y: 145 - (m.count / maxPatientCount) * 110,
+  const maxPatientCount = Math.max(3, ...patientCounts);
+  const chartPoints = buckets.map((bucket, index) => ({
+    ...bucket,
+    count: patientCounts[index],
+    x: buckets.length === 1 ? 180 : 42 + (index * 288) / (buckets.length - 1),
+    y: 145 - (patientCounts[index] / maxPatientCount) * 110,
   }));
   const areaPoints = chartPoints.map((p) => `${p.x},${p.y}`).join(' ');
   const areaPath = `M ${chartPoints.map((p) => `${p.x} ${p.y}`).join(' L ')} L ${chartPoints[chartPoints.length - 1].x} 145 L ${chartPoints[0].x} 145 Z`;
   const areaLabels = [maxPatientCount, Math.round((maxPatientCount * 2) / 3), Math.round(maxPatientCount / 3), 0];
+  const appointmentBars = buckets.map((bucket, index) => ({
+    ...bucket,
+    count: appointmentCounts[index],
+    width: Math.min(29, 288 / Math.max(1, buckets.length - 1) * 0.62),
+    center: buckets.length === 1 ? 180 : 42 + (index * 288) / (buckets.length - 1),
+  }));
 
   return (
     <section className="dashboard-chart-grid" aria-label="Analyses graphiques">
       <article className="dashboard-panel dashboard-chart-panel">
         <div className="dashboard-panel-heading">
-          <div><h2>Motifs des rendez-vous</h2><p>Rendez-vous non annulés · ce mois</p></div>
+          <div><h2>Motifs des rendez-vous</h2><p>Rendez-vous non annulés · {periodLabel}</p></div>
         </div>
         <div className="pie-chart-content">
           <div className={`pie-chart ${reasonTotal ? '' : 'pie-chart-empty'}`} style={{ background: pieBackground }} role="img" aria-label="Répartition des motifs de rendez-vous">
@@ -165,7 +260,7 @@ function DashboardCharts({ patients, appointments, currentDate }) {
 
       <article className="dashboard-panel dashboard-chart-panel">
         <div className="dashboard-panel-heading">
-          <div><h2>Statut des rendez-vous</h2><p>Répartition des consultations planifiées</p></div>
+          <div><h2>Statut des rendez-vous</h2><p>Répartition · {periodLabel}</p></div>
         </div>
         <div className="donut-chart-content">
           <svg className="donut-chart" viewBox="0 0 140 140" role="img" aria-label="Statut des rendez-vous">
@@ -193,22 +288,22 @@ function DashboardCharts({ patients, appointments, currentDate }) {
 
       <article className="dashboard-panel dashboard-chart-panel">
         <div className="dashboard-panel-heading">
-          <div><h2>Rendez-vous par jour</h2><p>Volume des consultations cette semaine</p></div>
+          <div><h2>Rendez-vous par période</h2><p>Volume des consultations · {periodLabel}</p></div>
         </div>
-        <div className="dashboard-bar-chart" role="img" aria-label="Rendez-vous par jour">
+        <div className="dashboard-bar-chart" role="img" aria-label={`Rendez-vous ${periodLabel}`}>
           <svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
             <line className="chart-grid-line" x1="28" y1="25" x2="355" y2="25" />
             <line className="chart-grid-line" x1="28" y1="65" x2="355" y2="65" />
             <line className="chart-grid-line" x1="28" y1="105" x2="355" y2="105" />
             <line className="chart-grid-line" x1="28" y1="145" x2="355" y2="145" />
             {barLabels.map((label, index) => <text className="bar-axis-label" x="0" y={29 + index * 40} key={`${label}-${index}`}>{label}</text>)}
-            {appointmentsByDay.map(({ day, count, x }) => {
+            {appointmentBars.map(({ label, count, center, width }) => {
               const height = (count / maxDailyCount) * 120;
               return (
-                <g key={day}>
-                  <rect className="bar-chart-bar" x={x} y={145 - height} width="29" height={height} rx="5" />
-                  <text className="bar-value-label" x={x + 14.5} y={139 - height} textAnchor="middle">{count}</text>
-                  <text className="bar-day-label" x={x + 14.5} y="164" textAnchor="middle">{day}</text>
+                <g key={label}>
+                  <rect className="bar-chart-bar" x={center - width / 2} y={145 - height} width={width} height={height} rx="5" />
+                  <text className="bar-value-label" x={center} y={139 - height} textAnchor="middle">{count}</text>
+                  <text className="bar-day-label" x={center} y="164" textAnchor="middle">{label}</text>
                 </g>
               );
             })}
@@ -218,7 +313,7 @@ function DashboardCharts({ patients, appointments, currentDate }) {
 
       <article className="dashboard-panel dashboard-chart-panel">
         <div className="dashboard-panel-heading">
-          <div><h2>Nouveaux patients</h2><p>Inscriptions enregistrées · 6 derniers mois</p></div>
+          <div><h2>Nouveaux patients</h2><p>Inscriptions enregistrées · {periodLabel}</p></div>
         </div>
         <div className="dashboard-area-chart" role="img" aria-label="Nouveaux patients par mois">
           <svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
@@ -235,11 +330,11 @@ function DashboardCharts({ patients, appointments, currentDate }) {
             {areaLabels.map((label, index) => <text className="bar-axis-label" x="0" y={29 + index * 40} key={`${label}-${index}`}>{label}</text>)}
             <path className="area-chart-fill" d={areaPath} />
             <polyline className="area-chart-line" points={areaPoints} />
-            {chartPoints.map(({ month, count, x, y }) => (
-              <g key={month}>
+            {chartPoints.map(({ label, count, x, y }) => (
+              <g key={label}>
                 <circle className="area-chart-point" cx={x} cy={y} r="4" />
-                <text className="bar-day-label" x={x} y="164" textAnchor="middle">{month}</text>
-                <title>{month}: {count} nouveau(x) patient(s)</title>
+                <text className="bar-day-label" x={x} y="164" textAnchor="middle">{label}</text>
+                <title>{label}: {count} nouveau(x) patient(s)</title>
               </g>
             ))}
           </svg>
@@ -252,8 +347,24 @@ function DashboardCharts({ patients, appointments, currentDate }) {
 // Vue générale du Dashboard (statistiques, revenus, rendez-vous du jour, graphiques, patients récents)
 function DashboardOverview({ patients, appointments, invoices, inventoryAlertCount, onNavigate }) {
   const [today] = useState(() => new Date());
+  const [period, setPeriod] = useState('month');
+  const [category, setCategory] = useState('all');
   const todayKey = formatDateKey(today);
   const todayLabel = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const periodRange = getPeriodRange(period, today);
+  const previousPeriodRange = getPreviousPeriodRange(period, today);
+  const periodBuckets = getPeriodBuckets(period, today);
+  const periodOptions = {
+    day: 'Aujourd’hui',
+    week: 'Cette semaine',
+    month: 'Ce mois',
+    year: 'Cette année',
+  };
+  const periodLabel = periodOptions[period];
+  const appointmentCategories = [...new Set(
+    appointments.map((appointment) => appointment.reason.trim()).filter(Boolean)
+  )].sort((first, second) => first.localeCompare(second, 'fr'));
+  const selectedCategory = appointmentCategories.includes(category) ? category : 'all';
 
   const todayAppointments = appointments
     .filter((a) => a.date === todayKey)
@@ -262,37 +373,44 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
   const completedToday = todayAppointments.filter((a) => a.status === 'Terminé').length;
   const newPatientsCount = patients.filter((p) => p.status === 'Nouveau').length;
 
-  // Revenus du mois actuel et du mois précédent
+  // Revenus de la période sélectionnée et de la période précédente
   const currentMonthRevenue = getRevenueForMonth(invoices, today.getFullYear(), today.getMonth());
   const prevMonthDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
   const prevMonthRevenue = getRevenueForMonth(invoices, prevMonthDate.getFullYear(), prevMonthDate.getMonth());
 
-  let revenueTrend = 'Aucun encaissement ce mois';
+  let monthlyRevenueTrend = 'Aucun encaissement ce mois';
   if (prevMonthRevenue > 0) {
     const diffPercent = ((currentMonthRevenue - prevMonthRevenue) / prevMonthRevenue) * 100;
     const sign = diffPercent > 0 ? '+' : '';
-    revenueTrend = `${sign}${diffPercent.toFixed(1)} % vs mois dernier`;
+    monthlyRevenueTrend = `${sign}${diffPercent.toFixed(1)} % vs mois dernier`;
   } else if (currentMonthRevenue > 0) {
-    revenueTrend = 'Nouveau ce mois';
+    monthlyRevenueTrend = 'Nouveau ce mois';
+  }
+  const monthlyRevenueTrendIcon = currentMonthRevenue >= prevMonthRevenue ? 'bi-arrow-up-right' : 'bi-arrow-down-right';
+
+  const selectedPeriodRevenue = getRevenueInRange(invoices, periodRange);
+  const previousPeriodRevenue = getRevenueInRange(invoices, previousPeriodRange);
+  let revenueTrend = 'Aucun encaissement sur cette période';
+  if (previousPeriodRevenue > 0) {
+    const diffPercent = ((selectedPeriodRevenue - previousPeriodRevenue) / previousPeriodRevenue) * 100;
+    const sign = diffPercent > 0 ? '+' : '';
+    revenueTrend = `${sign}${diffPercent.toFixed(1)} % vs période précédente`;
+  } else if (selectedPeriodRevenue > 0) {
+    revenueTrend = 'Nouveau sur cette période';
   }
 
-  const revenueTrendIcon = currentMonthRevenue >= prevMonthRevenue ? 'bi-arrow-up-right' : 'bi-arrow-down-right';
-
-  // Calcul des revenus des 8 derniers mois pour la courbe
-  const revenueMonths = [];
-  let maxRevenue = 0;
-  for (let i = 0; i < 8; i++) {
-    const monthDate = new Date(today.getFullYear(), today.getMonth() - 7 + i, 1);
-    const amount = getRevenueForMonth(invoices, monthDate.getFullYear(), monthDate.getMonth());
-    if (amount > maxRevenue) maxRevenue = amount;
-    const label = monthDate.toLocaleDateString('fr-FR', { month: 'short' });
-    revenueMonths.push({ label: label[0].toUpperCase() + label.slice(1), amount });
-  }
+  const payments = invoices.flatMap((invoice) => invoice.payments || []);
+  const revenueAmounts = getBucketTotals(payments, periodBuckets, (payment) => new Date(payment.date), (payment) => payment.amount);
+  const revenueBuckets = periodBuckets.map((bucket, index) => ({
+    ...bucket,
+    amount: revenueAmounts[index],
+  }));
+  const maxRevenue = Math.max(0, ...revenueAmounts);
 
   const revenueScale = maxRevenue || 1;
-  const pointList = revenueMonths.map((m, index) => {
-    const x = (index * 336) / (revenueMonths.length - 1);
-    const y = maxRevenue ? 80 - (m.amount / revenueScale) * 60 : 80;
+  const pointList = revenueBuckets.map((bucket, index) => {
+    const x = revenueBuckets.length === 1 ? 168 : (index * 336) / (revenueBuckets.length - 1);
+    const y = maxRevenue ? 80 - (bucket.amount / revenueScale) * 60 : 80;
     return `${x},${y}`;
   });
   const revenuePoints = pointList.join(' ');
@@ -321,7 +439,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
           <div className="dashboard-stat-icon revenue-icon"><i className="bi bi-cash-coin" aria-hidden="true"></i></div>
           <span className="dashboard-stat-label">Revenus ce mois</span>
           <strong>{formatCurrency(currentMonthRevenue)}</strong>
-          <span className="dashboard-stat-note"><i className={`bi ${revenueTrendIcon}`} aria-hidden="true"></i> {revenueTrend}</span>
+          <span className="dashboard-stat-note"><i className={`bi ${monthlyRevenueTrendIcon}`} aria-hidden="true"></i> {monthlyRevenueTrend}</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon new-patients-icon"><i className="bi bi-person-plus" aria-hidden="true"></i></div>
@@ -343,20 +461,42 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
         </article>
       </section>
 
+      <section className="dashboard-filter-toolbar" aria-label="Filtres des graphiques">
+        <label className="dashboard-filter-control">
+          <span>Période</span>
+          <select value={period} onChange={(event) => setPeriod(event.target.value)}>
+            <option value="day">Jour</option>
+            <option value="week">Semaine</option>
+            <option value="month">Mois</option>
+            <option value="year">Année</option>
+          </select>
+        </label>
+        <label className="dashboard-filter-control">
+          <span>Catégorie des rendez-vous</span>
+          <select value={selectedCategory} onChange={(event) => setCategory(event.target.value)}>
+            <option value="all">Toutes les catégories</option>
+            {appointmentCategories.map((appointmentCategory) => (
+              <option key={appointmentCategory} value={appointmentCategory}>{appointmentCategory}</option>
+            ))}
+          </select>
+        </label>
+        <p className="dashboard-filter-hint">La période filtre tous les graphiques ; la catégorie filtre ceux des rendez-vous.</p>
+      </section>
+
       <section className="dashboard-overview-grid">
         <article className="dashboard-panel revenue-panel">
           <div className="dashboard-panel-heading">
             <div>
               <h2>Revenus du cabinet</h2>
-              <p>Encaissements des factures · 8 derniers mois</p>
+              <p>Encaissements des factures · période sélectionnée</p>
             </div>
-            <span className="dashboard-period">8 derniers mois</span>
+            <span className="dashboard-period">{periodLabel}</span>
           </div>
           <div className="revenue-total">
-            {formatCurrency(currentMonthRevenue)}
-            <span className={currentMonthRevenue < prevMonthRevenue ? 'is-negative' : ''}>{revenueTrend}</span>
+            {formatCurrency(selectedPeriodRevenue)}
+            <span className={selectedPeriodRevenue < previousPeriodRevenue ? 'is-negative' : ''}>{revenueTrend}</span>
           </div>
-          <div className="revenue-chart" role="img" aria-label="Courbe des revenus des 8 derniers mois">
+          <div className="revenue-chart" role="img" aria-label={`Courbe des revenus · ${periodLabel}`}>
             <div className="chart-y-labels">
               {yLabels.map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
             </div>
@@ -375,7 +515,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
               })}
             </svg>
             <div className="chart-x-labels">
-              {revenueMonths.map((m) => <span key={m.label}>{m.label}</span>)}
+              {revenueBuckets.map((bucket, index) => <span key={`${bucket.label}-${index}`}>{bucket.label}</span>)}
             </div>
           </div>
         </article>
@@ -409,7 +549,13 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
         </article>
       </section>
 
-      <DashboardCharts patients={patients} appointments={appointments} currentDate={today} />
+      <DashboardCharts
+        patients={patients}
+        appointments={appointments}
+        currentDate={today}
+        period={period}
+        category={selectedCategory}
+      />
 
       <section className="dashboard-panel recent-patients-panel">
         <div className="dashboard-panel-heading">

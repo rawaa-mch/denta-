@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import '../styles/dashboard.css';
-import { loadFromStorage } from '../components/dashboard/dashboardHelpers';
+import { DASHBOARD_STORAGE_KEYS, loadDashboardData } from '../components/dashboard/dashboardHelpers';
 import DashboardOverview from '../components/dashboard/DashboardOverview';
 import PatientsSection from '../components/dashboard/PatientsSection';
 import AppointmentsSection from '../components/dashboard/AppointmentsSection';
@@ -19,36 +19,74 @@ const navigation = [
 ];
 
 // Clés utilisées dans localStorage
-const PATIENT_KEY = 'denta-patients';
-const INVENTORY_KEY = 'denta-inventory';
-const APPOINTMENT_KEY = 'denta-appointments';
-const INVOICE_KEY = 'denta-invoices';
+const {
+  patients: PATIENT_KEY,
+  inventory: INVENTORY_KEY,
+  appointments: APPOINTMENT_KEY,
+  invoices: INVOICE_KEY,
+} = DASHBOARD_STORAGE_KEYS;
 
 function Dashboard() {
   const [activeSection, setActiveSection] = useState('overview');
+  const [dataLoaded, setDataLoaded] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [patientList, setPatientList] = useState([]);
+  const [inventoryItems, setInventoryItems] = useState([]);
+  const [appointmentList, setAppointmentList] = useState([]);
+  const [invoiceList, setInvoiceList] = useState([]);
 
-  // 1. Chargement initial des données depuis localStorage (tableaux vides par défaut)
-  const [patientList, setPatientList] = useState(() => loadFromStorage(PATIENT_KEY));
-  const [inventoryItems, setInventoryItems] = useState(() => loadFromStorage(INVENTORY_KEY));
-  const [appointmentList, setAppointmentList] = useState(() => loadFromStorage(APPOINTMENT_KEY));
-  const [invoiceList, setInvoiceList] = useState(() => loadFromStorage(INVOICE_KEY));
+  useEffect(() => {
+    let isMounted = true;
+
+    async function initializeDashboard() {
+      setDataLoaded(false);
+      setLoadError('');
+
+      try {
+        const data = await loadDashboardData();
+        if (!isMounted) return;
+
+        setPatientList(data.patients);
+        setInventoryItems(data.inventory);
+        setAppointmentList(data.appointments);
+        setInvoiceList(data.invoices);
+        setDataLoaded(true);
+      } catch (error) {
+        console.error('Erreur de chargement du tableau de bord :', error);
+        if (isMounted) {
+          setLoadError(error instanceof Error ? error.message : 'Une erreur inconnue est survenue.');
+        }
+      }
+    }
+
+    initializeDashboard();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [loadAttempt]);
 
   // 2. Sauvegarde automatique dans localStorage dès qu'une liste change
   useEffect(() => {
+    if (!dataLoaded) return;
     localStorage.setItem(PATIENT_KEY, JSON.stringify(patientList));
-  }, [patientList]);
+  }, [dataLoaded, patientList]);
 
   useEffect(() => {
+    if (!dataLoaded) return;
     localStorage.setItem(INVENTORY_KEY, JSON.stringify(inventoryItems));
-  }, [inventoryItems]);
+  }, [dataLoaded, inventoryItems]);
 
   useEffect(() => {
+    if (!dataLoaded) return;
     localStorage.setItem(APPOINTMENT_KEY, JSON.stringify(appointmentList));
-  }, [appointmentList]);
+  }, [dataLoaded, appointmentList]);
 
   useEffect(() => {
+    if (!dataLoaded) return;
     localStorage.setItem(INVOICE_KEY, JSON.stringify(invoiceList));
-  }, [invoiceList]);
+  }, [dataLoaded, invoiceList]);
 
   // 3. Compter les produits en alerte de stock
   const inventoryAlertCount = inventoryItems.filter((item) => item.quantity <= item.minimum).length;
@@ -122,6 +160,25 @@ function Dashboard() {
       />
     );
   };
+
+  if (!dataLoaded) {
+    return (
+      <main className="dashboard-page">
+        <div className="dashboard-load-state" role={loadError ? 'alert' : 'status'}>
+          {loadError ? (
+            <>
+              <p>Impossible de charger le tableau de bord : {loadError}</p>
+              <button type="button" className="dashboard-primary-button" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+                Réessayer
+              </button>
+            </>
+          ) : (
+            <p>Chargement du tableau de bord…</p>
+          )}
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="dashboard-page">

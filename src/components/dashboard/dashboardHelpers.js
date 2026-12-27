@@ -7,6 +7,8 @@ export const DASHBOARD_STORAGE_KEYS = {
   invoices: 'denta-invoices',
 };
 
+export const MEDICAL_RECORDS_STORAGE_KEY = 'denta-medical-records';
+
 // 1. Lire une liste sauvegardée dans le navigateur (localStorage)
 export function lireDepuisStockage(key, fallback = []) {
   const savedData = localStorage.getItem(key);
@@ -54,6 +56,12 @@ export async function chargerDonneesTableauDeBord() {
       lireDepuisStockage(storageKey, initialData[listName]),
     ])
   );
+}
+
+export async function reinitialiserDonneesTableauDeBord() {
+  await chargerDonneesInitiales();
+  Object.values(DASHBOARD_STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+  localStorage.removeItem(MEDICAL_RECORDS_STORAGE_KEY);
 }
 
 // 2. Calculer automatiquement l'âge à partir de la date de naissance (Jour/Mois/Année)
@@ -201,4 +209,26 @@ export function estMemeJour(date1, date2) {
     date1.getMonth() === date2.getMonth() &&
     date1.getDate() === date2.getDate()
   );
+}
+
+export function comparerValeurs(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') {
+    return a - b;
+  }
+  return String(a ?? '').localeCompare(String(b ?? ''), 'fr', { numeric: true, sensitivity: 'base' });
+}
+
+export function exporterCSV(nomFichier, colonnes, lignes) {
+  const echapperCellule = (valeur) => `"${String(valeur ?? '').replaceAll('"', '""')}"`;
+  const contenu = [
+    colonnes.map(echapperCellule).join(','),
+    ...lignes.map((ligne) => ligne.map(echapperCellule).join(',')),
+  ].join('\r\n');
+  const fichier = new Blob([`\uFEFF${contenu}`], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(fichier);
+  const lien = document.createElement('a');
+  lien.href = url;
+  lien.download = nomFichier;
+  lien.click();
+  URL.revokeObjectURL(url);
 }

@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { ajouterJours, formaterCleDate, estMemeJour, debutDeSemaine } from './dashboardHelpers';
+import { comparerValeurs, exporterCSV } from './dashboardHelpers';
+import PaginationBar from './PaginationBar';
+import ConfirmDeleteModal from './ConfirmDeleteModal';
+import EntityDetails from './EntityDetails';
 
 const appointmentColors = ['blue', 'purple', 'green', 'orange'];
 const hoursList = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
@@ -11,6 +15,18 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
   const [visibleMonth, definirMoisAffiche] = useState(() => new Date());
   const [view, definirVue] = useState('day');
   const [formOpen, definirFormulaireOuvert] = useState(false);
+  const [appointmentToEdit, definirRendezVousAModifier] = useState(null);
+  const [appointmentToDelete, definirRendezVousASupprimer] = useState(null);
+  const [appointmentDetail, definirDetailRendezVous] = useState(null);
+  const [dateValue, definirDateFormulaire] = useState(() => formaterCleDate(new Date()));
+  const [search, definirRecherche] = useState('');
+  const [statusFilter, definirFiltreStatut] = useState('all');
+  const [dateFilter, definirFiltreDate] = useState('all');
+  const [sortKey, definirTri] = useState('date');
+  const [currentPage, definirPageActuelle] = useState(1);
+  const [itemsPerPage, definirElementsParPage] = useState(10);
+  const [successMessage, definirMessageSucces] = useState('');
+  const [formError, definirErreurFormulaire] = useState('');
 
   // États simples pour les champs du modal "Nouveau rendez-vous"
   const [patientName, definirNomPatient] = useState('');
@@ -70,26 +86,114 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
   // Ajouter un rendez-vous
   const ajouterRendezVous = (e) => {
     e.preventDefault();
-    if (!patientName.trim() || !reason.trim()) return;
+    if (!patientName.trim() || !reason.trim() || !dateValue || !hoursList.includes(startTime)) {
+      definirErreurFormulaire('Veuillez vérifier le patient, la date, l’heure et le motif.');
+      return;
+    }
 
     const newAppointment = {
-      id: Date.now(),
-      date: formaterCleDate(selectedDate),
+      ...(appointmentToEdit || {}),
+      id: appointmentToEdit ? appointmentToEdit.id : Date.now(),
+      date: dateValue,
       start: startTime,
       duration: 60,
       patient: patientName.trim(),
       reason: reason.trim(),
       status,
-      color: appointmentColors[appointments.length % appointmentColors.length],
+      color: appointmentToEdit ? appointmentToEdit.color : appointmentColors[appointments.length % appointmentColors.length],
     };
 
-    mettreAJourRendezVous([...appointments, newAppointment]);
+    mettreAJourRendezVous(appointmentToEdit
+      ? appointments.map((appointment) => appointment.id === appointmentToEdit.id ? newAppointment : appointment)
+      : [...appointments, newAppointment]);
     definirFormulaireOuvert(false);
+    definirRendezVousAModifier(null);
+    definirErreurFormulaire('');
     definirNomPatient('');
     definirHeureDebut('09:00');
     definirMotif('');
     definirStatut('Confirmé');
+    definirMessageSucces(appointmentToEdit ? 'Le rendez-vous a bien été modifié.' : 'Le rendez-vous a bien été ajouté.');
   };
+
+  const ouvrirAjoutRendezVous = () => {
+    definirRendezVousAModifier(null);
+    definirDateFormulaire(formaterCleDate(selectedDate));
+    definirNomPatient('');
+    definirHeureDebut('09:00');
+    definirMotif('');
+    definirStatut('Confirmé');
+    definirErreurFormulaire('');
+    definirFormulaireOuvert(true);
+  };
+
+  const ouvrirModificationRendezVous = (appointment) => {
+    definirRendezVousAModifier(appointment);
+    definirDateFormulaire(appointment.date);
+    definirNomPatient(appointment.patient);
+    definirHeureDebut(appointment.start);
+    definirMotif(appointment.reason);
+    definirStatut(appointment.status);
+    definirErreurFormulaire('');
+    definirFormulaireOuvert(true);
+  };
+
+  const confirmerSuppressionRendezVous = () => {
+    if (!appointmentToDelete) return;
+    mettreAJourRendezVous(appointments.filter((appointment) => appointment.id !== appointmentToDelete.id));
+    definirMessageSucces(`Le rendez-vous de ${appointmentToDelete.patient} a été supprimé.`);
+    definirRendezVousASupprimer(null);
+  };
+
+  const rendezVousFiltres = [...appointments]
+    .filter((appointment) => (
+      `${appointment.patient} ${appointment.reason}`.toLowerCase().includes(search.trim().toLowerCase())
+      && (statusFilter === 'all' || appointment.status === statusFilter)
+      && (dateFilter === 'all'
+        || (dateFilter === 'today' && appointment.date === formaterCleDate(todayDate))
+        || (dateFilter === 'upcoming' && appointment.date >= formaterCleDate(todayDate))
+        || (dateFilter === 'past' && appointment.date < formaterCleDate(todayDate))
+        || (dateFilter === 'week' && appointment.date >= formaterCleDate(debutDeSemaine(todayDate))
+          && appointment.date <= formaterCleDate(ajouterJours(debutDeSemaine(todayDate), 6))))
+    ))
+    .sort((a, b) => {
+      return comparerValeurs(a[sortKey], b[sortKey]);
+    });
+  const rendezVousVisibles = rendezVousFiltres.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const exporterRendezVousCSV = () => exporterCSV(
+    'rendez-vous.csv',
+    ['Patient', 'Date', 'Heure', 'Motif', 'Statut'],
+    rendezVousFiltres.map((appointment) => [appointment.patient, appointment.date, appointment.start, appointment.reason, appointment.status])
+  );
+
+  const ouvrirAjoutDepuisPlanning = () => ouvrirAjoutRendezVous();
+
+  if (appointmentDetail) {
+    const appointment = appointments.find((entry) => entry.id === appointmentDetail.id) || appointmentDetail;
+    return (
+      <section className="appointments-page">
+        <EntityDetails
+          title={`Rendez-vous · ${appointment.patient}`}
+          subtitle={`${appointment.date} à ${appointment.start}`}
+          fields={[
+            { label: 'Patient', value: appointment.patient },
+            { label: 'Date', value: appointment.date },
+            { label: 'Heure', value: appointment.start },
+            { label: 'Motif', value: appointment.reason },
+            { label: 'Statut', value: appointment.status },
+          ]}
+          onBack={() => definirDetailRendezVous(null)}
+          onEdit={() => { definirDetailRendezVous(null); ouvrirModificationRendezVous(appointment); }}
+          onDelete={() => { definirDetailRendezVous(null); definirRendezVousASupprimer(appointment); }}
+        />
+        {appointmentToDelete && (
+          <ConfirmDeleteModal itemName={`${appointmentToDelete.patient} · ${appointmentToDelete.date} à ${appointmentToDelete.start}`} itemType="le rendez-vous de"
+            annuler={() => definirRendezVousASupprimer(null)} confirmer={confirmerSuppressionRendezVous} />
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="appointments-page">
@@ -99,11 +203,13 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
           <h1>Rendez-vous</h1>
           <p>Organisez les consultations et suivez le planning.</p>
         </div>
-        <button className="dashboard-primary-button" onClick={() => definirFormulaireOuvert(true)}>
+        <button className="dashboard-primary-button" onClick={ouvrirAjoutDepuisPlanning}>
           <i className="bi bi-plus-lg" aria-hidden="true"></i>
           Nouveau rendez-vous
         </button>
       </header>
+
+      {successMessage && <p className="delete-success-banner" role="status">{successMessage}</p>}
 
       <div className="appointment-toolbar">
         <div className="appointment-date-controls">
@@ -235,20 +341,84 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
         </aside>
       </div>
 
+      <section className="inventory-panel appointment-list-panel">
+        <div className="patients-list-toolbar">
+          <div><h2>Liste des rendez-vous</h2><span>{rendezVousFiltres.length} rendez-vous</span></div>
+        </div>
+        <div className="entity-list-filters">
+          <label>Recherche
+            <input value={search} onChange={(e) => { definirRecherche(e.target.value); definirPageActuelle(1); }} placeholder="Patient ou motif" />
+          </label>
+          <label>Statut
+            <select value={statusFilter} onChange={(e) => { definirFiltreStatut(e.target.value); definirPageActuelle(1); }}>
+              <option value="all">Tous les statuts</option>
+              <option>En attente</option>
+              <option>Confirmé</option>
+              <option>Terminé</option>
+              <option>Annulé</option>
+            </select>
+          </label>
+          <label>Période
+            <select value={dateFilter} onChange={(e) => { definirFiltreDate(e.target.value); definirPageActuelle(1); }}>
+              <option value="all">Toutes les dates</option>
+              <option value="today">Aujourd’hui</option>
+              <option value="week">Cette semaine</option>
+              <option value="upcoming">À venir</option>
+              <option value="past">Passés</option>
+            </select>
+          </label>
+          <label>Trier par
+            <select value={sortKey} onChange={(e) => definirTri(e.target.value)}>
+              <option value="date">Date</option>
+              <option value="patient">Patient</option>
+              <option value="reason">Motif</option>
+              <option value="status">Statut</option>
+            </select>
+          </label>
+          <button type="button" className="calendar-today" onClick={exporterRendezVousCSV}>
+            <i className="bi bi-download" aria-hidden="true"></i> Exporter CSV
+          </button>
+        </div>
+        <div className="dashboard-table-wrap">
+          <table className="dashboard-table">
+            <thead><tr><th>Patient</th><th>Date</th><th>Heure</th><th>Motif</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody>
+              {rendezVousVisibles.map((appointment) => (
+                <tr key={appointment.id}>
+                  <td>{appointment.patient}</td><td>{appointment.date}</td><td>{appointment.start}</td><td>{appointment.reason}</td><td>{appointment.status}</td>
+                  <td className="patient-table-actions">
+                    <button type="button" className="text-button" onClick={() => definirDetailRendezVous(appointment)}>Détails</button>
+                    <button type="button" className="btn-edit-row" onClick={() => ouvrirModificationRendezVous(appointment)}>Modifier</button>
+                    <button type="button" className="btn-delete-row" onClick={() => definirRendezVousASupprimer(appointment)}>Supprimer</button>
+                  </td>
+                </tr>
+              ))}
+              {!rendezVousFiltres.length && <tr><td className="inventory-empty" colSpan="6">Aucun rendez-vous ne correspond aux filtres.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <PaginationBar page={currentPage} totalItems={rendezVousFiltres.length} itemsPerPage={itemsPerPage}
+          changerPage={definirPageActuelle} changerNombreParPage={(value) => { definirElementsParPage(value); definirPageActuelle(1); }} />
+      </section>
+
       {formOpen && (
         <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) definirFormulaireOuvert(false); }}>
           <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="appointment-form-title">
             <div className="appointment-modal-heading">
-              <div><p className="dashboard-eyebrow">PLANNING</p><h2 id="appointment-form-title">Nouveau rendez-vous</h2></div>
-              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => definirFormulaireOuvert(false)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+              <div><p className="dashboard-eyebrow">PLANNING</p><h2 id="appointment-form-title">{appointmentToEdit ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'}</h2></div>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => { definirFormulaireOuvert(false); definirRendezVousAModifier(null); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
             <p className="appointment-form-date">
-              {selectedDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+              Choisissez le patient, la date et le motif du rendez-vous.
             </p>
             <form onSubmit={ajouterRendezVous}>
               <label>
                 Nom du patient
                 <input value={patientName} onChange={(e) => definirNomPatient(e.target.value)} required autoFocus placeholder="Ex. Sara Bennani" />
+              </label>
+              <label>
+                Date
+                <input type="date" value={dateValue} onChange={(e) => definirDateFormulaire(e.target.value)} required />
               </label>
               <label>
                 Heure
@@ -269,13 +439,18 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
                   <option>Annulé</option>
                 </select>
               </label>
+              {formError && <p className="billing-form-error" role="alert">{formError}</p>}
               <div className="appointment-form-actions">
-                <button type="button" className="calendar-today" onClick={() => definirFormulaireOuvert(false)}>Annuler</button>
-                <button type="submit" className="dashboard-primary-button">Ajouter au planning</button>
+                <button type="button" className="calendar-today" onClick={() => { definirFormulaireOuvert(false); definirRendezVousAModifier(null); }}>Annuler</button>
+                <button type="submit" className="dashboard-primary-button">{appointmentToEdit ? 'Enregistrer les modifications' : 'Ajouter au planning'}</button>
               </div>
             </form>
           </section>
         </div>
+      )}
+      {appointmentToDelete && (
+        <ConfirmDeleteModal itemName={`${appointmentToDelete.patient} · ${appointmentToDelete.date} à ${appointmentToDelete.start}`} itemType="le rendez-vous de"
+          annuler={() => definirRendezVousASupprimer(null)} confirmer={confirmerSuppressionRendezVous} />
       )}
     </section>
   );

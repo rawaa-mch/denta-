@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import '../styles/dashboard.css';
-import { DASHBOARD_STORAGE_KEYS, chargerDonneesTableauDeBord } from '../components/dashboard/dashboardHelpers';
+import {
+  DASHBOARD_STORAGE_KEYS,
+  chargerDonneesTableauDeBord,
+  reinitialiserDonneesTableauDeBord,
+} from '../components/dashboard/dashboardHelpers';
 import DashboardOverview from '../components/dashboard/DashboardOverview';
 import PatientsSection from '../components/dashboard/PatientsSection';
 import AppointmentsSection from '../components/dashboard/AppointmentsSection';
@@ -31,6 +35,9 @@ function Dashboard() {
   const [dataLoaded, definirDonneesChargees] = useState(false);
   const [loadError, definirErreurChargement] = useState('');
   const [loadAttempt, definirTentativeChargement] = useState(0);
+  const [resetOpen, definirConfirmationReinitialisation] = useState(false);
+  const [resetting, definirReinitialisationEnCours] = useState(false);
+  const [resetError, definirErreurReinitialisation] = useState('');
   const [patientList, definirListePatients] = useState([]);
   const [inventoryItems, definirProduits] = useState([]);
   const [appointmentList, definirListeRendezVous] = useState([]);
@@ -99,6 +106,21 @@ function Dashboard() {
     definirFactures(
       invoiceList.map((inv) => (inv.patient === oldName ? { ...inv, patient: newName } : inv))
     );
+  };
+
+  const reinitialiserDonnees = async () => {
+    definirReinitialisationEnCours(true);
+    definirErreurReinitialisation('');
+    try {
+      await reinitialiserDonneesTableauDeBord();
+      window.location.reload();
+    } catch (error) {
+      console.error('Erreur de réinitialisation des données :', error);
+      definirErreurReinitialisation(
+        error instanceof Error ? error.message : 'La réinitialisation des données a échoué.'
+      );
+      definirReinitialisationEnCours(false);
+    }
   };
 
   // 5. Choisir le composant à afficher selon le menu sélectionné
@@ -212,6 +234,14 @@ function Dashboard() {
               <span>Contactez l’assistance du cabinet.</span>
             </div>
           </div>
+          <button
+            type="button"
+            className="dashboard-reset-button"
+            onClick={() => { definirErreurReinitialisation(''); definirConfirmationReinitialisation(true); }}
+          >
+            <i className="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+            Réinitialiser les données
+          </button>
         </aside>
 
         {/* Contenu principal à droite */}
@@ -227,11 +257,69 @@ function Dashboard() {
                 <option value={item.id} key={item.id}>{item.label}</option>
               ))}
             </select>
+            <button
+              type="button"
+              className="dashboard-reset-button dashboard-reset-button-mobile"
+              aria-label="Réinitialiser les données"
+              onClick={() => { definirErreurReinitialisation(''); definirConfirmationReinitialisation(true); }}
+            >
+              <i className="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+            </button>
           </div>
 
           {afficherContenu()}
         </div>
       </div>
+      {resetOpen && (
+        <div className="appointment-modal-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !resetting) definirConfirmationReinitialisation(false);
+        }}>
+          <section className="appointment-modal" role="alertdialog" aria-modal="true" aria-labelledby="reset-dialog-title">
+            <div className="appointment-modal-heading">
+              <div>
+                <p className="dashboard-eyebrow">RÉINITIALISATION</p>
+                <h2 id="reset-dialog-title">Restaurer les données initiales</h2>
+              </div>
+              <button
+                type="button"
+                className="modal-close"
+                aria-label="Fermer"
+                disabled={resetting}
+                onClick={() => definirConfirmationReinitialisation(false)}
+              >
+                <i className="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p className="confirm-modal-message">
+              Cette action remplacera les patients, rendez-vous, factures et produits actuels par les données de départ du projet. Les dossiers médicaux enregistrés seront également supprimés.
+            </p>
+            <div className="confirm-modal-warning">
+              <i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+              Cette action est définitive. Les données supprimées ne pourront pas être récupérées.
+            </div>
+            {resetError && <p className="billing-form-error" role="alert">{resetError}</p>}
+            <div className="appointment-form-actions">
+              <button
+                type="button"
+                className="calendar-today"
+                disabled={resetting}
+                onClick={() => definirConfirmationReinitialisation(false)}
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                className="btn-confirm-delete"
+                disabled={resetting}
+                onClick={reinitialiserDonnees}
+              >
+                <i className="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                {resetting ? 'Réinitialisation…' : 'Restaurer les données initiales'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

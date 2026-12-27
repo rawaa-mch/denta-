@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { formaterMontant } from './dashboardHelpers';
+import { comparerValeurs, exporterCSV } from './dashboardHelpers';
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
+import EntityDetails from './EntityDetails';
 
 // Section Facturation et paiements (code simple avec useState)
 function BillingSection({ invoices, mettreAJourFactures, patients }) {
@@ -10,6 +12,7 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
   const [paymentInvoiceId, definirFacturePaiement] = useState(null);
   const [invoiceToDelete, setInvoiceToDelete] = useState(null);
   const [invoiceToEdit, setInvoiceToEdit] = useState(null);
+  const [invoiceDetail, definirDetailFacture] = useState(null);
 
   // États simples pour les champs des formulaires
   const [selectedPatient, definirPatientSelectionne] = useState('');
@@ -22,6 +25,10 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
   // États pour la pagination (10, 25 ou 50 éléments par page)
   const [currentPage, definirPageActuelle] = useState(1);
   const [itemsPerPage, definirElementsParPage] = useState(10);
+  const [search, definirRecherche] = useState('');
+  const [statusFilter, definirFiltreStatut] = useState('all');
+  const [patientFilter, definirFiltrePatient] = useState('all');
+  const [sortKey, definirTri] = useState('patient');
 
   // Calcul des totaux avec reduce
   const { collectedAmount, remainingAmount } = invoices.reduce((totals, invoice) => {
@@ -30,9 +37,34 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
     return totals;
   }, { collectedAmount: 0, remainingAmount: 0 });
 
+  const facturesFiltrees = invoices.filter((invoice) => {
+    const status = invoice.amount === invoice.paidAmount
+      ? 'Payée'
+      : invoice.paidAmount > 0 ? 'Partiellement payée' : 'En attente';
+    const matchesSearch = invoice.patient.toLowerCase().includes(search.trim().toLowerCase());
+    return matchesSearch
+      && (statusFilter === 'all' || status === statusFilter)
+      && (patientFilter === 'all' || invoice.patient === patientFilter);
+  }).sort((a, b) => {
+    return comparerValeurs(a[sortKey], b[sortKey]);
+  });
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const visibleInvoices = invoices.slice(startIndex, startIndex + itemsPerPage);
+  const visibleInvoices = facturesFiltrees.slice(startIndex, startIndex + itemsPerPage);
   const paymentInvoice = invoices.find((inv) => inv.id === paymentInvoiceId);
+
+  const exporterFacturesCSV = () => exporterCSV(
+    'factures.csv',
+    ['Référence', 'Patient', 'Montant', 'Payé', 'Reste', 'Statut', 'Paiements'],
+    facturesFiltrees.map((invoice) => [
+      invoice.reference,
+      invoice.patient,
+      invoice.amount,
+      invoice.paidAmount,
+      invoice.amount - invoice.paidAmount,
+      invoice.paidAmount === invoice.amount ? 'Payée' : invoice.paidAmount > 0 ? 'Partiellement payée' : 'En attente',
+      (invoice.payments || []).map((payment) => `${payment.date}: ${payment.amount}`).join(' ; '),
+    ])
+  );
 
   // 1. Ouvrir la modal de création
   const ouvrirCreationFacture = () => {
@@ -160,6 +192,33 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
     setInvoiceToDelete(null);
   };
 
+  if (invoiceDetail) {
+    const invoice = invoices.find((entry) => entry.id === invoiceDetail.id) || invoiceDetail;
+    const paiements = invoice.payments || [];
+    return (
+      <section className="billing-page">
+        <EntityDetails
+          title={`Facture ${invoice.reference}`}
+          subtitle={`Patient : ${invoice.patient}`}
+          fields={[
+            { label: 'Montant total', value: formaterMontant(invoice.amount) },
+            { label: 'Montant payé', value: formaterMontant(invoice.paidAmount) },
+            { label: 'Montant restant', value: formaterMontant(invoice.amount - invoice.paidAmount) },
+            { label: 'Statut', value: invoice.paidAmount === invoice.amount ? 'Payée' : invoice.paidAmount > 0 ? 'Partiellement payée' : 'En attente' },
+            { label: 'Historique des paiements', value: paiements.length ? paiements.map((payment) => `${new Date(payment.date).toLocaleDateString('fr-FR')} · ${formaterMontant(payment.amount)}`).join(' ; ') : 'Aucun paiement' },
+          ]}
+          onBack={() => definirDetailFacture(null)}
+          onEdit={() => { definirDetailFacture(null); ouvrirModificationFacture(invoice); }}
+          onDelete={() => { definirDetailFacture(null); setInvoiceToDelete(invoice); }}
+        />
+        {invoiceToDelete && (
+          <ConfirmDeleteModal itemName={invoiceToDelete.reference} itemType="la facture"
+            annuler={() => setInvoiceToDelete(null)} confirmer={confirmerSuppression} />
+        )}
+      </section>
+    );
+  }
+
   return (
     <section className="billing-page">
       <header className="inventory-heading">
@@ -209,6 +268,35 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
       </section>
 
       <section className="inventory-panel">
+        <div className="entity-list-filters">
+          <label>Recherche
+            <input value={search} onChange={(e) => { definirRecherche(e.target.value); definirPageActuelle(1); }} placeholder="Nom du patient" />
+          </label>
+          <label>Statut
+            <select value={statusFilter} onChange={(e) => { definirFiltreStatut(e.target.value); definirPageActuelle(1); }}>
+              <option value="all">Tous les statuts</option>
+              <option>En attente</option>
+              <option>Partiellement payée</option>
+              <option>Payée</option>
+            </select>
+          </label>
+          <label>Patient
+            <select value={patientFilter} onChange={(e) => { definirFiltrePatient(e.target.value); definirPageActuelle(1); }}>
+              <option value="all">Tous les patients</option>
+              {[...new Set(invoices.map((invoice) => invoice.patient))].sort((a, b) => a.localeCompare(b, 'fr')).map((name) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <label>Trier par
+            <select value={sortKey} onChange={(e) => definirTri(e.target.value)}>
+              <option value="patient">Patient</option>
+              <option value="amount">Montant</option>
+              <option value="paidAmount">Montant payé</option>
+            </select>
+          </label>
+          <button type="button" className="calendar-today" onClick={exporterFacturesCSV}>
+            <i className="bi bi-download" aria-hidden="true"></i> Exporter CSV
+          </button>
+        </div>
         <div className="dashboard-table-wrap">
           <table className="dashboard-table billing-table">
             <thead>
@@ -245,6 +333,7 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
                     <td>{formaterMontant(due)}</td>
                     <td><span className={`table-badge ${statusClass}`}>{status}</span></td>
                     <td className="billing-table-actions">
+                      <button type="button" className="text-button" onClick={() => definirDetailFacture(invoice)}>Détails</button>
                       <button type="button" className="btn-edit-row" onClick={() => ouvrirModificationFacture(invoice)}>
                         <i className="bi bi-pencil" aria-hidden="true"></i>Modifier
                       </button>
@@ -261,10 +350,10 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
                 );
               })}
 
-              {invoices.length === 0 && (
+              {facturesFiltrees.length === 0 && (
                 <tr>
                   <td className="inventory-empty" colSpan="7">
-                    Aucune facture enregistrée. Utilisez « Créer une facture » pour commencer.
+                    {invoices.length === 0 ? 'Aucune facture enregistrée. Utilisez « Créer une facture » pour commencer.' : 'Aucune facture ne correspond aux filtres.'}
                   </td>
                 </tr>
               )}
@@ -274,7 +363,7 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
 
         <PaginationBar
           page={currentPage}
-          totalItems={invoices.length}
+          totalItems={facturesFiltrees.length}
           itemsPerPage={itemsPerPage}
           changerPage={definirPageActuelle}
           changerNombreParPage={(value) => {

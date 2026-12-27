@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { formaterMontant } from './dashboardHelpers';
+import { comparerValeurs, exporterCSV } from './dashboardHelpers';
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
+import EntityDetails from './EntityDetails';
 
 // Section Gestion du stock (code simple et lisible)
 function InventorySection({ inventory, mettreAJourStock }) {
@@ -15,7 +17,11 @@ function InventorySection({ inventory, mettreAJourStock }) {
   // États pour l'ajout et la suppression
   const [formOpen, definirFormulaireOuvert] = useState(false);
   const [itemToDelete, definirProduitASupprimer] = useState(null);
+  const [itemToEdit, definirProduitAModifier] = useState(null);
+  const [itemDetail, definirDetailProduit] = useState(null);
   const [successMessage, definirMessageSucces] = useState('');
+  const [formError, definirErreurFormulaire] = useState('');
+  const [sortKey, definirTri] = useState('name');
 
   // États simples pour les champs du formulaire d'ajout
   const [name, definirNom] = useState('');
@@ -60,10 +66,47 @@ function InventorySection({ inventory, mettreAJourStock }) {
 
     return matchesType && matchesStatus && matchesSearch;
   });
+  const inventorySortie = [...filteredInventory].sort((a, b) => {
+    return comparerValeurs(a[sortKey], b[sortKey]);
+  });
 
   // Pagination : découper la liste filtrée
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const visibleInventory = filteredInventory.slice(startIndex, startIndex + itemsPerPage);
+  const visibleInventory = inventorySortie.slice(startIndex, startIndex + itemsPerPage);
+
+  const ouvrirAjoutProduit = () => {
+    definirProduitAModifier(null);
+    definirNom('');
+    setType('Matériel dentaire');
+    setQuantity('0');
+    setMinimum('5');
+    setUnit('unités');
+    setUnitPrice('0');
+    setSupplier('');
+    definirErreurFormulaire('');
+    definirFormulaireOuvert(true);
+  };
+
+  const ouvrirModificationProduit = (item) => {
+    definirProduitAModifier(item);
+    definirNom(item.name);
+    setType(item.type);
+    setQuantity(String(item.quantity));
+    setMinimum(String(item.minimum));
+    setUnit(item.unit);
+    setUnitPrice(String(item.unitPrice));
+    setSupplier(item.supplier);
+    definirErreurFormulaire('');
+    definirFormulaireOuvert(true);
+  };
+
+  const exporterStockCSV = () => {
+    exporterCSV(
+      'stock.csv',
+      ['Nom', 'Catégorie', 'SKU', 'Fournisseur', 'Quantité', 'Unité', 'Seuil', 'Prix unitaire'],
+      inventorySortie.map((item) => [item.name, item.type, item.sku, item.supplier, item.quantity, item.unit, item.minimum, item.unitPrice])
+    );
+  };
 
   // Modifier la quantité (+1 ou -1)
   const modifierQuantiteStock = (itemId, adjustment) => {
@@ -77,31 +120,40 @@ function InventorySection({ inventory, mettreAJourStock }) {
   };
 
   // Ajouter un produit
-  const ajouterProduit = (e) => {
+  const enregistrerProduit = (e) => {
     e.preventDefault();
-    if (!name.trim() || !supplier.trim()) return;
+    const quantityNumber = Number(quantity);
+    const minimumNumber = Number(minimum);
+    const priceNumber = Number(unitPrice);
+    if (!name.trim() || !supplier.trim() || !Number.isFinite(quantityNumber) || quantityNumber < 0
+      || !Number.isInteger(quantityNumber) || !Number.isFinite(minimumNumber) || minimumNumber < 0
+      || !Number.isInteger(minimumNumber) || !Number.isFinite(priceNumber) || priceNumber < 0) {
+      definirErreurFormulaire('Vérifiez le nom, le fournisseur, la quantité, le seuil et le prix.');
+      return;
+    }
 
-    const id = Date.now();
+    const id = itemToEdit ? itemToEdit.id : Date.now();
     const newProduct = {
+      ...(itemToEdit || {}),
       id,
       name: name.trim(),
       type,
-      sku: `DNT-${String(id).slice(-5)}`,
+      sku: itemToEdit ? itemToEdit.sku : `DNT-${String(id).slice(-5)}`,
       supplier: supplier.trim(),
-      quantity: Number(quantity),
-      minimum: Number(minimum),
+      quantity: quantityNumber,
+      minimum: minimumNumber,
       unit,
-      unitPrice: Number(unitPrice),
+      unitPrice: priceNumber,
     };
 
-    mettreAJourStock([...inventory, newProduct]);
-    definirMessageSucces(`Le produit « ${newProduct.name} » a bien été ajouté.`);
+    mettreAJourStock(itemToEdit
+      ? inventory.map((item) => item.id === itemToEdit.id ? newProduct : item)
+      : [...inventory, newProduct]);
+    definirMessageSucces(itemToEdit
+      ? `Le produit « ${newProduct.name} » a bien été modifié.`
+      : `Le produit « ${newProduct.name} » a bien été ajouté.`);
     definirFormulaireOuvert(false);
-    definirNom('');
-    setSupplier('');
-    setQuantity('0');
-    setMinimum('5');
-    setUnitPrice('0');
+    definirProduitAModifier(null);
   };
 
   // Supprimer un produit après confirmation
@@ -129,6 +181,34 @@ function InventorySection({ inventory, mettreAJourStock }) {
 
   const totalItems = inventory.length || 1;
 
+  if (itemDetail) {
+    const item = inventory.find((product) => product.id === itemDetail.id) || itemDetail;
+    return (
+      <section className="inventory-page">
+        <EntityDetails
+          title={item.name}
+          subtitle={`Référence ${item.sku} · ${item.type}`}
+          fields={[
+            { label: 'Catégorie', value: item.type },
+            { label: 'SKU', value: item.sku },
+            { label: 'Fournisseur', value: item.supplier },
+            { label: 'Quantité', value: `${item.quantity} ${item.unit}` },
+            { label: 'Seuil d’alerte', value: item.minimum },
+            { label: 'Prix unitaire', value: formaterMontant(item.unitPrice) },
+            { label: 'Valeur totale', value: formaterMontant(item.quantity * item.unitPrice) },
+            { label: 'Statut', value: { in: 'En stock', low: 'Stock faible', out: 'Rupture' }[obtenirStatutStock(item)] },
+          ]}
+          onBack={() => definirDetailProduit(null)}
+          onEdit={() => { definirDetailProduit(null); ouvrirModificationProduit(item); }}
+          onDelete={() => { definirDetailProduit(null); definirProduitASupprimer(item); }}
+        />
+        {itemToDelete && (
+          <ConfirmDeleteModal itemName={itemToDelete.name} itemType="le produit"
+            annuler={() => definirProduitASupprimer(null)} confirmer={confirmerSuppression} />
+        )}
+      </section>
+    );
+  }
   return (
     <section className="inventory-page">
       <header className="inventory-heading">
@@ -137,7 +217,7 @@ function InventorySection({ inventory, mettreAJourStock }) {
           <h1>Gestion du stock</h1>
           <p>Suivez les médicaments et le matériel dentaire disponibles.</p>
         </div>
-        <button className="dashboard-primary-button" onClick={() => definirFormulaireOuvert(true)}>
+        <button className="dashboard-primary-button" onClick={ouvrirAjoutProduit}>
           <i className="bi bi-plus-lg" aria-hidden="true"></i>
           Nouveau produit
         </button>
@@ -242,6 +322,18 @@ function InventorySection({ inventory, mettreAJourStock }) {
               <option value="Matériel dentaire">Matériel dentaire</option>
             </select>
           </label>
+          <label className="inventory-type-filter">
+            <i className="bi bi-sort-down" aria-hidden="true"></i>
+            <select value={sortKey} onChange={(e) => definirTri(e.target.value)} aria-label="Trier les produits par">
+              <option value="name">Nom</option>
+              <option value="type">Catégorie</option>
+              <option value="quantity">Quantité</option>
+              <option value="unitPrice">Prix unitaire</option>
+            </select>
+          </label>
+          <button type="button" className="calendar-today" onClick={exporterStockCSV}>
+            <i className="bi bi-download" aria-hidden="true"></i> Exporter CSV
+          </button>
         </div>
 
         <div className="inventory-table-wrap">
@@ -288,6 +380,10 @@ function InventorySection({ inventory, mettreAJourStock }) {
                     <td><span className={`inventory-status status-${status}`}><i></i>{statusLabels[status]}</span></td>
                     <td className="inventory-value">{formaterMontant(item.quantity * item.unitPrice)}</td>
                     <td>
+                      <button type="button" className="text-button" onClick={() => definirDetailProduit(item)}>Détails</button>
+                      <button type="button" className="btn-edit-row" onClick={() => ouvrirModificationProduit(item)}>
+                        <i className="bi bi-pencil" aria-hidden="true"></i>Modifier
+                      </button>
                       <button type="button" className="btn-delete-row" onClick={() => definirProduitASupprimer(item)}>
                         <i className="bi bi-trash" aria-hidden="true"></i>Supprimer
                       </button>
@@ -334,14 +430,14 @@ function InventorySection({ inventory, mettreAJourStock }) {
       </section>
 
       {formOpen && (
-        <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) definirFormulaireOuvert(false); }}>
+        <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { definirFormulaireOuvert(false); definirProduitAModifier(null); } }}>
           <section className="appointment-modal inventory-modal" role="dialog" aria-modal="true" aria-labelledby="inventory-form-title">
             <div className="appointment-modal-heading">
-              <div><p className="dashboard-eyebrow">GESTION DU STOCK</p><h2 id="inventory-form-title">Ajouter un produit</h2></div>
-              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => definirFormulaireOuvert(false)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+              <div><p className="dashboard-eyebrow">GESTION DU STOCK</p><h2 id="inventory-form-title">{itemToEdit ? 'Modifier un produit' : 'Ajouter un produit'}</h2></div>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => { definirFormulaireOuvert(false); definirProduitAModifier(null); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
             <p className="appointment-form-date">Renseignez les informations de l’article et son seuil d’alerte.</p>
-            <form onSubmit={ajouterProduit}>
+            <form noValidate onSubmit={enregistrerProduit}>
               <label>Nom du produit<input value={name} onChange={(e) => definirNom(e.target.value)} required autoFocus placeholder="Ex. Gants nitrile" /></label>
               <label>
                 Catégorie
@@ -367,9 +463,10 @@ function InventorySection({ inventory, mettreAJourStock }) {
                 <label>Prix unitaire (DH)<input type="number" min="0" step="0.01" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} required /></label>
               </div>
               <label>Fournisseur<input value={supplier} onChange={(e) => setSupplier(e.target.value)} required placeholder="Nom du fournisseur" /></label>
+              {formError && <p className="billing-form-error" role="alert">{formError}</p>}
               <div className="appointment-form-actions">
-                <button type="button" className="calendar-today" onClick={() => definirFormulaireOuvert(false)}>Annuler</button>
-                <button type="submit" className="dashboard-primary-button"><i className="bi bi-plus-lg" aria-hidden="true"></i>Ajouter au stock</button>
+                <button type="button" className="calendar-today" onClick={() => { definirFormulaireOuvert(false); definirProduitAModifier(null); }}>Annuler</button>
+                <button type="submit" className="dashboard-primary-button"><i className="bi bi-plus-lg" aria-hidden="true"></i>{itemToEdit ? 'Enregistrer les modifications' : 'Ajouter au stock'}</button>
               </div>
             </form>
           </section>

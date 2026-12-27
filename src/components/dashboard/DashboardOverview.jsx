@@ -347,20 +347,14 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
 // Vue générale du Dashboard (statistiques, revenus, rendez-vous du jour, graphiques, patients récents)
 function DashboardOverview({ patients, appointments, invoices, inventoryAlertCount, naviguerVers }) {
   const [today] = useState(() => new Date());
-  const [period, definirPeriode] = useState('month');
+  const period = 'month';
   const [category, definirCategorie] = useState('all');
   const todayKey = formaterCleDate(today);
   const todayLabel = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const periodRange = obtenirPeriode(period, today);
   const previousPeriodRange = obtenirPeriodePrecedente(period, today);
   const periodBuckets = creerIntervallesPeriode(period, today);
-  const periodOptions = {
-    day: 'Aujourd’hui',
-    week: 'Cette semaine',
-    month: 'Ce mois',
-    year: 'Cette année',
-  };
-  const periodLabel = periodOptions[period];
+  const periodLabel = 'Ce mois';
   const appointmentCategories = [...new Set(
     appointments.map((appointment) => appointment.reason.trim()).filter(Boolean)
   )].sort((first, second) => first.localeCompare(second, 'fr'));
@@ -463,15 +457,6 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
 
       <section className="dashboard-filter-toolbar" aria-label="Filtres des graphiques">
         <label className="dashboard-filter-control">
-          <span>Période</span>
-          <select value={period} onChange={(event) => definirPeriode(event.target.value)}>
-            <option value="day">Jour</option>
-            <option value="week">Semaine</option>
-            <option value="month">Mois</option>
-            <option value="year">Année</option>
-          </select>
-        </label>
-        <label className="dashboard-filter-control">
           <span>Catégorie des rendez-vous</span>
           <select value={selectedCategory} onChange={(event) => definirCategorie(event.target.value)}>
             <option value="all">Toutes les catégories</option>
@@ -480,7 +465,6 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
             ))}
           </select>
         </label>
-        <p className="dashboard-filter-hint">La période filtre tous les graphiques ; la catégorie filtre ceux des rendez-vous.</p>
       </section>
 
       <section className="dashboard-overview-grid">
@@ -488,7 +472,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
           <div className="dashboard-panel-heading">
             <div>
               <h2>Revenus du cabinet</h2>
-              <p>Encaissements des factures · période sélectionnée</p>
+              <p>Encaissements des factures · ce mois</p>
             </div>
             <span className="dashboard-period">{periodLabel}</span>
           </div>

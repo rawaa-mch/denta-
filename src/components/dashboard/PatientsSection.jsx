@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { calculerAge, afficherAge, formaterDateNaissance, obtenirInitiales, lireDateNaissance } from './dashboardHelpers';
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
+import EntityDetails from './EntityDetails';
+import { comparerValeurs, exporterCSV } from './dashboardHelpers';
 
 // Listes simples pour choisir le jour et le mois de naissance
 const daysList = [];
@@ -336,23 +338,78 @@ function PatientFormModal({ patient, fermer, enregistrer }) {
 function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }) {
   const [formOpen, definirFormulaireOuvert] = useState(false);
   const [search, definirRecherche] = useState('');
+  const [statusFilter, definirFiltreStatut] = useState('all');
+  const [sortKey, definirTri] = useState('name');
   const [currentPage, definirPageActuelle] = useState(1);
   const [itemsPerPage, definirElementsParPage] = useState(10);
   const [patientToDelete, definirPatientASupprimer] = useState(null);
   const [patientToEdit, definirPatientAModifier] = useState(null);
+  const [patientDetail, definirPatientDetail] = useState(null);
   const [successMessage, definirMessageSucces] = useState('');
 
   // 1. Filtrer les patients selon le texte recherché
   const searchLower = search.trim().toLowerCase();
   const filteredPatients = patients.filter((patient) => {
-    if (!searchLower) return true;
     const text = `${patient.name} ${patient.phone} ${patient.email} ${patient.allergies || ''} ${patient.address || ''} ${patient.birthDate || ''} ${patient.birthYear || ''}`.toLowerCase();
-    return text.includes(searchLower);
+    return (!searchLower || text.includes(searchLower))
+      && (statusFilter === 'all' || patient.status === statusFilter);
+  });
+
+  const patientsTries = [...filteredPatients].sort((a, b) => {
+    return comparerValeurs(a[sortKey], b[sortKey]);
   });
 
   // 2. Découper la liste pour afficher uniquement les éléments de la page actuelle
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const visiblePatients = filteredPatients.slice(startIndex, startIndex + itemsPerPage);
+  const visiblePatients = patientsTries.slice(startIndex, startIndex + itemsPerPage);
+
+  const exporterPatientsCSV = () => {
+    const colonnes = ['Nom', 'Date de naissance', 'Sexe', 'Téléphone', 'Email', 'Groupe sanguin', 'Statut', 'Adresse', 'Allergies'];
+    const lignes = patientsTries.map((patient) => [
+      patient.name, patient.birthDate || patient.birthYear, patient.gender, patient.phone,
+      patient.email, patient.bloodGroup, patient.status, patient.address, patient.allergies,
+    ]);
+    exporterCSV('patients.csv', colonnes, lignes);
+  };
+
+  if (patientDetail) {
+    const patient = patients.find((entry) => entry.id === patientDetail.id) || patientDetail;
+    return (
+      <section className="patients-management">
+        <EntityDetails
+          title={patient.name}
+          subtitle={`Dossier patient · ${patient.status}`}
+          fields={[
+            { label: 'Date de naissance', value: patient.birthDate || patient.birthYear },
+            { label: 'Âge', value: afficherAge(patient.birthDate, patient.birthYear) },
+            { label: 'Téléphone', value: patient.phone },
+            { label: 'Email', value: patient.email },
+            { label: 'Sexe', value: patient.gender },
+            { label: 'Groupe sanguin', value: patient.bloodGroup },
+            { label: 'Adresse', value: patient.address },
+            { label: 'Allergies', value: patient.allergies },
+          ]}
+          onBack={() => definirPatientDetail(null)}
+          onEdit={() => {
+            definirPatientDetail(null);
+            definirPatientAModifier(patient);
+          }}
+          onDelete={() => {
+            definirPatientDetail(null);
+            definirPatientASupprimer(patient);
+          }}
+        />
+        {patientToDelete && (
+          <ConfirmDeleteModal
+            itemName={patientToDelete.name}
+            itemType="le patient"
+            annuler={() => definirPatientASupprimer(null)}
+            confirmer={confirmerSuppressionPatient}
+          />
+        )}
+      </section>
+    );
+  }
 
   // 3. Supprimer un patient après confirmation dans la modal
   const confirmerSuppressionPatient = () => {
@@ -450,6 +507,26 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
             />
           </label>
         </div>
+        <div className="entity-list-filters">
+          <label>Statut
+            <select value={statusFilter} onChange={(e) => { definirFiltreStatut(e.target.value); definirPageActuelle(1); }}>
+              <option value="all">Tous les statuts</option>
+              <option value="Nouveau">Nouveau</option>
+              <option value="Actif">Actif</option>
+            </select>
+          </label>
+          <label>Trier par
+            <select value={sortKey} onChange={(e) => definirTri(e.target.value)}>
+              <option value="name">Nom</option>
+              <option value="status">Statut</option>
+              <option value="phone">Téléphone</option>
+              <option value="birthYear">Année de naissance</option>
+            </select>
+          </label>
+          <button type="button" className="calendar-today" onClick={exporterPatientsCSV}>
+            <i className="bi bi-download" aria-hidden="true"></i> Exporter CSV
+          </button>
+        </div>
 
         <div className="dashboard-table-wrap">
           <table className="dashboard-table patients-table">
@@ -513,6 +590,7 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
                       </span>
                     </td>
                     <td className="patient-table-actions">
+                      <button type="button" className="text-button" onClick={() => definirPatientDetail(patient)}>Détails</button>
                       <button
                         type="button"
                         className="btn-edit-row"

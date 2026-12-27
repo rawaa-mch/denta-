@@ -228,8 +228,7 @@ body.dark .appointment-modal,
 body.dark .inventory-summary,
 body.dark .inventory-panel,
 body.dark .inventory-search,
-body.dark .calendar-view-switch button.is-selected,
-body.dark .odontogram-scroll {
+body.dark .calendar-view-switch button.is-selected {
     background: #132234;
     border-color: #21364f;
     color: #e6eef5;
@@ -281,7 +280,6 @@ body.dark .sidebar-help {
     border-color: #21364f;
 }
 
-body.dark .odontogram-type,
 body.dark .records-count {
     background: #1c3148;
     color: #c2d1e0;

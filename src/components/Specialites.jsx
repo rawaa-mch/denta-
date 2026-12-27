@@ -11,11 +11,10 @@ import soins from '../assets/soins.jpg';
 
 function Specialites() {
   const trackRef = useRef(null);
-  const groupRef = useRef(null);
 
   useEffect(() => {
     const track = trackRef.current;
-    const originalGroup = groupRef.current;
+    const originalGroup = track?.querySelector('.marquee-group');
     if (!track || !originalGroup) return;
 
     // 1. Cloner le groupe pour l'effet infini
@@ -24,9 +23,25 @@ function Specialites() {
 
     let position = 0;
     const vitesse = 1;
+    let animationEnPause = false;
+
+    // Les cartes originales et clonées partagent ces événements délégués.
+    const mettreEnPause = (event) => {
+      if (event.target instanceof Element && event.target.closest('.specialty-card')) {
+        animationEnPause = true;
+      }
+    };
+    const reprendreAnimation = (event) => {
+      if (!(event.relatedTarget instanceof Element) || !event.relatedTarget.closest('.specialty-card')) {
+        animationEnPause = false;
+      }
+    };
+    track.addEventListener('mouseover', mettreEnPause);
+    track.addEventListener('mouseout', reprendreAnimation);
 
     // 2. Lancer l'animation
     const interval = setInterval(() => {
+      if (animationEnPause) return;
       position -= vitesse;
       // Si on a défilé de la longueur d'un groupe, on remet à 0
       if (Math.abs(position) >= originalGroup.offsetWidth) {
@@ -36,7 +51,12 @@ function Specialites() {
     }, 16);
 
     // 3. Nettoyer l'intervalle quand le composant est démonté
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      track.removeEventListener('mouseover', mettreEnPause);
+      track.removeEventListener('mouseout', reprendreAnimation);
+      clone.remove();
+    };
   }, []);
 
   return (
@@ -57,7 +77,7 @@ function Specialites() {
         <div className="marquee-track" ref={trackRef}>
           
           {/* Groupe original de cartes */}
-          <div className="marquee-group" ref={groupRef}>
+          <div className="marquee-group">
             
             {/* Carte 1 : Facettes */}
             <div className="specialty-card">

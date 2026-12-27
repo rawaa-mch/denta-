@@ -77,22 +77,21 @@ function PatientFormModal({ patient, onClose, onSave }) {
   const [error, setError] = useState('');
 
   // 2. Calcul automatique de l'âge dès que le jour, le mois ou l'année change
+  const hasAnyBirthDate = Boolean(birthDay || birthMonth || birthYear);
   const hasFullBirthDate = Boolean(birthDay && birthMonth && birthYear);
   const fullBirthDate = hasFullBirthDate ? formatBirthDate(birthDay, birthMonth, birthYear) : '';
   const hasLegacyBirthYear = Boolean(
     patient && !patient.birthDate && patient.birthYear && !birthDay && !birthMonth && birthYear
   );
   const hasValidLegacyBirthYear = hasLegacyBirthYear && calculateAge('', birthYear) !== null;
-  const hasIncompleteBirthDate = Boolean(
-    (birthDay || birthMonth || birthYear) && !hasFullBirthDate && !hasValidLegacyBirthYear
-  );
+  const hasIncompleteBirthDate = hasAnyBirthDate && !hasFullBirthDate && !hasValidLegacyBirthYear;
   const calculatedAge = hasFullBirthDate
     ? calculateAge(fullBirthDate)
     : hasValidLegacyBirthYear
       ? calculateAge('', birthYear)
       : null;
 
-  let ageDisplay = hasIncompleteBirthDate ? 'Saisir une date complète' : '—';
+  let ageDisplay = hasIncompleteBirthDate ? 'Date incomplète' : 'Non renseigné';
   if (calculatedAge !== null) {
     ageDisplay = calculatedAge > 1 ? `${calculatedAge} ans` : `${calculatedAge} an`;
   }
@@ -105,8 +104,13 @@ function PatientFormModal({ patient, onClose, onSave }) {
     const cleanName = name.trim();
     const cleanPhone = phone.trim();
 
-    if (!cleanName || !cleanPhone || hasIncompleteBirthDate || (hasFullBirthDate && calculatedAge === null)) {
-      setError(`Veuillez saisir le nom et le téléphone. Si vous renseignez une date de naissance, complétez-la avec une date valide (entre 1900 et aujourd'hui).`);
+    if (!cleanName) {
+      setError('Veuillez saisir le nom complet du patient.');
+      return;
+    }
+
+    if (hasIncompleteBirthDate || (hasFullBirthDate && calculatedAge === null)) {
+      setError(`Veuillez saisir une date de naissance complète et valide (entre 1900 et aujourd'hui), ou laisser les trois champs vides.`);
       return;
     }
 
@@ -117,24 +121,18 @@ function PatientFormModal({ patient, onClose, onSave }) {
     }
 
     const cleanAllergies = allergies.trim() || 'Aucune connue';
-    const numericYear = Number(birthYear);
-
-    // Résumé affiché dans la liste "Patients récents"
-    const detailParts = [];
-    if (calculatedAge !== null) {
-      detailParts.push(ageDisplay);
-    }
+    const details = [];
+    if (calculatedAge !== null) details.push(ageDisplay);
     if (cleanAllergies !== 'Aucune connue') {
-      detailParts.push(`Allergies : ${cleanAllergies}`);
-    } else {
-      detailParts.push(cleanPhone);
+      details.push(`Allergies : ${cleanAllergies}`);
     }
+    if (cleanPhone) details.push(cleanPhone);
 
     onSave({
       initials: getInitials(cleanName),
       name: cleanName,
-      birthDate: hasFullBirthDate ? fullBirthDate : '',
-      birthYear: hasFullBirthDate || hasValidLegacyBirthYear ? numericYear : null,
+      birthDate: fullBirthDate,
+      birthYear: hasFullBirthDate || hasValidLegacyBirthYear ? Number(birthYear) : null,
       gender,
       status,
       phone: cleanPhone,
@@ -142,7 +140,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
       bloodGroup,
       address: address.trim() || '—',
       allergies: cleanAllergies,
-      detail: detailParts.join(' · '),
+      detail: details.join(' · ') || 'Informations complémentaires non renseignées',
     });
   };
 
@@ -185,7 +183,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
 
           {/* Date de naissance (Jour / Mois / Année) */}
           <div className="birth-date-group">
-            <span className="birth-date-label">Date de naissance (facultative : Jour / Mois / Année)</span>
+            <span className="birth-date-label">Date de naissance (facultative)</span>
             <div className="birth-date-row">
               <select
                 aria-label="Jour de naissance"
@@ -253,13 +251,12 @@ function PatientFormModal({ patient, onClose, onSave }) {
 
           <div className="appointment-form-row">
             <label>
-              Téléphone
+              Téléphone (facultatif)
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+212 6 00 00 00 00"
-                required
               />
             </label>
             <label>

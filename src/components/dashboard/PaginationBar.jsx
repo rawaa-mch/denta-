@@ -1,5 +1,5 @@
 // Barre de pagination simple : choisir 10, 25 ou 50 éléments par page
-function PaginationBar({ page, totalItems, itemsPerPage, onPageChange, onItemsPerPageChange }) {
+function PaginationBar({ page, totalItems, itemsPerPage, changerPage, changerNombreParPage }) {
   // Si le tableau est vide, on n'affiche pas la pagination
   if (totalItems === 0) {
     return null;
@@ -17,7 +17,7 @@ function PaginationBar({ page, totalItems, itemsPerPage, onPageChange, onItemsPe
         Afficher
         <select
           value={itemsPerPage}
-          onChange={(e) => onItemsPerPageChange(Number(e.target.value))}
+          onChange={(e) => changerNombreParPage(Number(e.target.value))}
           aria-label="Éléments par page"
         >
           <option value={10}>10</option>
@@ -35,7 +35,7 @@ function PaginationBar({ page, totalItems, itemsPerPage, onPageChange, onItemsPe
           type="button"
           className="pagination-btn"
           disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
+          onClick={() => changerPage(page - 1)}
         >
           <i className="bi bi-chevron-left" aria-hidden="true"></i> Précédent
         </button>
@@ -46,7 +46,7 @@ function PaginationBar({ page, totalItems, itemsPerPage, onPageChange, onItemsPe
           type="button"
           className="pagination-btn"
           disabled={page >= totalPages}
-          onClick={() => onPageChange(page + 1)}
+          onClick={() => changerPage(page + 1)}
         >
           Suivant <i className="bi bi-chevron-right" aria-hidden="true"></i>
         </button>

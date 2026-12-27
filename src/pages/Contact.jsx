@@ -5,7 +5,7 @@ import toothImg from '../assets/hero1.png'; // On réutilise l'image de la dent 
 function Contact() {
   
   // Fonction simple pour gérer l'envoi du formulaire
-  const handleSubmit = (e) => {
+  const soumettreFormulaire = (e) => {
     e.preventDefault(); // Empêche le rechargement de la page
     alert("Votre message a bien été envoyé ! Nous vous répondrons rapidement.");
   };
@@ -57,7 +57,7 @@ function Contact() {
             Remplissez le formulaire ci-dessous, nous vous répondrons bientôt.
           </p>
 
-          <form className="contact-form" onSubmit={handleSubmit}>
+          <form className="contact-form" onSubmit={soumettreFormulaire}>
             <div className="form-row">
               <div className="input-group">
                 <i className="bi bi-person"></i>

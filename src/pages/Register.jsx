@@ -8,24 +8,24 @@ import toothImg from '../assets/hero1.png';
 function Register() {
   const navigate = useNavigate();
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+  const [name, definirNom] = useState('');
+  const [email, definirCourriel] = useState('');
+  const [password, definirMotDePasse] = useState('');
+  const [confirmPassword, definirConfirmationMotDePasse] = useState('');
+  const [error, definirErreur] = useState('');
 
-  const handleRegister = (e) => {
+  const gererInscription = (e) => {
     e.preventDefault();
-    setError('');
+    definirErreur('');
 
     // Validation de base
     if (password !== confirmPassword) {
-      setError("Les mots de passe ne correspondent pas.");
+      definirErreur("Les mots de passe ne correspondent pas.");
       return;
     }
 
     if (password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères.");
+      definirErreur("Le mot de passe doit contenir au moins 6 caractères.");
       return;
     }
 
@@ -36,7 +36,7 @@ function Register() {
       // On vérifie si l'email existe déjà
       const emailExists = registeredUsers.find(u => u.email === email);
       if (emailExists) {
-        setError("Cet email est déjà utilisé.");
+        definirErreur("Cet email est déjà utilisé.");
         return;
       }
 
@@ -60,7 +60,7 @@ function Register() {
 
     } catch (err) {
       console.error(err);
-      setError("Erreur lors de l'inscription.");
+      definirErreur("Erreur lors de l'inscription.");
     }
   };
 
@@ -78,7 +78,7 @@ function Register() {
           <h1 className="auth-title">Inscription</h1>
           <p className="auth-subtitle">Remplissez le formulaire ci-dessous.</p>
 
-          <form className="auth-form" onSubmit={handleRegister}>
+          <form className="auth-form" onSubmit={gererInscription}>
             
             <div className="auth-input-group">
               <label>Nom complet</label>
@@ -86,7 +86,7 @@ function Register() {
                 type="text" 
                 placeholder="Votre nom"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => definirNom(e.target.value)}
                 required 
               />
             </div>
@@ -97,7 +97,7 @@ function Register() {
                 type="email" 
                 placeholder="exemple@app.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => definirCourriel(e.target.value)}
                 required 
               />
             </div>
@@ -108,7 +108,7 @@ function Register() {
                 type="password" 
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => definirMotDePasse(e.target.value)}
                 required 
               />
             </div>
@@ -119,7 +119,7 @@ function Register() {
                 type="password" 
                 placeholder="••••••••"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => definirConfirmationMotDePasse(e.target.value)}
                 required 
               />
             </div>

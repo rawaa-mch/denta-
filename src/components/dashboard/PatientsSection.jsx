@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { calculateAge, formatAge, formatBirthDate, getInitials, parseBirthDate } from './dashboardHelpers';
+import { calculerAge, afficherAge, formaterDateNaissance, obtenirInitiales, lireDateNaissance } from './dashboardHelpers';
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 
@@ -53,42 +53,42 @@ export function PatientList({ patients, compact = false }) {
 }
 
 // Modal pour ajouter ou modifier un patient (avec calcul automatique de l'âge)
-function PatientFormModal({ patient, onClose, onSave }) {
+function PatientFormModal({ patient, fermer, enregistrer }) {
   const isEditing = Boolean(patient);
   const [currentYear] = useState(() => new Date().getFullYear());
   const initialBirth = patient
-    ? parseBirthDate(patient.birthDate, patient.birthYear)
+    ? lireDateNaissance(patient.birthDate, patient.birthYear)
     : { day: '', month: '', year: '' };
 
   // 1. États simples pour chaque champ du formulaire
-  const [name, setName] = useState(patient ? patient.name : '');
-  const [birthDay, setBirthDay] = useState(initialBirth.day);
-  const [birthMonth, setBirthMonth] = useState(initialBirth.month);
-  const [birthYear, setBirthYear] = useState(initialBirth.year);
-  const [gender, setGender] = useState(patient && patient.gender ? patient.gender : 'Femme');
-  const [status, setStatus] = useState(patient && patient.status ? patient.status : 'Nouveau');
-  const [phone, setPhone] = useState(patient ? patient.phone : '');
-  const [email, setEmail] = useState(patient && patient.email !== '—' ? patient.email : '');
-  const [bloodGroup, setBloodGroup] = useState(patient && patient.bloodGroup ? patient.bloodGroup : 'Non renseigné');
-  const [address, setAddress] = useState(patient && patient.address !== '—' ? patient.address : '');
-  const [allergies, setAllergies] = useState(
+  const [name, definirNom] = useState(patient ? patient.name : '');
+  const [birthDay, definirJourNaissance] = useState(initialBirth.day);
+  const [birthMonth, definirMoisNaissance] = useState(initialBirth.month);
+  const [birthYear, definirAnneeNaissance] = useState(initialBirth.year);
+  const [gender, definirGenre] = useState(patient && patient.gender ? patient.gender : 'Femme');
+  const [status, definirStatut] = useState(patient && patient.status ? patient.status : 'Nouveau');
+  const [phone, definirTelephone] = useState(patient ? patient.phone : '');
+  const [email, definirCourriel] = useState(patient && patient.email !== '—' ? patient.email : '');
+  const [bloodGroup, definirGroupeSanguin] = useState(patient && patient.bloodGroup ? patient.bloodGroup : 'Non renseigné');
+  const [address, definirAdresse] = useState(patient && patient.address !== '—' ? patient.address : '');
+  const [allergies, definirAllergies] = useState(
     patient && patient.allergies && patient.allergies !== 'Aucune connue' ? patient.allergies : ''
   );
-  const [error, setError] = useState('');
+  const [error, definirErreur] = useState('');
 
   // 2. Calcul automatique de l'âge dès que le jour, le mois ou l'année change
   const hasAnyBirthDate = Boolean(birthDay || birthMonth || birthYear);
   const hasFullBirthDate = Boolean(birthDay && birthMonth && birthYear);
-  const fullBirthDate = hasFullBirthDate ? formatBirthDate(birthDay, birthMonth, birthYear) : '';
+  const fullBirthDate = hasFullBirthDate ? formaterDateNaissance(birthDay, birthMonth, birthYear) : '';
   const hasLegacyBirthYear = Boolean(
     patient && !patient.birthDate && patient.birthYear && !birthDay && !birthMonth && birthYear
   );
-  const hasValidLegacyBirthYear = hasLegacyBirthYear && calculateAge('', birthYear) !== null;
+  const hasValidLegacyBirthYear = hasLegacyBirthYear && calculerAge('', birthYear) !== null;
   const hasIncompleteBirthDate = hasAnyBirthDate && !hasFullBirthDate && !hasValidLegacyBirthYear;
   const calculatedAge = hasFullBirthDate
-    ? calculateAge(fullBirthDate)
+    ? calculerAge(fullBirthDate)
     : hasValidLegacyBirthYear
-      ? calculateAge('', birthYear)
+      ? calculerAge('', birthYear)
       : null;
 
   let ageDisplay = hasIncompleteBirthDate ? 'Date incomplète' : 'Non renseigné';
@@ -97,26 +97,26 @@ function PatientFormModal({ patient, onClose, onSave }) {
   }
 
   // 3. Enregistrement du formulaire
-  const handleSubmit = (e) => {
+  const soumettreFormulaire = (e) => {
     e.preventDefault();
-    setError('');
+    definirErreur('');
 
     const cleanName = name.trim();
     const cleanPhone = phone.trim();
 
     if (!cleanName) {
-      setError('Veuillez saisir le nom complet du patient.');
+      definirErreur('Veuillez saisir le nom complet du patient.');
       return;
     }
 
     if (hasIncompleteBirthDate || (hasFullBirthDate && calculatedAge === null)) {
-      setError(`Veuillez saisir une date de naissance complète et valide (entre 1900 et aujourd'hui), ou laisser les trois champs vides.`);
+      definirErreur(`Veuillez saisir une date de naissance complète et valide (entre 1900 et aujourd'hui), ou laisser les trois champs vides.`);
       return;
     }
 
     const emailInput = e.currentTarget.elements.namedItem('email');
     if (email.trim() && emailInput && !emailInput.checkValidity()) {
-      setError('Veuillez saisir une adresse email valide.');
+      definirErreur('Veuillez saisir une adresse email valide.');
       return;
     }
 
@@ -128,8 +128,8 @@ function PatientFormModal({ patient, onClose, onSave }) {
     }
     if (cleanPhone) details.push(cleanPhone);
 
-    onSave({
-      initials: getInitials(cleanName),
+    enregistrer({
+      initials: obtenirInitiales(cleanName),
       name: cleanName,
       birthDate: fullBirthDate,
       birthYear: hasFullBirthDate || hasValidLegacyBirthYear ? Number(birthYear) : null,
@@ -149,7 +149,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
       className="appointment-modal-backdrop"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
-          onClose();
+          fermer();
         }
       }}
     >
@@ -159,7 +159,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
             <p className="dashboard-eyebrow">GESTION DES PATIENTS</p>
             <h2 id="patient-form-title">{isEditing ? 'Modifier le patient' : 'Ajouter un patient'}</h2>
           </div>
-          <button type="button" className="modal-close" aria-label="Fermer" onClick={onClose}>
+          <button type="button" className="modal-close" aria-label="Fermer" onClick={fermer}>
             <i className="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
@@ -168,13 +168,13 @@ function PatientFormModal({ patient, onClose, onSave }) {
           {isEditing ? 'Modifiez les informations du patient.' : 'Renseignez les informations du nouveau patient.'}
         </p>
 
-        <form noValidate onSubmit={handleSubmit}>
+        <form noValidate onSubmit={soumettreFormulaire}>
           <label>
             Nom complet
             <input
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => definirNom(e.target.value)}
               placeholder="Ex. Sara Bennani"
               required
               autoFocus
@@ -189,8 +189,8 @@ function PatientFormModal({ patient, onClose, onSave }) {
                 aria-label="Jour de naissance"
                 value={birthDay}
                 onChange={(e) => {
-                  setBirthDay(e.target.value);
-                  setError('');
+                  definirJourNaissance(e.target.value);
+                  definirErreur('');
                 }}
               >
                 <option value="">Jour</option>
@@ -203,8 +203,8 @@ function PatientFormModal({ patient, onClose, onSave }) {
                 aria-label="Mois de naissance"
                 value={birthMonth}
                 onChange={(e) => {
-                  setBirthMonth(e.target.value);
-                  setError('');
+                  definirMoisNaissance(e.target.value);
+                  definirErreur('');
                 }}
               >
                 <option value="">Mois</option>
@@ -220,8 +220,8 @@ function PatientFormModal({ patient, onClose, onSave }) {
                 max={currentYear}
                 value={birthYear}
                 onChange={(e) => {
-                  setBirthYear(e.target.value);
-                  setError('');
+                  definirAnneeNaissance(e.target.value);
+                  definirErreur('');
                 }}
                 placeholder="Année (ex. 1995)"
               />
@@ -241,7 +241,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
             </label>
             <label>
               Sexe
-              <select value={gender} onChange={(e) => setGender(e.target.value)}>
+              <select value={gender} onChange={(e) => definirGenre(e.target.value)}>
                 <option value="Femme">Femme</option>
                 <option value="Homme">Homme</option>
                 <option value="Non précisé">Non précisé</option>
@@ -255,7 +255,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
               <input
                 type="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => definirTelephone(e.target.value)}
                 placeholder="+212 6 00 00 00 00"
               />
             </label>
@@ -265,7 +265,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
                 type="email"
                 name="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => definirCourriel(e.target.value)}
                 placeholder="patient@example.com"
               />
             </label>
@@ -274,7 +274,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
           <div className="appointment-form-row">
             <label>
               Groupe sanguin
-              <select value={bloodGroup} onChange={(e) => setBloodGroup(e.target.value)}>
+              <select value={bloodGroup} onChange={(e) => definirGroupeSanguin(e.target.value)}>
                 <option value="Non renseigné">Non renseigné</option>
                 <option value="A+">A+</option>
                 <option value="A-">A-</option>
@@ -288,7 +288,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
             </label>
             <label>
               Statut
-              <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <select value={status} onChange={(e) => definirStatut(e.target.value)}>
                 <option value="Nouveau">Nouveau</option>
                 <option value="Actif">Actif</option>
               </select>
@@ -300,7 +300,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
             <input
               type="text"
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              onChange={(e) => definirAdresse(e.target.value)}
               placeholder="Ex. Casablanca"
             />
           </label>
@@ -310,7 +310,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
             <input
               type="text"
               value={allergies}
-              onChange={(e) => setAllergies(e.target.value)}
+              onChange={(e) => definirAllergies(e.target.value)}
               placeholder="Ex. Pénicilline, Latex, Lidocaïne (laisser vide si aucune)"
             />
           </label>
@@ -318,7 +318,7 @@ function PatientFormModal({ patient, onClose, onSave }) {
           {error && <p className="billing-form-error" role="alert">{error}</p>}
 
           <div className="appointment-form-actions">
-            <button type="button" className="calendar-today" onClick={onClose}>
+            <button type="button" className="calendar-today" onClick={fermer}>
               Annuler
             </button>
             <button type="submit" className="dashboard-primary-button">
@@ -333,14 +333,14 @@ function PatientFormModal({ patient, onClose, onSave }) {
 }
 
 // Section principale : Liste des patients avec recherche, pagination et suppression
-function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
-  const [formOpen, setFormOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [patientToDelete, setPatientToDelete] = useState(null);
-  const [patientToEdit, setPatientToEdit] = useState(null);
-  const [successMessage, setSuccessMessage] = useState('');
+function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }) {
+  const [formOpen, definirFormulaireOuvert] = useState(false);
+  const [search, definirRecherche] = useState('');
+  const [currentPage, definirPageActuelle] = useState(1);
+  const [itemsPerPage, definirElementsParPage] = useState(10);
+  const [patientToDelete, definirPatientASupprimer] = useState(null);
+  const [patientToEdit, definirPatientAModifier] = useState(null);
+  const [successMessage, definirMessageSucces] = useState('');
 
   // 1. Filtrer les patients selon le texte recherché
   const searchLower = search.trim().toLowerCase();
@@ -355,47 +355,47 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
   const visiblePatients = filteredPatients.slice(startIndex, startIndex + itemsPerPage);
 
   // 3. Supprimer un patient après confirmation dans la modal
-  const confirmPatientDelete = () => {
+  const confirmerSuppressionPatient = () => {
     if (!patientToDelete) return;
 
     const updatedPatients = patients.filter((p) => p.id !== patientToDelete.id);
-    onPatientsChange(updatedPatients);
+    mettreAJourPatients(updatedPatients);
 
     const remainingCount = filteredPatients.length - 1;
     const maxPage = Math.max(1, Math.ceil(remainingCount / itemsPerPage));
     if (currentPage > maxPage) {
-      setCurrentPage(maxPage);
+      definirPageActuelle(maxPage);
     }
 
-    setSuccessMessage(`Le patient « ${patientToDelete.name} » a bien été supprimé.`);
-    setPatientToDelete(null);
+    definirMessageSucces(`Le patient « ${patientToDelete.name} » a bien été supprimé.`);
+    definirPatientASupprimer(null);
   };
 
   // 4. Ajouter ou modifier un patient
-  const handleSavePatient = (patientData) => {
+  const enregistrerPatient = (patientData) => {
     if (patientToEdit) {
       const oldName = patientToEdit.name;
       const updatedPatients = patients.map((p) => (
         p.id === patientToEdit.id ? { ...p, ...patientData } : p
       ));
-      onPatientsChange(updatedPatients);
+      mettreAJourPatients(updatedPatients);
 
       if (oldName !== patientData.name) {
-        onPatientRenamed(oldName, patientData.name);
+        apresRenommerPatient(oldName, patientData.name);
       }
 
-      setSuccessMessage(`Les informations de « ${patientData.name} » ont été mises à jour.`);
-      setPatientToEdit(null);
+      definirMessageSucces(`Les informations de « ${patientData.name} » ont été mises à jour.`);
+      definirPatientAModifier(null);
     } else {
       const newPatient = {
         id: Date.now(),
         ...patientData,
         createdAt: new Date().toISOString(),
       };
-      onPatientsChange([newPatient, ...patients]);
-      setFormOpen(false);
-      setCurrentPage(1);
-      setSuccessMessage(`Le patient « ${patientData.name} » a bien été ajouté.`);
+      mettreAJourPatients([newPatient, ...patients]);
+      definirFormulaireOuvert(false);
+      definirPageActuelle(1);
+      definirMessageSucces(`Le patient « ${patientData.name} » a bien été ajouté.`);
     }
   };
 
@@ -407,7 +407,7 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
           <h1>Gestion des patients</h1>
           <p>Consultez les patients et retrouvez rapidement leurs informations.</p>
         </div>
-        <button className="dashboard-primary-button" onClick={() => setFormOpen(true)}>
+        <button className="dashboard-primary-button" onClick={() => definirFormulaireOuvert(true)}>
           <i className="bi bi-person-plus" aria-hidden="true"></i>
           Ajouter un patient
         </button>
@@ -424,7 +424,7 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
             type="button"
             className="delete-success-close"
             aria-label="Fermer le message"
-            onClick={() => setSuccessMessage('')}
+            onClick={() => definirMessageSucces('')}
           >
             <i className="bi bi-x-lg" aria-hidden="true"></i>
           </button>
@@ -442,8 +442,8 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
             <input
               value={search}
               onChange={(e) => {
-                setSearch(e.target.value);
-                setCurrentPage(1);
+                definirRecherche(e.target.value);
+                definirPageActuelle(1);
               }}
               placeholder="Rechercher un patient, allergie..."
               aria-label="Rechercher un patient"
@@ -494,7 +494,7 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
                     </td>
                     <td>
                       <div className="patient-age-cell">
-                        <strong>{formatAge(patient.birthDate, patient.birthYear)}</strong>
+                        <strong>{afficherAge(patient.birthDate, patient.birthYear)}</strong>
                         {birthInfo && <span>{birthInfo}</span>}
                       </div>
                     </td>
@@ -517,7 +517,7 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
                         type="button"
                         className="btn-edit-row"
                         aria-label={`Modifier le patient ${patient.name}`}
-                        onClick={() => setPatientToEdit(patient)}
+                        onClick={() => definirPatientAModifier(patient)}
                       >
                         <i className="bi bi-pencil" aria-hidden="true"></i>Modifier
                       </button>
@@ -525,7 +525,7 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
                         type="button"
                         className="btn-delete-row"
                         aria-label={`Supprimer le patient ${patient.name}`}
-                        onClick={() => setPatientToDelete(patient)}
+                        onClick={() => definirPatientASupprimer(patient)}
                       >
                         <i className="bi bi-trash" aria-hidden="true"></i>Supprimer
                       </button>
@@ -551,10 +551,10 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
           page={currentPage}
           totalItems={filteredPatients.length}
           itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage}
-          onItemsPerPageChange={(value) => {
-            setItemsPerPage(value);
-            setCurrentPage(1);
+          changerPage={definirPageActuelle}
+          changerNombreParPage={(value) => {
+            definirElementsParPage(value);
+            definirPageActuelle(1);
           }}
         />
       </section>
@@ -563,8 +563,8 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
         <ConfirmDeleteModal
           itemName={patientToDelete.name}
           itemType="le patient"
-          onCancel={() => setPatientToDelete(null)}
-          onConfirm={confirmPatientDelete}
+          annuler={() => definirPatientASupprimer(null)}
+          confirmer={confirmerSuppressionPatient}
         />
       )}
 
@@ -572,11 +572,11 @@ function PatientsSection({ patients, onPatientsChange, onPatientRenamed }) {
         <PatientFormModal
           key={patientToEdit ? `edit-${patientToEdit.id}` : 'add-patient'}
           patient={patientToEdit}
-          onClose={() => {
-            setFormOpen(false);
-            setPatientToEdit(null);
+          fermer={() => {
+            definirFormulaireOuvert(false);
+            definirPatientAModifier(null);
           }}
-          onSave={handleSavePatient}
+          enregistrer={enregistrerPatient}
         />
       )}
     </section>

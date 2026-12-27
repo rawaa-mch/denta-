@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import '../styles/dashboard.css';
-import { DASHBOARD_STORAGE_KEYS, loadDashboardData } from '../components/dashboard/dashboardHelpers';
+import { DASHBOARD_STORAGE_KEYS, chargerDonneesTableauDeBord } from '../components/dashboard/dashboardHelpers';
 import DashboardOverview from '../components/dashboard/DashboardOverview';
 import PatientsSection from '../components/dashboard/PatientsSection';
 import AppointmentsSection from '../components/dashboard/AppointmentsSection';
@@ -27,40 +27,40 @@ const {
 } = DASHBOARD_STORAGE_KEYS;
 
 function Dashboard() {
-  const [activeSection, setActiveSection] = useState('overview');
-  const [dataLoaded, setDataLoaded] = useState(false);
-  const [loadError, setLoadError] = useState('');
-  const [loadAttempt, setLoadAttempt] = useState(0);
-  const [patientList, setPatientList] = useState([]);
-  const [inventoryItems, setInventoryItems] = useState([]);
-  const [appointmentList, setAppointmentList] = useState([]);
-  const [invoiceList, setInvoiceList] = useState([]);
+  const [activeSection, definirSectionActive] = useState('overview');
+  const [dataLoaded, definirDonneesChargees] = useState(false);
+  const [loadError, definirErreurChargement] = useState('');
+  const [loadAttempt, definirTentativeChargement] = useState(0);
+  const [patientList, definirListePatients] = useState([]);
+  const [inventoryItems, definirProduits] = useState([]);
+  const [appointmentList, definirListeRendezVous] = useState([]);
+  const [invoiceList, definirFactures] = useState([]);
 
   useEffect(() => {
     let isMounted = true;
 
-    async function initializeDashboard() {
-      setDataLoaded(false);
-      setLoadError('');
+    async function initialiserTableauDeBord() {
+      definirDonneesChargees(false);
+      definirErreurChargement('');
 
       try {
-        const data = await loadDashboardData();
+        const data = await chargerDonneesTableauDeBord();
         if (!isMounted) return;
 
-        setPatientList(data.patients);
-        setInventoryItems(data.inventory);
-        setAppointmentList(data.appointments);
-        setInvoiceList(data.invoices);
-        setDataLoaded(true);
+        definirListePatients(data.patients);
+        definirProduits(data.inventory);
+        definirListeRendezVous(data.appointments);
+        definirFactures(data.invoices);
+        definirDonneesChargees(true);
       } catch (error) {
         console.error('Erreur de chargement du tableau de bord :', error);
         if (isMounted) {
-          setLoadError(error instanceof Error ? error.message : 'Une erreur inconnue est survenue.');
+          definirErreurChargement(error instanceof Error ? error.message : 'Une erreur inconnue est survenue.');
         }
       }
     }
 
-    initializeDashboard();
+    initialiserTableauDeBord();
 
     return () => {
       isMounted = false;
@@ -92,23 +92,23 @@ function Dashboard() {
   const inventoryAlertCount = inventoryItems.filter((item) => item.quantity <= item.minimum).length;
 
   // 4. Mettre à jour le nom d'un patient dans ses rendez-vous et factures s'il est renommé
-  const handlePatientRenamed = (oldName, newName) => {
-    setAppointmentList(
+  const mettreAJourNomPatient = (oldName, newName) => {
+    definirListeRendezVous(
       appointmentList.map((a) => (a.patient === oldName ? { ...a, patient: newName } : a))
     );
-    setInvoiceList(
+    definirFactures(
       invoiceList.map((inv) => (inv.patient === oldName ? { ...inv, patient: newName } : inv))
     );
   };
 
   // 5. Choisir le composant à afficher selon le menu sélectionné
-  const renderContent = () => {
+  const afficherContenu = () => {
     if (activeSection === 'patients') {
       return (
         <PatientsSection
           patients={patientList}
-          onPatientsChange={setPatientList}
-          onPatientRenamed={handlePatientRenamed}
+          mettreAJourPatients={definirListePatients}
+          apresRenommerPatient={mettreAJourNomPatient}
         />
       );
     }
@@ -117,7 +117,7 @@ function Dashboard() {
       return (
         <AppointmentsSection
           appointments={appointmentList}
-          onAppointmentsChange={setAppointmentList}
+          mettreAJourRendezVous={definirListeRendezVous}
         />
       );
     }
@@ -126,7 +126,7 @@ function Dashboard() {
       return (
         <MedicalRecordsSection
           patients={patientList}
-          onAddPatient={() => setActiveSection('patients')}
+          ajouterPatient={() => definirSectionActive('patients')}
         />
       );
     }
@@ -135,7 +135,7 @@ function Dashboard() {
       return (
         <BillingSection
           invoices={invoiceList}
-          onInvoicesChange={setInvoiceList}
+          mettreAJourFactures={definirFactures}
           patients={patientList}
         />
       );
@@ -145,7 +145,7 @@ function Dashboard() {
       return (
         <InventorySection
           inventory={inventoryItems}
-          onInventoryChange={setInventoryItems}
+          mettreAJourStock={definirProduits}
         />
       );
     }
@@ -156,7 +156,7 @@ function Dashboard() {
         appointments={appointmentList}
         invoices={invoiceList}
         inventoryAlertCount={inventoryAlertCount}
-        onNavigate={setActiveSection}
+        naviguerVers={definirSectionActive}
       />
     );
   };
@@ -168,7 +168,7 @@ function Dashboard() {
           {loadError ? (
             <>
               <p>Impossible de charger le tableau de bord : {loadError}</p>
-              <button type="button" className="dashboard-primary-button" onClick={() => setLoadAttempt((attempt) => attempt + 1)}>
+              <button type="button" className="dashboard-primary-button" onClick={() => definirTentativeChargement((attempt) => attempt + 1)}>
                 Réessayer
               </button>
             </>
@@ -191,7 +191,7 @@ function Dashboard() {
               <button
                 className={`dashboard-nav-link ${activeSection === item.id ? 'is-active' : ''}`}
                 key={item.id}
-                onClick={() => setActiveSection(item.id)}
+                onClick={() => definirSectionActive(item.id)}
                 aria-current={activeSection === item.id ? 'page' : undefined}
               >
                 <i className={`bi ${item.icon}`} aria-hidden="true"></i>
@@ -220,7 +220,7 @@ function Dashboard() {
             <span>ESPACE CABINET</span>
             <select
               value={activeSection}
-              onChange={(e) => setActiveSection(e.target.value)}
+              onChange={(e) => definirSectionActive(e.target.value)}
               aria-label="Choisir une section"
             >
               {navigation.map((item) => (
@@ -229,7 +229,7 @@ function Dashboard() {
             </select>
           </div>
 
-          {renderContent()}
+          {afficherContenu()}
         </div>
       </div>
     </main>

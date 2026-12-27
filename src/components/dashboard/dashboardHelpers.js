@@ -8,7 +8,7 @@ export const DASHBOARD_STORAGE_KEYS = {
 };
 
 // 1. Lire une liste sauvegardée dans le navigateur (localStorage)
-export function loadFromStorage(key, fallback = []) {
+export function lireDepuisStockage(key, fallback = []) {
   const savedData = localStorage.getItem(key);
   if (savedData === null) {
     return fallback;
@@ -28,7 +28,7 @@ export function loadFromStorage(key, fallback = []) {
   return parsedData;
 }
 
-function fetchDashboardSeed() {
+function chargerDonneesInitiales() {
   return fetch(`${import.meta.env.BASE_URL}dashboard-data.json`)
     .then((response) => {
       if (!response.ok) {
@@ -45,19 +45,19 @@ function fetchDashboardSeed() {
     });
 }
 
-export async function loadDashboardData() {
-  const initialData = await fetchDashboardSeed();
+export async function chargerDonneesTableauDeBord() {
+  const initialData = await chargerDonneesInitiales();
 
   return Object.fromEntries(
     Object.entries(DASHBOARD_STORAGE_KEYS).map(([listName, storageKey]) => [
       listName,
-      loadFromStorage(storageKey, initialData[listName]),
+      lireDepuisStockage(storageKey, initialData[listName]),
     ])
   );
 }
 
 // 2. Calculer automatiquement l'âge à partir de la date de naissance (Jour/Mois/Année)
-export function calculateAge(birthDate, birthYearFallback) {
+export function calculerAge(birthDate, birthYearFallback) {
   // Cas 1 : on a une date complète (ex. "15/03/1995")
   if (birthDate) {
     let day = 0;
@@ -119,8 +119,8 @@ export function calculateAge(birthDate, birthYearFallback) {
 }
 
 // 3. Transformer l'âge en texte lisible (ex. "32 ans" ou "1 an")
-export function formatAge(birthDate, birthYearFallback) {
-  const age = calculateAge(birthDate, birthYearFallback);
+export function afficherAge(birthDate, birthYearFallback) {
+  const age = calculerAge(birthDate, birthYearFallback);
   if (age === null) {
     return '—';
   }
@@ -128,13 +128,13 @@ export function formatAge(birthDate, birthYearFallback) {
 }
 
 // 3 bis. Construire et découper une date au format "JJ/MM/AAAA"
-export function formatBirthDate(day, month, year) {
+export function formaterDateNaissance(day, month, year) {
   const dd = String(day).padStart(2, '0');
   const mm = String(month).padStart(2, '0');
   return `${dd}/${mm}/${year}`;
 }
 
-export function parseBirthDate(birthDate, birthYearFallback) {
+export function lireDateNaissance(birthDate, birthYearFallback) {
   if (birthDate && birthDate.includes('/')) {
     const parts = birthDate.split('/');
     return {
@@ -151,7 +151,7 @@ export function parseBirthDate(birthDate, birthYearFallback) {
 }
 
 // 4. Récupérer les 2 initiales d'un nom complet (ex. "Sara Bennani" -> "SB")
-export function getInitials(fullName) {
+export function obtenirInitiales(fullName) {
   const words = fullName.trim().split(' ');
   let initials = '';
 
@@ -166,12 +166,12 @@ export function getInitials(fullName) {
 }
 
 // 5. Formater un montant en dirhams (ex. 1200 -> "1 200 DH")
-export function formatCurrency(amount) {
+export function formaterMontant(amount) {
   return `${Number(amount).toLocaleString('fr-FR')} DH`;
 }
 
 // 6. Transformer une date en texte "AAAA-MM-JJ" (ex. "2026-12-24")
-export function formatDateKey(date) {
+export function formaterCleDate(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
@@ -179,14 +179,14 @@ export function formatDateKey(date) {
 }
 
 // 7. Ajouter ou retirer des jours à une date
-export function addDays(date, days) {
+export function ajouterJours(date, days) {
   const nextDate = new Date(date);
   nextDate.setDate(nextDate.getDate() + days);
   return nextDate;
 }
 
 // 8. Trouver le lundi de la semaine d'une date
-export function startOfWeek(date) {
+export function debutDeSemaine(date) {
   const monday = new Date(date);
   monday.setHours(0, 0, 0, 0);
   const dayOffset = (monday.getDay() + 6) % 7;
@@ -195,7 +195,7 @@ export function startOfWeek(date) {
 }
 
 // 9. Vérifier si deux dates correspondent au même jour
-export function isSameDay(date1, date2) {
+export function estMemeJour(date1, date2) {
   return (
     date1.getFullYear() === date2.getFullYear() &&
     date1.getMonth() === date2.getMonth() &&

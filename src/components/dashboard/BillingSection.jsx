@@ -1,27 +1,27 @@
 import { useState } from 'react';
-import { formatCurrency } from './dashboardHelpers';
+import { formaterMontant } from './dashboardHelpers';
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 // Section Facturation et paiements (code simple avec useState)
-function BillingSection({ invoices, onInvoicesChange, patients }) {
+function BillingSection({ invoices, mettreAJourFactures, patients }) {
   // États des modales
-  const [formOpen, setFormOpen] = useState(false);
-  const [paymentInvoiceId, setPaymentInvoiceId] = useState(null);
+  const [formOpen, definirFormulaireOuvert] = useState(false);
+  const [paymentInvoiceId, definirFacturePaiement] = useState(null);
   const [invoiceToDelete, setInvoiceToDelete] = useState(null);
   const [invoiceToEdit, setInvoiceToEdit] = useState(null);
 
   // États simples pour les champs des formulaires
-  const [selectedPatient, setSelectedPatient] = useState('');
-  const [amountInput, setAmountInput] = useState('');
-  const [paidInput, setPaidInput] = useState('0');
-  const [paymentInput, setPaymentInput] = useState('');
-  const [formError, setFormError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [selectedPatient, definirPatientSelectionne] = useState('');
+  const [amountInput, definirMontantSaisi] = useState('');
+  const [paidInput, definirMontantPaye] = useState('0');
+  const [paymentInput, definirPaiementSaisi] = useState('');
+  const [formError, definirErreurFormulaire] = useState('');
+  const [successMessage, definirMessageSucces] = useState('');
 
   // États pour la pagination (10, 25 ou 50 éléments par page)
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [currentPage, definirPageActuelle] = useState(1);
+  const [itemsPerPage, definirElementsParPage] = useState(10);
 
   // Calcul des totaux avec reduce
   const { collectedAmount, remainingAmount } = invoices.reduce((totals, invoice) => {
@@ -35,22 +35,22 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
   const paymentInvoice = invoices.find((inv) => inv.id === paymentInvoiceId);
 
   // 1. Ouvrir la modal de création
-  const openCreateModal = () => {
-    setSelectedPatient('');
-    setAmountInput('');
-    setPaidInput('0');
-    setFormError('');
-    setFormOpen(true);
+  const ouvrirCreationFacture = () => {
+    definirPatientSelectionne('');
+    definirMontantSaisi('');
+    definirMontantPaye('0');
+    definirErreurFormulaire('');
+    definirFormulaireOuvert(true);
   };
 
   // 2. Ajouter une nouvelle facture
-  const handleAddInvoice = (e) => {
+  const ajouterFacture = (e) => {
     e.preventDefault();
     const amount = Number(amountInput);
     const paidAmount = Number(paidInput || 0);
 
     if (!selectedPatient || amount <= 0 || paidAmount < 0 || paidAmount > amount) {
-      setFormError('Vérifiez le patient et les montants saisis.');
+      definirErreurFormulaire('Vérifiez le patient et les montants saisis.');
       return;
     }
 
@@ -68,21 +68,21 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
       payments: paidAmount > 0 ? [{ id, amount: paidAmount, date: new Date().toISOString() }] : [],
     };
 
-    onInvoicesChange([newInvoice, ...invoices]);
-    setFormOpen(false);
-    setCurrentPage(1);
-    setSuccessMessage(`La facture « ${reference} » a bien été créée.`);
+    mettreAJourFactures([newInvoice, ...invoices]);
+    definirFormulaireOuvert(false);
+    definirPageActuelle(1);
+    definirMessageSucces(`La facture « ${reference} » a bien été créée.`);
   };
 
   // 3. Ouvrir la modal de paiement
-  const openPaymentModal = (invoice) => {
-    setPaymentInput('');
-    setFormError('');
-    setPaymentInvoiceId(invoice.id);
+  const ouvrirPaiementFacture = (invoice) => {
+    definirPaiementSaisi('');
+    definirErreurFormulaire('');
+    definirFacturePaiement(invoice.id);
   };
 
   // 4. Enregistrer un paiement sur une facture
-  const handleAddPayment = (e) => {
+  const enregistrerPaiement = (e) => {
     e.preventDefault();
     if (!paymentInvoice) return;
 
@@ -90,7 +90,7 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
     const due = paymentInvoice.amount - paymentInvoice.paidAmount;
 
     if (payment <= 0 || payment > due) {
-      setFormError('Le paiement doit être supérieur à 0 et ne pas dépasser le reste.');
+      definirErreurFormulaire('Le paiement doit être supérieur à 0 et ne pas dépasser le reste.');
       return;
     }
 
@@ -111,27 +111,27 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
       return inv;
     });
 
-    onInvoicesChange(updatedInvoices);
-    setPaymentInvoiceId(null);
-    setSuccessMessage(`Paiement de ${formatCurrency(payment)} enregistré pour « ${paymentInvoice.reference} ».`);
+    mettreAJourFactures(updatedInvoices);
+    definirFacturePaiement(null);
+    definirMessageSucces(`Paiement de ${formaterMontant(payment)} enregistré pour « ${paymentInvoice.reference} ».`);
   };
 
   // 5. Ouvrir la modal de modification
-  const openEditModal = (invoice) => {
-    setSelectedPatient(invoice.patient);
-    setAmountInput(String(invoice.amount));
-    setFormError('');
+  const ouvrirModificationFacture = (invoice) => {
+    definirPatientSelectionne(invoice.patient);
+    definirMontantSaisi(String(invoice.amount));
+    definirErreurFormulaire('');
     setInvoiceToEdit(invoice);
   };
 
   // 6. Enregistrer la modification d'une facture
-  const handleSaveEdit = (e) => {
+  const enregistrerModificationFacture = (e) => {
     e.preventDefault();
     if (!invoiceToEdit) return;
 
     const amount = Number(amountInput);
     if (!selectedPatient || amount <= 0 || amount < invoiceToEdit.paidAmount) {
-      setFormError('Le montant doit couvrir les paiements déjà enregistrés.');
+      definirErreurFormulaire('Le montant doit couvrir les paiements déjà enregistrés.');
       return;
     }
 
@@ -139,24 +139,24 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
       inv.id === invoiceToEdit.id ? { ...inv, patient: selectedPatient, amount } : inv
     ));
 
-    onInvoicesChange(updatedInvoices);
-    setSuccessMessage(`La facture « ${invoiceToEdit.reference} » a bien été modifiée.`);
+    mettreAJourFactures(updatedInvoices);
+    definirMessageSucces(`La facture « ${invoiceToEdit.reference} » a bien été modifiée.`);
     setInvoiceToEdit(null);
   };
 
   // 7. Supprimer une facture après confirmation
-  const confirmDelete = () => {
+  const confirmerSuppression = () => {
     if (!invoiceToDelete) return;
 
     const updatedInvoices = invoices.filter((inv) => inv.id !== invoiceToDelete.id);
-    onInvoicesChange(updatedInvoices);
+    mettreAJourFactures(updatedInvoices);
 
     const maxPage = Math.max(1, Math.ceil(updatedInvoices.length / itemsPerPage));
     if (currentPage > maxPage) {
-      setCurrentPage(maxPage);
+      definirPageActuelle(maxPage);
     }
 
-    setSuccessMessage(`La facture « ${invoiceToDelete.reference} » a bien été supprimée.`);
+    definirMessageSucces(`La facture « ${invoiceToDelete.reference} » a bien été supprimée.`);
     setInvoiceToDelete(null);
   };
 
@@ -168,7 +168,7 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
           <h1>Facturation et paiements</h1>
           <p>Suivez les factures, les paiements reçus et les montants restants.</p>
         </div>
-        <button className="dashboard-primary-button" onClick={openCreateModal} disabled={patients.length === 0}>
+        <button className="dashboard-primary-button" onClick={ouvrirCreationFacture} disabled={patients.length === 0}>
           <i className="bi bi-file-earmark-plus" aria-hidden="true"></i>
           Créer une facture
         </button>
@@ -187,7 +187,7 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
             <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
             {successMessage}
           </span>
-          <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => setSuccessMessage('')}>
+          <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => definirMessageSucces('')}>
             <i className="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
@@ -200,11 +200,11 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
         </article>
         <article className="inventory-summary-card">
           <span className="inventory-summary-icon product-icon"><i className="bi bi-cash-coin" aria-hidden="true"></i></span>
-          <div><span>Montant encaissé</span><strong>{formatCurrency(collectedAmount)}</strong></div>
+          <div><span>Montant encaissé</span><strong>{formaterMontant(collectedAmount)}</strong></div>
         </article>
         <article className="inventory-summary-card">
           <span className="inventory-summary-icon alert-icon"><i className="bi bi-hourglass-split" aria-hidden="true"></i></span>
-          <div><span>Montant restant</span><strong>{formatCurrency(remainingAmount)}</strong></div>
+          <div><span>Montant restant</span><strong>{formaterMontant(remainingAmount)}</strong></div>
         </article>
       </section>
 
@@ -240,16 +240,16 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
                   <tr key={invoice.id}>
                     <td>{invoice.reference}</td>
                     <td>{invoice.patient}</td>
-                    <td>{formatCurrency(invoice.amount)}</td>
-                    <td>{formatCurrency(invoice.paidAmount)}</td>
-                    <td>{formatCurrency(due)}</td>
+                    <td>{formaterMontant(invoice.amount)}</td>
+                    <td>{formaterMontant(invoice.paidAmount)}</td>
+                    <td>{formaterMontant(due)}</td>
                     <td><span className={`table-badge ${statusClass}`}>{status}</span></td>
                     <td className="billing-table-actions">
-                      <button type="button" className="btn-edit-row" onClick={() => openEditModal(invoice)}>
+                      <button type="button" className="btn-edit-row" onClick={() => ouvrirModificationFacture(invoice)}>
                         <i className="bi bi-pencil" aria-hidden="true"></i>Modifier
                       </button>
                       {due > 0 && (
-                        <button className="billing-payment-button" onClick={() => openPaymentModal(invoice)}>
+                        <button className="billing-payment-button" onClick={() => ouvrirPaiementFacture(invoice)}>
                           Enregistrer un paiement
                         </button>
                       )}
@@ -276,27 +276,27 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
           page={currentPage}
           totalItems={invoices.length}
           itemsPerPage={itemsPerPage}
-          onPageChange={setCurrentPage}
-          onItemsPerPageChange={(value) => {
-            setItemsPerPage(value);
-            setCurrentPage(1);
+          changerPage={definirPageActuelle}
+          changerNombreParPage={(value) => {
+            definirElementsParPage(value);
+            definirPageActuelle(1);
           }}
         />
       </section>
 
       {/* Modal : Créer une facture */}
       {formOpen && (
-        <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setFormOpen(false); }}>
+        <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) definirFormulaireOuvert(false); }}>
           <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="invoice-form-title">
             <div className="appointment-modal-heading">
               <div><p className="dashboard-eyebrow">FINANCES</p><h2 id="invoice-form-title">Créer une facture</h2></div>
-              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => setFormOpen(false)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => definirFormulaireOuvert(false)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
             <p className="appointment-form-date">Saisissez les informations de la facture.</p>
-            <form onSubmit={handleAddInvoice}>
+            <form onSubmit={ajouterFacture}>
               <label>
                 Patient
-                <select value={selectedPatient} onChange={(e) => setSelectedPatient(e.target.value)} required autoFocus>
+                <select value={selectedPatient} onChange={(e) => definirPatientSelectionne(e.target.value)} required autoFocus>
                   <option value="" disabled>Choisir un patient</option>
                   {patients.map((p) => (
                     <option key={p.id} value={p.name}>
@@ -307,15 +307,15 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
               </label>
               <label>
                 Montant total (DH)
-                <input type="number" min="1" step="0.01" value={amountInput} onChange={(e) => setAmountInput(e.target.value)} required />
+                <input type="number" min="1" step="0.01" value={amountInput} onChange={(e) => definirMontantSaisi(e.target.value)} required />
               </label>
               <label>
                 Montant déjà payé (DH)
-                <input type="number" min="0" step="0.01" value={paidInput} onChange={(e) => setPaidInput(e.target.value)} required />
+                <input type="number" min="0" step="0.01" value={paidInput} onChange={(e) => definirMontantPaye(e.target.value)} required />
               </label>
               {formError && <p className="billing-form-error" role="alert">{formError}</p>}
               <div className="appointment-form-actions">
-                <button type="button" className="calendar-today" onClick={() => setFormOpen(false)}>Annuler</button>
+                <button type="button" className="calendar-today" onClick={() => definirFormulaireOuvert(false)}>Annuler</button>
                 <button type="submit" className="dashboard-primary-button">Enregistrer la facture</button>
               </div>
             </form>
@@ -325,14 +325,14 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
 
       {/* Modal : Enregistrer un paiement */}
       {paymentInvoice && (
-        <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setPaymentInvoiceId(null); }}>
+        <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) definirFacturePaiement(null); }}>
           <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-form-title">
             <div className="appointment-modal-heading">
               <div><p className="dashboard-eyebrow">FACTURE {paymentInvoice.reference}</p><h2 id="payment-form-title">Enregistrer un paiement</h2></div>
-              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => setPaymentInvoiceId(null)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => definirFacturePaiement(null)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
-            <p className="appointment-form-date">Montant restant : {formatCurrency(paymentInvoice.amount - paymentInvoice.paidAmount)}</p>
-            <form onSubmit={handleAddPayment}>
+            <p className="appointment-form-date">Montant restant : {formaterMontant(paymentInvoice.amount - paymentInvoice.paidAmount)}</p>
+            <form onSubmit={enregistrerPaiement}>
               <label>
                 Montant du paiement (DH)
                 <input
@@ -341,14 +341,14 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
                   max={paymentInvoice.amount - paymentInvoice.paidAmount}
                   step="0.01"
                   value={paymentInput}
-                  onChange={(e) => setPaymentInput(e.target.value)}
+                  onChange={(e) => definirPaiementSaisi(e.target.value)}
                   required
                   autoFocus
                 />
               </label>
               {formError && <p className="billing-form-error" role="alert">{formError}</p>}
               <div className="appointment-form-actions">
-                <button type="button" className="calendar-today" onClick={() => setPaymentInvoiceId(null)}>Annuler</button>
+                <button type="button" className="calendar-today" onClick={() => definirFacturePaiement(null)}>Annuler</button>
                 <button type="submit" className="dashboard-primary-button">Enregistrer le paiement</button>
               </div>
             </form>
@@ -365,10 +365,10 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
               <button type="button" className="modal-close" aria-label="Fermer" onClick={() => setInvoiceToEdit(null)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
             <p className="appointment-form-date">Les paiements déjà enregistrés restent inchangés.</p>
-            <form onSubmit={handleSaveEdit}>
+            <form onSubmit={enregistrerModificationFacture}>
               <label>
                 Patient
-                <select value={selectedPatient} onChange={(e) => setSelectedPatient(e.target.value)} required>
+                <select value={selectedPatient} onChange={(e) => definirPatientSelectionne(e.target.value)} required>
                   {!patients.some((p) => p.name === invoiceToEdit.patient) && (
                     <option value={invoiceToEdit.patient}>{invoiceToEdit.patient}</option>
                   )}
@@ -386,7 +386,7 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
                   min={Math.max(1, invoiceToEdit.paidAmount)}
                   step="0.01"
                   value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
+                  onChange={(e) => definirMontantSaisi(e.target.value)}
                   required
                 />
               </label>
@@ -404,8 +404,8 @@ function BillingSection({ invoices, onInvoicesChange, patients }) {
         <ConfirmDeleteModal
           itemName={invoiceToDelete.reference}
           itemType="la facture"
-          onCancel={() => setInvoiceToDelete(null)}
-          onConfirm={confirmDelete}
+          annuler={() => setInvoiceToDelete(null)}
+          confirmer={confirmerSuppression}
         />
       )}
     </section>

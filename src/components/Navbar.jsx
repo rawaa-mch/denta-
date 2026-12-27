@@ -5,10 +5,10 @@ import '../styles/nav.css';
 import logo from '../assets/logo.png';
 
 function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, definirMenuOuvert] = useState(false);
 
   // État du mode sombre (Dark / Light), sauvegardé dans localStorage
-  const [darkMode, setDarkMode] = useState(
+  const [darkMode, definirModeSombre] = useState(
     localStorage.getItem('theme') === 'dark'
   );
 
@@ -27,11 +27,11 @@ function Navbar() {
   const location = useLocation();
   const savedSession = localStorage.getItem('session');
   const session = savedSession ? JSON.parse(savedSession) : null;
-  const getLinkClass = (path) =>
+  const classeLien = (path) =>
     location.pathname === path ? 'nav-link active' : 'nav-link';
 
   // Fonction de déconnexion
-  const handleLogout = () => {
+  const deconnecterUtilisateur = () => {
     localStorage.removeItem('session'); // On supprime la session
     navigate('/login'); // On redirige vers login
   };
@@ -45,11 +45,11 @@ function Navbar() {
         </Link>
 
         <ul className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-          <li><Link to="/" className={getLinkClass('/')}>Accueil</Link></li>
-          <li><Link to="/about" className={getLinkClass('/about')}>À propos</Link></li>
-          <li><Link to="/contact" className={getLinkClass('/contact')}>Contactez-nous</Link></li>
+          <li><Link to="/" className={classeLien('/')}>Accueil</Link></li>
+          <li><Link to="/about" className={classeLien('/about')}>À propos</Link></li>
+          <li><Link to="/contact" className={classeLien('/contact')}>Contactez-nous</Link></li>
           {session?.role === 'admin' && (
-            <li><Link to="/dashboard" className={getLinkClass('/dashboard')}>Dashboard</Link></li>
+            <li><Link to="/dashboard" className={classeLien('/dashboard')}>TableauDeBord</Link></li>
           )}
         </ul>
 
@@ -58,7 +58,7 @@ function Navbar() {
           <button
             type="button"
             className="btn-theme"
-            onClick={() => setDarkMode(!darkMode)}
+            onClick={() => definirModeSombre(!darkMode)}
             title={darkMode ? 'Mode clair' : 'Mode sombre'}
             aria-label={darkMode ? 'Activer le mode clair' : 'Activer le mode sombre'}
           >
@@ -69,7 +69,7 @@ function Navbar() {
             // Si connecté
             <>
               <span className="user-greeting">Bonjour, {session.name}</span>
-              <button onClick={handleLogout} className="btn-login btn-logout">
+              <button onClick={deconnecterUtilisateur} className="btn-login btn-logout">
                 <i className="bi bi-box-arrow-right"></i> Déconnexion
               </button>
             </> 
@@ -81,7 +81,7 @@ function Navbar() {
           )}
         </div>
 
-        <button className="navbar-toggle" onClick={() => setMenuOpen(!menuOpen)}>
+        <button className="navbar-toggle" onClick={() => definirMenuOuvert(!menuOpen)}>
           <span></span><span></span><span></span>
         </button>
       </div>

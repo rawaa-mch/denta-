@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { addDays, formatCurrency, formatDateKey, getInitials, startOfWeek } from './dashboardHelpers';
+import { ajouterJours, formaterMontant, formaterCleDate, obtenirInitiales, debutDeSemaine } from './dashboardHelpers';
 import { PatientList } from './PatientsSection';
 
 const chartColors = ['#08a9d2', '#8870d8', '#36a887', '#edae45', '#aab4c0'];
 
 // Fonction simple : choisir la classe CSS d'un statut de rendez-vous
-function getAppointmentStatusClass(status) {
+function classeStatutRendezVous(status) {
   if (status === 'Confirmé') return 'is-confirmed';
   if (status === 'Annulé') return 'is-cancelled';
   if (status === 'Terminé') return 'is-completed';
@@ -13,7 +13,7 @@ function getAppointmentStatusClass(status) {
 }
 
 // Fonction simple : total des encaissements pour un mois précis
-function getRevenueForMonth(invoices, year, month) {
+function revenusDuMois(invoices, year, month) {
   let total = 0;
 
   for (let i = 0; i < invoices.length; i++) {
@@ -29,15 +29,15 @@ function getRevenueForMonth(invoices, year, month) {
   return total;
 }
 
-function getPeriodRange(period, date) {
+function obtenirPeriode(period, date) {
   if (period === 'day') {
     const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     return { start, end: new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1) };
   }
 
   if (period === 'week') {
-    const start = startOfWeek(date);
-    return { start, end: addDays(start, 7) };
+    const start = debutDeSemaine(date);
+    return { start, end: ajouterJours(start, 7) };
   }
 
   if (period === 'year') {
@@ -49,38 +49,38 @@ function getPeriodRange(period, date) {
   return { start, end: new Date(date.getFullYear(), date.getMonth() + 1, 1) };
 }
 
-function getPreviousPeriodRange(period, date) {
+function obtenirPeriodePrecedente(period, date) {
   if (period === 'day') {
-    const end = getPeriodRange(period, date).start;
-    return { start: addDays(end, -1), end };
+    const end = obtenirPeriode(period, date).start;
+    return { start: ajouterJours(end, -1), end };
   }
 
   if (period === 'week') {
-    const end = getPeriodRange(period, date).start;
-    return { start: addDays(end, -7), end };
+    const end = obtenirPeriode(period, date).start;
+    return { start: ajouterJours(end, -7), end };
   }
 
   if (period === 'year') {
-    const end = getPeriodRange(period, date).start;
+    const end = obtenirPeriode(period, date).start;
     return { start: new Date(end.getFullYear() - 1, 0, 1), end };
   }
 
-  const end = getPeriodRange(period, date).start;
+  const end = obtenirPeriode(period, date).start;
   return { start: new Date(end.getFullYear(), end.getMonth() - 1, 1), end };
 }
 
-function getPeriodBuckets(period, date) {
-  const { start, end } = getPeriodRange(period, date);
+function creerIntervallesPeriode(period, date) {
+  const { start, end } = obtenirPeriode(period, date);
   if (period === 'day') {
     return [{ start, end, label: 'Aujourd’hui' }];
   }
 
   if (period === 'week') {
     return Array.from({ length: 7 }, (_, index) => {
-      const bucketStart = addDays(start, index);
+      const bucketStart = ajouterJours(start, index);
       return {
         start: bucketStart,
-        end: addDays(bucketStart, 1),
+        end: ajouterJours(bucketStart, 1),
         label: bucketStart.toLocaleDateString('fr-FR', { weekday: 'short' }),
       };
     });
@@ -110,7 +110,7 @@ function getPeriodBuckets(period, date) {
   });
 }
 
-function getBucketTotals(items, buckets, getDate, getValue = () => 1) {
+function calculerTotauxPeriode(items, buckets, getDate, getValue = () => 1) {
   return buckets.map((bucket) => items.reduce((total, item) => {
     const date = getDate(item);
     if (!Number.isNaN(date.getTime()) && date >= bucket.start && date < bucket.end) {
@@ -120,7 +120,7 @@ function getBucketTotals(items, buckets, getDate, getValue = () => 1) {
   }, 0));
 }
 
-function getRevenueInRange(invoices, range) {
+function revenusDePeriode(invoices, range) {
   return invoices.reduce((total, invoice) => (
     total + (invoice.payments || []).reduce((invoiceTotal, payment) => {
       const paymentDate = new Date(payment.date);
@@ -133,14 +133,14 @@ function getRevenueInRange(invoices, range) {
 
 // Graphiques statistiques du tableau de bord
 function DashboardCharts({ patients, appointments, currentDate, period, category }) {
-  const buckets = getPeriodBuckets(period, currentDate);
+  const buckets = creerIntervallesPeriode(period, currentDate);
   const periodLabel = {
     day: 'aujourd’hui',
     week: 'cette semaine',
     month: 'ce mois',
     year: 'cette année',
   }[period];
-  const periodRange = getPeriodRange(period, currentDate);
+  const periodRange = obtenirPeriode(period, currentDate);
   const periodAppointments = appointments.filter((appointment) => {
     const appointmentDate = new Date(`${appointment.date}T00:00:00`);
     const matchesPeriod = !Number.isNaN(appointmentDate.getTime())
@@ -207,12 +207,12 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
   });
 
   // 3. Rendez-vous et nouveaux patients regroupés selon la période
-  const appointmentCounts = getBucketTotals(
+  const appointmentCounts = calculerTotauxPeriode(
     periodAppointments,
     buckets,
     (appointment) => new Date(`${appointment.date}T00:00:00`)
   );
-  const patientCounts = getBucketTotals(
+  const patientCounts = calculerTotauxPeriode(
     patients,
     buckets,
     (patient) => new Date(patient.createdAt)
@@ -345,15 +345,15 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
 }
 
 // Vue générale du Dashboard (statistiques, revenus, rendez-vous du jour, graphiques, patients récents)
-function DashboardOverview({ patients, appointments, invoices, inventoryAlertCount, onNavigate }) {
+function DashboardOverview({ patients, appointments, invoices, inventoryAlertCount, naviguerVers }) {
   const [today] = useState(() => new Date());
-  const [period, setPeriod] = useState('month');
-  const [category, setCategory] = useState('all');
-  const todayKey = formatDateKey(today);
+  const [period, definirPeriode] = useState('month');
+  const [category, definirCategorie] = useState('all');
+  const todayKey = formaterCleDate(today);
   const todayLabel = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const periodRange = getPeriodRange(period, today);
-  const previousPeriodRange = getPreviousPeriodRange(period, today);
-  const periodBuckets = getPeriodBuckets(period, today);
+  const periodRange = obtenirPeriode(period, today);
+  const previousPeriodRange = obtenirPeriodePrecedente(period, today);
+  const periodBuckets = creerIntervallesPeriode(period, today);
   const periodOptions = {
     day: 'Aujourd’hui',
     week: 'Cette semaine',
@@ -374,9 +374,9 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
   const newPatientsCount = patients.filter((p) => p.status === 'Nouveau').length;
 
   // Revenus de la période sélectionnée et de la période précédente
-  const currentMonthRevenue = getRevenueForMonth(invoices, today.getFullYear(), today.getMonth());
+  const currentMonthRevenue = revenusDuMois(invoices, today.getFullYear(), today.getMonth());
   const prevMonthDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-  const prevMonthRevenue = getRevenueForMonth(invoices, prevMonthDate.getFullYear(), prevMonthDate.getMonth());
+  const prevMonthRevenue = revenusDuMois(invoices, prevMonthDate.getFullYear(), prevMonthDate.getMonth());
 
   let monthlyRevenueTrend = 'Aucun encaissement ce mois';
   if (prevMonthRevenue > 0) {
@@ -388,8 +388,8 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
   }
   const monthlyRevenueTrendIcon = currentMonthRevenue >= prevMonthRevenue ? 'bi-arrow-up-right' : 'bi-arrow-down-right';
 
-  const selectedPeriodRevenue = getRevenueInRange(invoices, periodRange);
-  const previousPeriodRevenue = getRevenueInRange(invoices, previousPeriodRange);
+  const selectedPeriodRevenue = revenusDePeriode(invoices, periodRange);
+  const previousPeriodRevenue = revenusDePeriode(invoices, previousPeriodRange);
   let revenueTrend = 'Aucun encaissement sur cette période';
   if (previousPeriodRevenue > 0) {
     const diffPercent = ((selectedPeriodRevenue - previousPeriodRevenue) / previousPeriodRevenue) * 100;
@@ -400,7 +400,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
   }
 
   const payments = invoices.flatMap((invoice) => invoice.payments || []);
-  const revenueAmounts = getBucketTotals(payments, periodBuckets, (payment) => new Date(payment.date), (payment) => payment.amount);
+  const revenueAmounts = calculerTotauxPeriode(payments, periodBuckets, (payment) => new Date(payment.date), (payment) => payment.amount);
   const revenueBuckets = periodBuckets.map((bucket, index) => ({
     ...bucket,
     amount: revenueAmounts[index],
@@ -438,7 +438,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon revenue-icon"><i className="bi bi-cash-coin" aria-hidden="true"></i></div>
           <span className="dashboard-stat-label">Revenus ce mois</span>
-          <strong>{formatCurrency(currentMonthRevenue)}</strong>
+          <strong>{formaterMontant(currentMonthRevenue)}</strong>
           <span className="dashboard-stat-note"><i className={`bi ${monthlyRevenueTrendIcon}`} aria-hidden="true"></i> {monthlyRevenueTrend}</span>
         </article>
         <article className="dashboard-stat-card">
@@ -464,7 +464,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
       <section className="dashboard-filter-toolbar" aria-label="Filtres des graphiques">
         <label className="dashboard-filter-control">
           <span>Période</span>
-          <select value={period} onChange={(event) => setPeriod(event.target.value)}>
+          <select value={period} onChange={(event) => definirPeriode(event.target.value)}>
             <option value="day">Jour</option>
             <option value="week">Semaine</option>
             <option value="month">Mois</option>
@@ -473,7 +473,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
         </label>
         <label className="dashboard-filter-control">
           <span>Catégorie des rendez-vous</span>
-          <select value={selectedCategory} onChange={(event) => setCategory(event.target.value)}>
+          <select value={selectedCategory} onChange={(event) => definirCategorie(event.target.value)}>
             <option value="all">Toutes les catégories</option>
             {appointmentCategories.map((appointmentCategory) => (
               <option key={appointmentCategory} value={appointmentCategory}>{appointmentCategory}</option>
@@ -493,7 +493,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
             <span className="dashboard-period">{periodLabel}</span>
           </div>
           <div className="revenue-total">
-            {formatCurrency(selectedPeriodRevenue)}
+            {formaterMontant(selectedPeriodRevenue)}
             <span className={selectedPeriodRevenue < previousPeriodRevenue ? 'is-negative' : ''}>{revenueTrend}</span>
           </div>
           <div className="revenue-chart" role="img" aria-label={`Courbe des revenus · ${periodLabel}`}>
@@ -526,7 +526,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
               <h2>Rendez-vous du jour</h2>
               <p className="dashboard-date-label">{todayLabel} · {todayAppointments.length} rendez-vous</p>
             </div>
-            <button className="text-button" onClick={() => onNavigate('appointments')}>
+            <button className="text-button" onClick={() => naviguerVers('appointments')}>
               {todayAppointments.length ? 'Tout voir' : 'Ajouter'} <i className="bi bi-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
@@ -535,12 +535,12 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
             {todayAppointments.slice(0, 4).map((appointment) => (
               <div className="appointment-row" key={appointment.id}>
                 <time>{appointment.start}</time>
-                <span className="appointment-avatar">{getInitials(appointment.patient)}</span>
+                <span className="appointment-avatar">{obtenirInitiales(appointment.patient)}</span>
                 <div className="appointment-patient">
                   <strong>{appointment.patient}</strong>
                   <span>{appointment.reason}</span>
                 </div>
-                <span className={`appointment-status ${getAppointmentStatusClass(appointment.status)}`}>
+                <span className={`appointment-status ${classeStatutRendezVous(appointment.status)}`}>
                   {appointment.status}
                 </span>
               </div>
@@ -563,7 +563,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
             <h2>Patients récents</h2>
             <p>Les dernières activités de vos patients</p>
           </div>
-          <button className="text-button" onClick={() => onNavigate('patients')}>
+          <button className="text-button" onClick={() => naviguerVers('patients')}>
             Voir tous les patients <i className="bi bi-arrow-right" aria-hidden="true"></i>
           </button>
         </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatAge } from './dashboardHelpers';
+import { afficherAge } from './dashboardHelpers';
 
 const upperTeeth = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
 const lowerTeeth = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
@@ -13,7 +13,7 @@ const toothStatusList = [
 ];
 
 // Trouver le nom en français d'un état de dent
-function getToothStatusLabel(statusId) {
+function libelleStatutDent(statusId) {
   for (let i = 0; i < toothStatusList.length; i++) {
     if (toothStatusList[i].id === statusId) {
       return toothStatusList[i].label;
@@ -31,22 +31,22 @@ const initialToothStatuses = {
 };
 
 // Section Dossiers médicaux : odontogramme, historique, prescriptions et documents
-function MedicalRecordsSection({ patients, onAddPatient }) {
-  const [activeTab, setActiveTab] = useState('odontogram');
-  const [selectedPatient, setSelectedPatient] = useState(() => (patients[0] ? patients[0].name : ''));
-  const [toothStatuses, setToothStatuses] = useState(initialToothStatuses);
-  const [toothNotes, setToothNotes] = useState({});
-  const [selectedTooth, setSelectedTooth] = useState(null);
-  const [draftStatus, setDraftStatus] = useState('healthy');
-  const [draftNote, setDraftNote] = useState('');
+function MedicalRecordsSection({ patients, ajouterPatient }) {
+  const [activeTab, definirOngletActif] = useState('odontogram');
+  const [selectedPatient, definirPatientSelectionne] = useState(() => (patients[0] ? patients[0].name : ''));
+  const [toothStatuses, definirStatutsDents] = useState(initialToothStatuses);
+  const [toothNotes, definirNotesDents] = useState({});
+  const [selectedTooth, definirDentSelectionnee] = useState(null);
+  const [draftStatus, definirStatutProvisoire] = useState('healthy');
+  const [draftNote, definirNoteProvisoire] = useState('');
 
-  const [history, setHistory] = useState([
+  const [history, definirHistorique] = useState([
     { date: '18 déc. 2026', type: 'Traitement', title: 'Détartrage complet', detail: 'Séance réalisée · contrôle conseillé dans 6 mois' },
     { date: '02 oct. 2026', type: 'Diagnostic', title: 'Sensibilité dentaire', detail: 'Sensibilité légère au froid · surveillance recommandée' },
     { date: '14 juin 2026', type: 'Consultation', title: 'Bilan bucco-dentaire', detail: 'Examen de routine · hygiène satisfaisante' },
   ]);
 
-  const [documents, setDocuments] = useState([
+  const [documents, definirDocuments] = useState([
     { name: 'Radiographie panoramique', detail: '18 déc. 2026 · Image radiographique', icon: 'bi-image' },
     { name: 'Compte rendu de consultation', detail: '02 oct. 2026 · Document PDF', icon: 'bi-file-earmark-text' },
   ]);
@@ -62,7 +62,7 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
         <i className="bi bi-person-plus" aria-hidden="true"></i>
         <h1>Aucun dossier médical</h1>
         <p>Ajoutez d’abord un patient pour créer et consulter son dossier médical.</p>
-        <button className="dashboard-primary-button" onClick={onAddPatient}>
+        <button className="dashboard-primary-button" onClick={ajouterPatient}>
           <i className="bi bi-person-plus" aria-hidden="true"></i>
           Ajouter un patient
         </button>
@@ -71,17 +71,17 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
   }
 
   // Sélectionner une dent sur l'odontogramme
-  const selectTooth = (toothNumber) => {
-    setSelectedTooth(toothNumber);
-    setDraftStatus(toothStatuses[toothNumber] || 'healthy');
-    setDraftNote(toothNotes[toothNumber] || '');
+  const selectionnerDent = (toothNumber) => {
+    definirDentSelectionnee(toothNumber);
+    definirStatutProvisoire(toothStatuses[toothNumber] || 'healthy');
+    definirNoteProvisoire(toothNotes[toothNumber] || '');
   };
 
   // Enregistrer l'état et la note d'une dent
-  const saveToothNote = (e) => {
+  const enregistrerNoteDent = (e) => {
     e.preventDefault();
-    setToothStatuses({ ...toothStatuses, [selectedTooth]: draftStatus });
-    setToothNotes({ ...toothNotes, [selectedTooth]: draftNote.trim() });
+    definirStatutsDents({ ...toothStatuses, [selectedTooth]: draftStatus });
+    definirNotesDents({ ...toothNotes, [selectedTooth]: draftNote.trim() });
 
     const newEntry = {
       date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }),
@@ -89,11 +89,11 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
       title: `Dent ${selectedTooth} · ${getToothStatusLabel(draftStatus)}`,
       detail: draftNote.trim() || 'Mise à jour de l’odontogramme',
     };
-    setHistory([newEntry, ...history]);
+    definirHistorique([newEntry, ...history]);
   };
 
   // Ajouter des documents locaux avec une boucle simple
-  const addDocuments = (e) => {
+  const ajouterDocuments = (e) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
@@ -107,12 +107,12 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
       });
     }
 
-    setDocuments([...newDocs, ...documents]);
+    definirDocuments([...newDocs, ...documents]);
     e.target.value = '';
   };
 
   // Dessiner une dent dans le SVG
-  const renderTooth = (tooth, index, arch) => {
+  const afficherDent = (tooth, index, arch) => {
     const isUpper = arch === 'upper';
     const x = index < 8 ? 35 + index * 46 : 443 + (index - 8) * 46;
     const y = isUpper ? 57 + Math.abs(index - 7.5) * 2.5 : 229 + Math.abs(index - 7.5) * 2.5;
@@ -126,11 +126,11 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
         tabIndex="0"
         aria-label={`Dent ${tooth} : ${getToothStatusLabel(status)}`}
         aria-pressed={selectedTooth === tooth}
-        onClick={() => selectTooth(tooth)}
+        onClick={() => selectionnerDent(tooth)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            selectTooth(tooth);
+            selectionnerDent(tooth);
           }
         }}
         transform={`translate(${x} ${y})`}
@@ -148,7 +148,7 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
   };
 
   // Exporter le dossier médical complet en PDF (via la fenêtre d'impression du navigateur)
-  const handleExportPdf = () => {
+  const exporterDossierPdf = () => {
     const oldTitle = document.title;
     document.title = `Dossier-Medical-${currentPatient.name.split(' ').join('-')}`;
 
@@ -170,13 +170,13 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
     if (toothStatus !== 'healthy' || note !== '') {
       notedTeeth.push({
         tooth,
-        statusLabel: getToothStatusLabel(toothStatus),
+        statusLabel: libelleStatutDent(toothStatus),
         note,
       });
     }
   }
 
-  let ageText = formatAge(currentPatient.birthDate, currentPatient.birthYear);
+  let ageText = afficherAge(currentPatient.birthDate, currentPatient.birthYear);
   if (currentPatient.birthDate) {
     ageText += ` (${currentPatient.birthDate})`;
   } else if (currentPatient.birthYear) {
@@ -202,11 +202,11 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
         <div className="records-actions">
           <label className="records-patient-select">
             <i className="bi bi-person" aria-hidden="true"></i>
-            <select value={currentPatient.name} onChange={(e) => setSelectedPatient(e.target.value)} aria-label="Choisir un patient">
+            <select value={currentPatient.name} onChange={(e) => definirPatientSelectionne(e.target.value)} aria-label="Choisir un patient">
               {patients.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
             </select>
           </label>
-          <button type="button" className="dashboard-primary-button" onClick={handleExportPdf}>
+          <button type="button" className="dashboard-primary-button" onClick={exporterDossierPdf}>
             <i className="bi bi-file-earmark-pdf" aria-hidden="true"></i>
             Exporter en PDF
           </button>
@@ -246,7 +246,7 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
             key={tab.id}
             role="tab"
             aria-selected={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
+            onClick={() => definirOngletActif(tab.id)}
           >
             <i className={`bi ${tab.icon}`} aria-hidden="true"></i>
             {tab.label}
@@ -265,8 +265,8 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
               <text className="arch-label" x="400" y="16" textAnchor="middle">MAXILLAIRE</text>
               <line className="odontogram-midline" x1="400" y1="25" x2="400" y2="311" />
               <line className="odontogram-divider" x1="15" y1="166" x2="785" y2="166" />
-              {upperTeeth.map((tooth, index) => renderTooth(tooth, index, 'upper'))}
-              {lowerTeeth.map((tooth, index) => renderTooth(tooth, index, 'lower'))}
+              {upperTeeth.map((tooth, index) => afficherDent(tooth, index, 'upper'))}
+              {lowerTeeth.map((tooth, index) => afficherDent(tooth, index, 'lower'))}
               <text className="arch-label" x="400" y="326" textAnchor="middle">MANDIBULAIRE</text>
             </svg>
           </div>
@@ -276,14 +276,14 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
             ))}
           </div>
           {selectedTooth && (
-            <form className="tooth-editor" onSubmit={saveToothNote}>
+            <form className="tooth-editor" onSubmit={enregistrerNoteDent}>
               <div className="tooth-editor-title">
                 <strong>Dent {selectedTooth}</strong>
-                <span>{getToothStatusLabel(toothStatuses[selectedTooth] || 'healthy')}</span>
+                <span>{libelleStatutDent(toothStatuses[selectedTooth] || 'healthy')}</span>
               </div>
               <label>
                 État
-                <select value={draftStatus} onChange={(e) => setDraftStatus(e.target.value)}>
+                <select value={draftStatus} onChange={(e) => definirStatutProvisoire(e.target.value)}>
                   {toothStatusList.map((item) => (
                     <option key={item.id} value={item.id}>{item.label}</option>
                   ))}
@@ -291,7 +291,7 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
               </label>
               <label className="tooth-note-field">
                 Note clinique
-                <input value={draftNote} onChange={(e) => setDraftNote(e.target.value)} placeholder="Diagnostic ou soin à prévoir" />
+                <input value={draftNote} onChange={(e) => definirNoteProvisoire(e.target.value)} placeholder="Diagnostic ou soin à prévoir" />
               </label>
               <button className="dashboard-primary-button" type="submit">
                 <i className="bi bi-check2" aria-hidden="true"></i>Enregistrer
@@ -349,7 +349,7 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
             <div><h2>Radiographies & documents</h2><p>Images médicales et documents associés au dossier.</p></div>
             <label className="dashboard-primary-button records-upload-button">
               <i className="bi bi-upload" aria-hidden="true"></i>Ajouter un document
-              <input type="file" accept="image/*,.pdf" multiple onChange={addDocuments} />
+              <input type="file" accept="image/*,.pdf" multiple onChange={ajouterDocuments} />
             </label>
           </div>
           <div className="medical-documents-list">
@@ -383,7 +383,7 @@ function MedicalRecordsSection({ patients, onAddPatient }) {
           <div className="print-patient-grid">
             <div><span>Nom complet :</span> <strong>{currentPatient.name}</strong></div>
             <div><span>Date de naissance :</span> <strong>{currentPatient.birthDate || currentPatient.birthYear || '—'}</strong></div>
-            <div><span>Âge :</span> <strong>{formatAge(currentPatient.birthDate, currentPatient.birthYear)}</strong></div>
+            <div><span>Âge :</span> <strong>{afficherAge(currentPatient.birthDate, currentPatient.birthYear)}</strong></div>
             <div><span>Sexe :</span> <strong>{currentPatient.gender || 'Non précisé'}</strong></div>
             <div><span>Téléphone :</span> <strong>{currentPatient.phone || '—'}</strong></div>
             <div><span>Email :</span> <strong>{currentPatient.email || '—'}</strong></div>

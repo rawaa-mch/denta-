@@ -1,11 +1,11 @@
 // Fenêtre (modal) pour confirmer avant de supprimer un élément
-function ConfirmDeleteModal({ itemName, itemType, onCancel, onConfirm }) {
+function ConfirmDeleteModal({ itemName, itemType, annuler, confirmer }) {
   return (
     <div
       className="appointment-modal-backdrop"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
-          onCancel();
+          annuler();
         }
       }}
     >
@@ -15,7 +15,7 @@ function ConfirmDeleteModal({ itemName, itemType, onCancel, onConfirm }) {
             <p className="dashboard-eyebrow">CONFIRMATION</p>
             <h2 id="delete-modal-title">Confirmer la suppression</h2>
           </div>
-          <button type="button" className="modal-close" aria-label="Fermer" onClick={onCancel}>
+          <button type="button" className="modal-close" aria-label="Fermer" onClick={annuler}>
             <i className="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
@@ -31,10 +31,10 @@ function ConfirmDeleteModal({ itemName, itemType, onCancel, onConfirm }) {
         </div>
 
         <div className="appointment-form-actions">
-          <button type="button" className="calendar-today" onClick={onCancel}>
+          <button type="button" className="calendar-today" onClick={annuler}>
             Annuler
           </button>
-          <button type="button" className="btn-confirm-delete" onClick={onConfirm}>
+          <button type="button" className="btn-confirm-delete" onClick={confirmer}>
             <i className="bi bi-trash" aria-hidden="true"></i> Supprimer
           </button>
         </div>

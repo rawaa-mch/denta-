@@ -1,24 +1,24 @@
 import { useState } from 'react';
-import { formatCurrency } from './dashboardHelpers';
+import { formaterMontant } from './dashboardHelpers';
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 
 // Section Gestion du stock (code simple et lisible)
-function InventorySection({ inventory, onInventoryChange }) {
+function InventorySection({ inventory, mettreAJourStock }) {
   // États des filtres et de la pagination
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [activeFilter, definirFiltreActif] = useState('all');
+  const [search, definirRecherche] = useState('');
+  const [typeFilter, definirFiltreType] = useState('all');
+  const [currentPage, definirPageActuelle] = useState(1);
+  const [itemsPerPage, definirElementsParPage] = useState(10);
 
   // États pour l'ajout et la suppression
-  const [formOpen, setFormOpen] = useState(false);
-  const [itemToDelete, setItemToDelete] = useState(null);
-  const [successMessage, setSuccessMessage] = useState('');
+  const [formOpen, definirFormulaireOuvert] = useState(false);
+  const [itemToDelete, definirProduitASupprimer] = useState(null);
+  const [successMessage, definirMessageSucces] = useState('');
 
   // États simples pour les champs du formulaire d'ajout
-  const [name, setName] = useState('');
+  const [name, definirNom] = useState('');
   const [type, setType] = useState('Matériel dentaire');
   const [quantity, setQuantity] = useState('0');
   const [minimum, setMinimum] = useState('5');
@@ -27,7 +27,7 @@ function InventorySection({ inventory, onInventoryChange }) {
   const [supplier, setSupplier] = useState('');
 
   // Déterminer l'état d'un produit : "out" (rupture), "low" (faible), "in" (en stock)
-  const getStatus = (item) => {
+  const obtenirStatutStock = (item) => {
     if (item.quantity === 0) return 'out';
     if (item.quantity <= item.minimum) return 'low';
     return 'in';
@@ -35,7 +35,7 @@ function InventorySection({ inventory, onInventoryChange }) {
 
   // Calcul des compteurs avec reduce
   const { inStockCount, lowStockCount, outStockCount, totalAssetValue } = inventory.reduce((totals, item) => {
-    const status = getStatus(item);
+    const status = obtenirStatutStock(item);
     totals.totalAssetValue += item.quantity * item.unitPrice;
     if (status === 'in') totals.inStockCount++;
     if (status === 'low') totals.lowStockCount++;
@@ -49,7 +49,7 @@ function InventorySection({ inventory, onInventoryChange }) {
   const searchLower = search.trim().toLowerCase();
   const filteredInventory = inventory.filter((item) => {
     const matchesType = typeFilter === 'all' || item.type === typeFilter;
-    const status = getStatus(item);
+    const status = obtenirStatutStock(item);
     const matchesStatus =
       activeFilter === 'all' ||
       status === activeFilter ||
@@ -66,18 +66,18 @@ function InventorySection({ inventory, onInventoryChange }) {
   const visibleInventory = filteredInventory.slice(startIndex, startIndex + itemsPerPage);
 
   // Modifier la quantité (+1 ou -1)
-  const changeQuantity = (itemId, adjustment) => {
+  const modifierQuantiteStock = (itemId, adjustment) => {
     const updated = inventory.map((item) => {
       if (item.id === itemId) {
         return { ...item, quantity: Math.max(0, item.quantity + adjustment) };
       }
       return item;
     });
-    onInventoryChange(updated);
+    mettreAJourStock(updated);
   };
 
   // Ajouter un produit
-  const handleAddProduct = (e) => {
+  const ajouterProduit = (e) => {
     e.preventDefault();
     if (!name.trim() || !supplier.trim()) return;
 
@@ -94,10 +94,10 @@ function InventorySection({ inventory, onInventoryChange }) {
       unitPrice: Number(unitPrice),
     };
 
-    onInventoryChange([...inventory, newProduct]);
-    setSuccessMessage(`Le produit « ${newProduct.name} » a bien été ajouté.`);
-    setFormOpen(false);
-    setName('');
+    mettreAJourStock([...inventory, newProduct]);
+    definirMessageSucces(`Le produit « ${newProduct.name} » a bien été ajouté.`);
+    definirFormulaireOuvert(false);
+    definirNom('');
     setSupplier('');
     setQuantity('0');
     setMinimum('5');
@@ -105,20 +105,20 @@ function InventorySection({ inventory, onInventoryChange }) {
   };
 
   // Supprimer un produit après confirmation
-  const confirmDelete = () => {
+  const confirmerSuppression = () => {
     if (!itemToDelete) return;
 
     const updated = inventory.filter((item) => item.id !== itemToDelete.id);
-    onInventoryChange(updated);
+    mettreAJourStock(updated);
 
     const remainingCount = filteredInventory.length - 1;
     const maxPage = Math.max(1, Math.ceil(remainingCount / itemsPerPage));
     if (currentPage > maxPage) {
-      setCurrentPage(maxPage);
+      definirPageActuelle(maxPage);
     }
 
-    setSuccessMessage(`Le produit « ${itemToDelete.name} » a bien été supprimé.`);
-    setItemToDelete(null);
+    definirMessageSucces(`Le produit « ${itemToDelete.name} » a bien été supprimé.`);
+    definirProduitASupprimer(null);
   };
 
   const filterTabs = [
@@ -137,7 +137,7 @@ function InventorySection({ inventory, onInventoryChange }) {
           <h1>Gestion du stock</h1>
           <p>Suivez les médicaments et le matériel dentaire disponibles.</p>
         </div>
-        <button className="dashboard-primary-button" onClick={() => setFormOpen(true)}>
+        <button className="dashboard-primary-button" onClick={() => definirFormulaireOuvert(true)}>
           <i className="bi bi-plus-lg" aria-hidden="true"></i>
           Nouveau produit
         </button>
@@ -149,7 +149,7 @@ function InventorySection({ inventory, onInventoryChange }) {
             <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
             {successMessage}
           </span>
-          <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => setSuccessMessage('')}>
+          <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => definirMessageSucces('')}>
             <i className="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
@@ -158,7 +158,7 @@ function InventorySection({ inventory, onInventoryChange }) {
       <section className="inventory-summary" aria-label="Résumé du stock">
         <article className="inventory-summary-card">
           <span className="inventory-summary-icon asset-icon"><i className="bi bi-currency-exchange" aria-hidden="true"></i></span>
-          <div><span>Valeur du stock</span><strong>{formatCurrency(totalAssetValue)}</strong></div>
+          <div><span>Valeur du stock</span><strong>{formaterMontant(totalAssetValue)}</strong></div>
         </article>
         <article className="inventory-summary-card">
           <span className="inventory-summary-icon product-icon"><i className="bi bi-box-seam" aria-hidden="true"></i></span>
@@ -190,7 +190,7 @@ function InventorySection({ inventory, onInventoryChange }) {
         <div className="inventory-alert-banner" role="status">
           <i className="bi bi-exclamation-circle" aria-hidden="true"></i>
           <span><strong>Vérifiez les niveaux de stock.</strong> {alertsCount} produit(s) nécessitent un réapprovisionnement.</span>
-          <button onClick={() => { setActiveFilter('alerts'); setCurrentPage(1); }}>
+          <button onClick={() => { definirFiltreActif('alerts'); definirPageActuelle(1); }}>
             Voir les alertes <i className="bi bi-arrow-right" aria-hidden="true"></i>
           </button>
         </div>
@@ -205,8 +205,8 @@ function InventorySection({ inventory, onInventoryChange }) {
               aria-selected={activeFilter === tab.id}
               key={tab.id}
               onClick={() => {
-                setActiveFilter(tab.id);
-                setCurrentPage(1);
+                definirFiltreActif(tab.id);
+                definirPageActuelle(1);
               }}
             >
               {tab.label}<span>{tab.count}</span>
@@ -220,8 +220,8 @@ function InventorySection({ inventory, onInventoryChange }) {
             <input
               value={search}
               onChange={(e) => {
-                setSearch(e.target.value);
-                setCurrentPage(1);
+                definirRecherche(e.target.value);
+                definirPageActuelle(1);
               }}
               placeholder="Rechercher un produit, SKU ou fournisseur..."
               aria-label="Rechercher dans le stock"
@@ -232,8 +232,8 @@ function InventorySection({ inventory, onInventoryChange }) {
             <select
               value={typeFilter}
               onChange={(e) => {
-                setTypeFilter(e.target.value);
-                setCurrentPage(1);
+                definirFiltreType(e.target.value);
+                definirPageActuelle(1);
               }}
               aria-label="Filtrer par catégorie"
             >
@@ -260,7 +260,7 @@ function InventorySection({ inventory, onInventoryChange }) {
             </thead>
             <tbody>
               {visibleInventory.map((item) => {
-                const status = getStatus(item);
+                const status = obtenirStatutStock(item);
                 const statusLabels = { in: 'En stock', low: 'Stock faible', out: 'Rupture' };
 
                 return (
@@ -276,19 +276,19 @@ function InventorySection({ inventory, onInventoryChange }) {
                     <td><i className="bi bi-building inventory-vendor-icon" aria-hidden="true"></i>{item.supplier}</td>
                     <td>
                       <div className="inventory-quantity-control">
-                        <button onClick={() => changeQuantity(item.id, -1)} disabled={item.quantity === 0} aria-label={`Retirer une unité de ${item.name}`}>
+                        <button onClick={() => modifierQuantiteStock(item.id, -1)} disabled={item.quantity === 0} aria-label={`Retirer une unité de ${item.name}`}>
                           <i className="bi bi-dash" aria-hidden="true"></i>
                         </button>
                         <strong>{item.quantity}</strong><span>{item.unit}</span>
-                        <button onClick={() => changeQuantity(item.id, 1)} aria-label={`Ajouter une unité à ${item.name}`}>
+                        <button onClick={() => modifierQuantiteStock(item.id, 1)} aria-label={`Ajouter une unité à ${item.name}`}>
                           <i className="bi bi-plus" aria-hidden="true"></i>
                         </button>
                       </div>
                     </td>
                     <td><span className={`inventory-status status-${status}`}><i></i>{statusLabels[status]}</span></td>
-                    <td className="inventory-value">{formatCurrency(item.quantity * item.unitPrice)}</td>
+                    <td className="inventory-value">{formaterMontant(item.quantity * item.unitPrice)}</td>
                     <td>
-                      <button type="button" className="btn-delete-row" onClick={() => setItemToDelete(item)}>
+                      <button type="button" className="btn-delete-row" onClick={() => definirProduitASupprimer(item)}>
                         <i className="bi bi-trash" aria-hidden="true"></i>Supprimer
                       </button>
                     </td>
@@ -307,7 +307,7 @@ function InventorySection({ inventory, onInventoryChange }) {
                           : 'Votre stock est vide. Ajoutez les produits de votre cabinet.'}
                       </span>
                       {!inventory.length && (
-                        <button className="text-button" onClick={() => setFormOpen(true)}>
+                        <button className="text-button" onClick={() => definirFormulaireOuvert(true)}>
                           Ajouter un produit <i className="bi bi-arrow-right" aria-hidden="true"></i>
                         </button>
                       )}
@@ -324,25 +324,25 @@ function InventorySection({ inventory, onInventoryChange }) {
             page={currentPage}
             totalItems={filteredInventory.length}
             itemsPerPage={itemsPerPage}
-            onPageChange={setCurrentPage}
-            onItemsPerPageChange={(value) => {
-              setItemsPerPage(value);
-              setCurrentPage(1);
+            changerPage={definirPageActuelle}
+            changerNombreParPage={(value) => {
+              definirElementsParPage(value);
+              definirPageActuelle(1);
             }}
           />
         </div>
       </section>
 
       {formOpen && (
-        <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setFormOpen(false); }}>
+        <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) definirFormulaireOuvert(false); }}>
           <section className="appointment-modal inventory-modal" role="dialog" aria-modal="true" aria-labelledby="inventory-form-title">
             <div className="appointment-modal-heading">
               <div><p className="dashboard-eyebrow">GESTION DU STOCK</p><h2 id="inventory-form-title">Ajouter un produit</h2></div>
-              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => setFormOpen(false)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => definirFormulaireOuvert(false)}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
             <p className="appointment-form-date">Renseignez les informations de l’article et son seuil d’alerte.</p>
-            <form onSubmit={handleAddProduct}>
-              <label>Nom du produit<input value={name} onChange={(e) => setName(e.target.value)} required autoFocus placeholder="Ex. Gants nitrile" /></label>
+            <form onSubmit={ajouterProduit}>
+              <label>Nom du produit<input value={name} onChange={(e) => definirNom(e.target.value)} required autoFocus placeholder="Ex. Gants nitrile" /></label>
               <label>
                 Catégorie
                 <select value={type} onChange={(e) => setType(e.target.value)}>
@@ -368,7 +368,7 @@ function InventorySection({ inventory, onInventoryChange }) {
               </div>
               <label>Fournisseur<input value={supplier} onChange={(e) => setSupplier(e.target.value)} required placeholder="Nom du fournisseur" /></label>
               <div className="appointment-form-actions">
-                <button type="button" className="calendar-today" onClick={() => setFormOpen(false)}>Annuler</button>
+                <button type="button" className="calendar-today" onClick={() => definirFormulaireOuvert(false)}>Annuler</button>
                 <button type="submit" className="dashboard-primary-button"><i className="bi bi-plus-lg" aria-hidden="true"></i>Ajouter au stock</button>
               </div>
             </form>
@@ -380,8 +380,8 @@ function InventorySection({ inventory, onInventoryChange }) {
         <ConfirmDeleteModal
           itemName={itemToDelete.name}
           itemType="le produit"
-          onCancel={() => setItemToDelete(null)}
-          onConfirm={confirmDelete}
+          annuler={() => definirProduitASupprimer(null)}
+          confirmer={confirmerSuppression}
         />
       )}
     </section>

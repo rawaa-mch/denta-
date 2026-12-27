@@ -9,14 +9,14 @@ function Login() {
   const navigate = useNavigate();
   
   // États pour les champs
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, definirCourriel] = useState('');
+  const [password, definirMotDePasse] = useState('');
+  const [error, definirErreur] = useState('');
 
   // Fonction de connexion
-  const handleLogin = (e) => {
+  const gererConnexion = (e) => {
     e.preventDefault();
-    setError(''); // On réinitialise l'erreur
+    definirErreur(''); // On réinitialise l'erreur
 
     try {
       // 1. Les utilisateurs par défaut demandés dans l'énoncé
@@ -40,11 +40,11 @@ function Login() {
         navigate(user.role === 'admin' ? '/dashboard' : '/');
       } else {
         // Échec
-        setError("Email ou mot de passe incorrect.");
+        definirErreur("Email ou mot de passe incorrect.");
       }
     } catch (err) {
       console.error(err);
-      setError("Une erreur est survenue lors de la connexion.");
+      definirErreur("Une erreur est survenue lors de la connexion.");
     }
   };
 
@@ -64,7 +64,7 @@ function Login() {
           <h1 className="auth-title">Connexion</h1>
           <p className="auth-subtitle">Entrez vos identifiants pour continuer.</p>
 
-          <form className="auth-form" onSubmit={handleLogin}>
+          <form className="auth-form" onSubmit={gererConnexion}>
             
             <div className="auth-input-group">
               <label>Email</label>
@@ -72,7 +72,7 @@ function Login() {
                 type="email" 
                 placeholder="exemple@app.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => definirCourriel(e.target.value)}
                 required 
               />
             </div>
@@ -83,7 +83,7 @@ function Login() {
                 type="password" 
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => definirMotDePasse(e.target.value)}
                 required 
               />
             </div>

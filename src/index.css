@@ -222,10 +222,8 @@ body.dark .dashboard-sidebar,
 body.dark .dashboard-panel,
 body.dark .dashboard-stat-card,
 body.dark .records-heading,
-body.dark .records-patient-card,
 body.dark .records-content,
 body.dark .records-tabs,
-body.dark .records-patient-select,
 body.dark .appointment-side-panel,
 body.dark .schedule-column-heading,
 body.dark .appointment-modal,
@@ -244,20 +242,16 @@ body.dark .records-panel-heading h2,
 body.dark .dashboard-panel-heading h2,
 body.dark .dashboard-stat-card > strong,
 body.dark .revenue-total,
-body.dark .records-patient-info h2,
-body.dark .records-patient-detail strong,
 body.dark .appointment-patient strong,
 body.dark .patient-info strong,
-body.dark .dashboard-table td:first-child,
-body.dark .sidebar-help strong {
+body.dark .dashboard-table td:first-child {
     color: #ffffff;
 }
 
 body.dark .dashboard-nav-link,
 body.dark .records-tab,
 body.dark .dashboard-table td,
-body.dark .appointment-row time,
-body.dark .records-patient-select select {
+body.dark .appointment-row time {
     color: #c2d1e0;
 }
 
@@ -279,8 +273,7 @@ body.dark .modal-close {
 
 body.dark .dashboard-table td,
 body.dark .appointment-row,
-body.dark .patient-row,
-body.dark .sidebar-help {
+body.dark .patient-row {
     border-color: #21364f;
 }
 

@@ -93,24 +93,6 @@
     text-align: center;
 }
 
-.sidebar-help {
-    display: flex;
-    gap: 10px;
-    margin-top: 24px;
-    padding: 14px 11px 5px;
-    border-top: 1px solid #edf1f5;
-    color: #079ac2;
-}
-
-.sidebar-help > i {
-    padding-top: 2px;
-}
-
-.sidebar-help div {
-    display: grid;
-    gap: 4px;
-}
-
 .dashboard-reset-button {
     display: flex;
     align-items: center;
@@ -142,17 +124,6 @@
 
 .dashboard-reset-button-mobile {
     display: none;
-}
-
-.sidebar-help strong {
-    color: #34445a;
-    font-size: 0.78rem;
-}
-
-.sidebar-help span {
-    color: #8793a4;
-    font-size: 0.7rem;
-    line-height: 1.45;
 }
 
 .dashboard-content {
@@ -291,38 +262,6 @@
 .dashboard-stat-note i {
     color: #16986d;
     font-weight: 700;
-}
-
-.dashboard-filter-toolbar {
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-    margin: 0 0 18px;
-    padding: 16px 18px;
-    border: 1px solid #e5ebf1;
-    border-radius: 14px;
-    background: #fff;
-}
-
-.dashboard-filter-control {
-    display: grid;
-    gap: 6px;
-    min-width: 180px;
-    color: #40516a;
-    font-size: 0.72rem;
-    font-weight: 650;
-}
-
-.dashboard-filter-control select {
-    width: 100%;
-    min-height: 40px;
-    padding: 8px 34px 8px 11px;
-    border: 1px solid #dce4ed;
-    border-radius: 9px;
-    color: #34465e;
-    background: #fff;
-    font: inherit;
-    font-size: 0.78rem;
 }
 
 .entity-detail-actions,
@@ -912,10 +851,6 @@
     background: #e5f7fc;
 }
 
-.recent-patients-panel {
-    padding-bottom: 10px;
-}
-
 .patient-list {
     margin-top: 10px;
 }
@@ -1197,7 +1132,6 @@
 }
 
 .records-heading,
-.records-patient-card,
 .records-content {
     border: 1px solid #e8eef3;
     border-radius: 16px;
@@ -1237,71 +1171,6 @@
     flex-wrap: wrap;
 }
 
-.records-patient-select {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    border: 1px solid #e3eaf0;
-    border-radius: 9px;
-    color: #0785ad;
-    background: #fff;
-}
-
-.records-patient-select select {
-    max-width: 190px;
-    border: 0;
-    outline: 0;
-    color: #34465e;
-    background: transparent;
-    font: inherit;
-    font-size: 0.77rem;
-    font-weight: 650;
-}
-
-.records-patient-card {
-    display: grid;
-    grid-template-columns: auto minmax(160px, 1fr) minmax(90px, 0.5fr) minmax(130px, 0.65fr) auto;
-    align-items: center;
-    gap: 15px;
-    padding: 16px 20px;
-}
-
-.records-patient-avatar {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    color: #087da5;
-    background: #e5f7fc;
-    font-size: 0.82rem;
-    font-weight: 750;
-}
-
-.records-patient-info h2 {
-    margin: 0 0 4px;
-    color: #263b58;
-    font-size: 0.9rem;
-}
-
-.records-patient-info span,
-.records-patient-detail span {
-    color: #8995a5;
-    font-size: 0.68rem;
-}
-
-.records-patient-detail {
-    display: grid;
-    gap: 4px;
-}
-
-.records-patient-detail strong {
-    color: #40516a;
-    font-size: 0.74rem;
-    font-weight: 650;
-}
-
 .records-tabs {
     display: flex;
     gap: 4px;
@@ -1337,32 +1206,6 @@
 .records-content {
     min-width: 0;
     padding: 21px;
-}
-
-.records-empty-state {
-    display: grid;
-    justify-items: center;
-    gap: 11px;
-    min-height: 300px;
-    align-content: center;
-    text-align: center;
-}
-
-.records-empty-state > i {
-    color: #08a9d2;
-    font-size: 1.8rem;
-}
-
-.records-empty-state h1 {
-    margin: 0;
-    color: #18345c;
-    font-size: 1.2rem;
-}
-
-.records-empty-state p {
-    margin: 0 0 4px;
-    color: #8290a4;
-    font-size: 0.78rem;
 }
 
 .records-panel-heading {
@@ -2106,16 +1949,6 @@
 
     .dashboard-overview-grid {
         gap: 13px;
-    }
-
-    .dashboard-filter-toolbar {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 11px;
-    }
-
-    .dashboard-filter-control {
-        min-width: 0;
     }
 
     .entity-detail-actions,
@@ -3001,8 +2834,7 @@
         width: 100%;
     }
 
-    .records-actions .dashboard-primary-button,
-    .records-patient-select {
+    .records-actions .dashboard-primary-button {
         flex: 1;
         justify-content: center;
     }
@@ -3054,7 +2886,6 @@
     .dashboard-sidebar,
     .dashboard-mobile-heading,
     .records-heading,
-    .records-patient-card,
     .records-tabs,
     .records-content {
         display: none !important;

@@ -325,7 +325,7 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
   const [formOpen, definirFormulaireOuvert] = useState(false);
   const [search, definirRecherche] = useState('');
   const [statusFilter, definirFiltreStatut] = useState('all');
-  const [sortKey, definirTri] = useState('name');
+  const [sortOrder, definirOrdreTri] = useState('asc');
   const [currentPage, definirPageActuelle] = useState(1);
   const [itemsPerPage, definirElementsParPage] = useState(10);
   const [patientToDelete, definirPatientASupprimer] = useState(null);
@@ -341,8 +341,10 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
       && (statusFilter === 'all' || patient.status === statusFilter);
   });
 
+  // Trier les patients par nom (ascendant ou descendant)
   const patientsTries = [...filteredPatients].sort((a, b) => {
-    return comparerValeurs(a[sortKey], b[sortKey]);
+    const resultat = comparerValeurs(a.name, b.name);
+    return sortOrder === 'asc' ? resultat : -resultat;
   });
 
   // 2. Découper la liste pour afficher uniquement les éléments de la page actuelle
@@ -509,11 +511,9 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
             </select>
           </label>
           <label>{t('dash.patients.sortBy')}
-            <select value={sortKey} onChange={(e) => definirTri(e.target.value)}>
-              <option value="name">{t('common.name')}</option>
-              <option value="status">{t('common.status')}</option>
-              <option value="phone">{t('common.phone')}</option>
-              <option value="birthYear">{t('dash.patients.birthYear')}</option>
+            <select value={sortOrder} onChange={(e) => definirOrdreTri(e.target.value)}>
+              <option value="asc">{t('common.name')} (A → Z)</option>
+              <option value="desc">{t('common.name')} (Z → A)</option>
             </select>
           </label>
           <button type="button" className="calendar-today" onClick={exporterPatientsCSV}>

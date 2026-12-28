@@ -208,34 +208,5 @@
       "unit": "flacons",
       "unitPrice": 65
     }
-  ],
-  "medicalRecordsList": [
-    {
-      "id": 6001,
-      "patientId": 1001,
-      "patientName": "Sara Bennani",
-      "type": "Consultation",
-      "title": "Bilan annuel & détartrage",
-      "detail": "Gencives saines, détartrage complet effectué sans sensibilité.",
-      "date": "28/12/2026"
-    },
-    {
-      "id": 6002,
-      "patientId": 1002,
-      "patientName": "Karim Alami",
-      "type": "Traitement",
-      "title": "Blanchiment fauteuil LED",
-      "detail": "Gain de 3 teintes, gel désensibilisant appliqué en fin de séance.",
-      "date": "22/12/2026"
-    },
-    {
-      "id": 6003,
-      "patientId": 1003,
-      "patientName": "Nadia Tazi",
-      "type": "Diagnostic",
-      "title": "Empreinte numérique Invisalign",
-      "detail": "Scan 3D complet réalisé, plan de traitement sur 14 aligneurs.",
-      "date": "18/12/2026"
-    }
   ]
 }

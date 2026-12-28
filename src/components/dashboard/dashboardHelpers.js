@@ -20,11 +20,11 @@ export function lireDepuisStockage(key, fallback = []) {
   try {
     parsedData = JSON.parse(savedData);
   } catch (error) {
-    throw new Error(`Impossible de lire les données « ${key} » dans localStorage.`, { cause: error });
+    throw new Error('dash.helper.readError', { cause: error });
   }
 
   if (!Array.isArray(parsedData)) {
-    throw new Error(`Les données « ${key} » dans localStorage ne sont pas une liste valide.`);
+    throw new Error('dash.helper.invalidList');
   }
 
   return parsedData;
@@ -34,14 +34,14 @@ function chargerDonneesInitiales() {
   return fetch(`${import.meta.env.BASE_URL}dashboard-data.json`)
     .then((response) => {
       if (!response.ok) {
-        throw new Error(`Le chargement des données initiales a échoué (${response.status}).`);
+        throw new Error('dash.helper.loadFailed');
       }
       return response.json();
     })
     .then((data) => {
       const lists = ['patients', 'inventory', 'appointments', 'invoices'];
       if (!data || lists.some((key) => !Array.isArray(data[key]))) {
-        throw new Error('Le fichier des données initiales a un format invalide.');
+        throw new Error('dash.helper.invalidFormat');
       }
       return data;
     });

@@ -1,8 +1,13 @@
 import { useState } from 'react';
+import { useLangue } from '../../i18n/i18n.jsx';
 import { ajouterJours, formaterMontant, formaterCleDate, obtenirInitiales, debutDeSemaine } from './dashboardHelpers';
 import { PatientList } from './PatientsSection';
 
 const chartColors = ['#08a9d2', '#8870d8', '#36a887', '#edae45', '#aab4c0'];
+
+function obtenirLocale(langue) {
+  return langue === 'ar' ? 'ar-MA' : langue === 'en' ? 'en-GB' : 'fr-FR';
+}
 
 // Fonction simple : choisir la classe CSS d'un statut de rendez-vous
 function classeStatutRendezVous(status) {
@@ -69,10 +74,10 @@ function obtenirPeriodePrecedente(period, date) {
   return { start: new Date(end.getFullYear(), end.getMonth() - 1, 1), end };
 }
 
-function creerIntervallesPeriode(period, date) {
+function creerIntervallesPeriode(period, date, t, locale) {
   const { start, end } = obtenirPeriode(period, date);
   if (period === 'day') {
-    return [{ start, end, label: 'Aujourd’hui' }];
+    return [{ start, end, label: t('dash.overview.today') }];
   }
 
   if (period === 'week') {
@@ -81,7 +86,7 @@ function creerIntervallesPeriode(period, date) {
       return {
         start: bucketStart,
         end: ajouterJours(bucketStart, 1),
-        label: bucketStart.toLocaleDateString('fr-FR', { weekday: 'short' }),
+        label: bucketStart.toLocaleDateString(locale, { weekday: 'short' }),
       };
     });
   }
@@ -92,7 +97,7 @@ function creerIntervallesPeriode(period, date) {
       return {
         start: bucketStart,
         end: new Date(start.getFullYear(), month + 1, 1),
-        label: bucketStart.toLocaleDateString('fr-FR', { month: 'short' }),
+        label: bucketStart.toLocaleDateString(locale, { month: 'short' }),
       };
     });
   }
@@ -133,12 +138,14 @@ function revenusDePeriode(invoices, range) {
 
 // Graphiques statistiques du tableau de bord
 function DashboardCharts({ patients, appointments, currentDate, period, category }) {
-  const buckets = creerIntervallesPeriode(period, currentDate);
+  const { langue, t } = useLangue();
+  const locale = obtenirLocale(langue);
+  const buckets = creerIntervallesPeriode(period, currentDate, t, locale);
   const periodLabel = {
-    day: 'aujourd’hui',
-    week: 'cette semaine',
-    month: 'ce mois',
-    year: 'cette année',
+    day: t('dash.charts.periodDay'),
+    week: t('dash.charts.periodWeek'),
+    month: t('dash.charts.periodMonth'),
+    year: t('dash.charts.periodYear'),
   }[period];
   const periodRange = obtenirPeriode(period, currentDate);
   const periodAppointments = appointments.filter((appointment) => {
@@ -190,10 +197,10 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
 
   // 2. Compter les statuts des rendez-vous
   const statusList = [
-    { label: 'Confirmés', value: periodAppointments.filter((a) => a.status === 'Confirmé').length, className: 'donut-confirmed', legendClass: 'legend-green' },
-    { label: 'En attente', value: periodAppointments.filter((a) => a.status === 'En attente').length, className: 'donut-pending', legendClass: 'legend-orange' },
-    { label: 'Terminés', value: periodAppointments.filter((a) => a.status === 'Terminé').length, className: 'donut-completed', legendClass: 'legend-cyan' },
-    { label: 'Annulés', value: periodAppointments.filter((a) => a.status === 'Annulé').length, className: 'donut-cancelled', legendClass: 'legend-muted' },
+    { label: t('dash.charts.statusConfirmed'), value: periodAppointments.filter((a) => a.status === 'Confirmé').length, className: 'donut-confirmed', legendClass: 'legend-green' },
+    { label: t('dash.charts.statusPending'), value: periodAppointments.filter((a) => a.status === 'En attente').length, className: 'donut-pending', legendClass: 'legend-orange' },
+    { label: t('dash.charts.statusCompleted'), value: periodAppointments.filter((a) => a.status === 'Terminé').length, className: 'donut-completed', legendClass: 'legend-cyan' },
+    { label: t('dash.charts.statusCancelled'), value: periodAppointments.filter((a) => a.status === 'Annulé').length, className: 'donut-cancelled', legendClass: 'legend-muted' },
   ];
 
   const appointmentTotal = periodAppointments.length;
@@ -237,33 +244,33 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
   }));
 
   return (
-    <section className="dashboard-chart-grid" aria-label="Analyses graphiques">
+    <section className="dashboard-chart-grid" aria-label={t('dash.charts.ariaLabel')}>
       <article className="dashboard-panel dashboard-chart-panel">
         <div className="dashboard-panel-heading">
-          <div><h2>Motifs des rendez-vous</h2><p>Rendez-vous non annulés · {periodLabel}</p></div>
+          <div><h2>{t('dash.charts.reasonsTitle')}</h2><p>{t('dash.charts.reasonsSubtitle')} · {periodLabel}</p></div>
         </div>
         <div className="pie-chart-content">
-          <div className={`pie-chart ${reasonTotal ? '' : 'pie-chart-empty'}`} style={{ background: pieBackground }} role="img" aria-label="Répartition des motifs de rendez-vous">
+          <div className={`pie-chart ${reasonTotal ? '' : 'pie-chart-empty'}`} style={{ background: pieBackground }} role="img" aria-label={t('dash.charts.reasonsAria')}>
             {!reasonTotal && <span>0</span>}
           </div>
           <div className="dashboard-chart-legend">
             {reasonSegments.map((segment) => (
               <span key={segment.label}>
                 <i className="chart-legend-dot" style={{ backgroundColor: segment.color }}></i>
-                {segment.label} <strong>{segment.percentage} %</strong>
+                {t(segment.label)} <strong>{segment.percentage} %</strong>
               </span>
             ))}
-            {!reasonTotal && <span className="chart-empty-note">Aucun rendez-vous enregistré</span>}
+            {!reasonTotal && <span className="chart-empty-note">{t('dash.charts.noAppointments')}</span>}
           </div>
         </div>
       </article>
 
       <article className="dashboard-panel dashboard-chart-panel">
         <div className="dashboard-panel-heading">
-          <div><h2>Statut des rendez-vous</h2><p>Répartition · {periodLabel}</p></div>
+          <div><h2>{t('dash.charts.statusTitle')}</h2><p>{t('dash.charts.distribution')} · {periodLabel}</p></div>
         </div>
         <div className="donut-chart-content">
-          <svg className="donut-chart" viewBox="0 0 140 140" role="img" aria-label="Statut des rendez-vous">
+          <svg className="donut-chart" viewBox="0 0 140 140" role="img" aria-label={t('dash.charts.statusTitle')}>
             <circle className="donut-track" cx="70" cy="70" r="52" />
             {donutSegments.map((segment) => (
               <circle
@@ -276,7 +283,7 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
               />
             ))}
             <text className="donut-total" x="70" y="67" textAnchor="middle">{appointmentTotal}</text>
-            <text className="donut-caption" x="70" y="84" textAnchor="middle">rendez-vous</text>
+            <text className="donut-caption" x="70" y="84" textAnchor="middle">{t('dash.charts.appointmentsWord')}</text>
           </svg>
           <div className="dashboard-chart-legend">
             {statusList.map((status) => (
@@ -288,9 +295,9 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
 
       <article className="dashboard-panel dashboard-chart-panel">
         <div className="dashboard-panel-heading">
-          <div><h2>Rendez-vous par période</h2><p>Volume des consultations · {periodLabel}</p></div>
+          <div><h2>{t('dash.charts.appointmentsByPeriodTitle')}</h2><p>{t('dash.charts.consultationsVolume')} · {periodLabel}</p></div>
         </div>
-        <div className="dashboard-bar-chart" role="img" aria-label={`Rendez-vous ${periodLabel}`}>
+        <div className="dashboard-bar-chart" role="img" aria-label={`${t('dash.charts.appointmentsWord')} ${periodLabel}`}>
           <svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
             <line className="chart-grid-line" x1="28" y1="25" x2="355" y2="25" />
             <line className="chart-grid-line" x1="28" y1="65" x2="355" y2="65" />
@@ -313,9 +320,9 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
 
       <article className="dashboard-panel dashboard-chart-panel">
         <div className="dashboard-panel-heading">
-          <div><h2>Nouveaux patients</h2><p>Inscriptions enregistrées · {periodLabel}</p></div>
+          <div><h2>{t('dash.overview.newPatients')}</h2><p>{t('dash.charts.registrations')} · {periodLabel}</p></div>
         </div>
-        <div className="dashboard-area-chart" role="img" aria-label="Nouveaux patients par mois">
+        <div className="dashboard-area-chart" role="img" aria-label={t('dash.charts.newPatientsAria')}>
           <svg viewBox="0 0 360 170" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="patientAreaFill" x1="0" x2="0" y1="0" y2="1">
@@ -334,7 +341,7 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
               <g key={label}>
                 <circle className="area-chart-point" cx={x} cy={y} r="4" />
                 <text className="bar-day-label" x={x} y="164" textAnchor="middle">{label}</text>
-                <title>{label}: {count} nouveau(x) patient(s)</title>
+                <title>{label}: {count} {t('dash.charts.newPatientsSuffix')}</title>
               </g>
             ))}
           </svg>
@@ -346,18 +353,20 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
 
 // Vue générale du Dashboard (statistiques, revenus, rendez-vous du jour, graphiques, patients récents)
 function DashboardOverview({ patients, appointments, invoices, inventoryAlertCount, naviguerVers }) {
+  const { langue, t } = useLangue();
+  const locale = obtenirLocale(langue);
   const [today] = useState(() => new Date());
   const period = 'month';
   const [category, definirCategorie] = useState('all');
   const todayKey = formaterCleDate(today);
-  const todayLabel = today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const todayLabel = today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const periodRange = obtenirPeriode(period, today);
   const previousPeriodRange = obtenirPeriodePrecedente(period, today);
-  const periodBuckets = creerIntervallesPeriode(period, today);
-  const periodLabel = 'Ce mois';
+  const periodBuckets = creerIntervallesPeriode(period, today, t, locale);
+  const periodLabel = t('dash.overview.thisMonth');
   const appointmentCategories = [...new Set(
     appointments.map((appointment) => appointment.reason.trim()).filter(Boolean)
-  )].sort((first, second) => first.localeCompare(second, 'fr'));
+  )].sort((first, second) => first.localeCompare(second, locale));
   const selectedCategory = appointmentCategories.includes(category) ? category : 'all';
 
   const todayAppointments = appointments
@@ -372,25 +381,25 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
   const prevMonthDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
   const prevMonthRevenue = revenusDuMois(invoices, prevMonthDate.getFullYear(), prevMonthDate.getMonth());
 
-  let monthlyRevenueTrend = 'Aucun encaissement ce mois';
+  let monthlyRevenueTrend = t('dash.overview.noRevenueThisMonth');
   if (prevMonthRevenue > 0) {
     const diffPercent = ((currentMonthRevenue - prevMonthRevenue) / prevMonthRevenue) * 100;
     const sign = diffPercent > 0 ? '+' : '';
-    monthlyRevenueTrend = `${sign}${diffPercent.toFixed(1)} % vs mois dernier`;
+    monthlyRevenueTrend = `${sign}${diffPercent.toFixed(1)} % ${t('dash.overview.vsLastMonth')}`;
   } else if (currentMonthRevenue > 0) {
-    monthlyRevenueTrend = 'Nouveau ce mois';
+    monthlyRevenueTrend = t('dash.overview.newThisMonth');
   }
   const monthlyRevenueTrendIcon = currentMonthRevenue >= prevMonthRevenue ? 'bi-arrow-up-right' : 'bi-arrow-down-right';
 
   const selectedPeriodRevenue = revenusDePeriode(invoices, periodRange);
   const previousPeriodRevenue = revenusDePeriode(invoices, previousPeriodRange);
-  let revenueTrend = 'Aucun encaissement sur cette période';
+  let revenueTrend = t('dash.overview.noRevenueThisPeriod');
   if (previousPeriodRevenue > 0) {
     const diffPercent = ((selectedPeriodRevenue - previousPeriodRevenue) / previousPeriodRevenue) * 100;
     const sign = diffPercent > 0 ? '+' : '';
-    revenueTrend = `${sign}${diffPercent.toFixed(1)} % vs période précédente`;
+    revenueTrend = `${sign}${diffPercent.toFixed(1)} % ${t('dash.overview.vsPreviousPeriod')}`;
   } else if (selectedPeriodRevenue > 0) {
-    revenueTrend = 'Nouveau sur cette période';
+    revenueTrend = t('dash.overview.newThisPeriod');
   }
 
   const payments = invoices.flatMap((invoice) => invoice.payments || []);
@@ -416,52 +425,52 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
 
   return (
     <>
-      <section className="dashboard-stats" aria-label="Statistiques générales">
+      <section className="dashboard-stats" aria-label={t('dash.overview.statsAria')}>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon patients-icon"><i className="bi bi-people" aria-hidden="true"></i></div>
-          <span className="dashboard-stat-label">Total patients</span>
+          <span className="dashboard-stat-label">{t('dash.overview.totalPatients')}</span>
           <strong>{patients.length}</strong>
-          <span className="dashboard-stat-note">Patients enregistrés</span>
+          <span className="dashboard-stat-note">{t('dash.overview.registeredPatients')}</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon appointments-icon"><i className="bi bi-calendar2-check" aria-hidden="true"></i></div>
-          <span className="dashboard-stat-label">Rendez-vous aujourd’hui</span>
+          <span className="dashboard-stat-label">{t('dash.overview.appointmentsToday')}</span>
           <strong>{todayAppointments.length}</strong>
-          <span className="dashboard-stat-note">{todayAppointments.length} rendez-vous programmés</span>
+          <span className="dashboard-stat-note">{todayAppointments.length} {t('dash.overview.scheduledAppointments')}</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon revenue-icon"><i className="bi bi-cash-coin" aria-hidden="true"></i></div>
-          <span className="dashboard-stat-label">Revenus ce mois</span>
+          <span className="dashboard-stat-label">{t('dash.overview.revenueThisMonth')}</span>
           <strong>{formaterMontant(currentMonthRevenue)}</strong>
           <span className="dashboard-stat-note"><i className={`bi ${monthlyRevenueTrendIcon}`} aria-hidden="true"></i> {monthlyRevenueTrend}</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon new-patients-icon"><i className="bi bi-person-plus" aria-hidden="true"></i></div>
-          <span className="dashboard-stat-label">Nouveaux patients</span>
+          <span className="dashboard-stat-label">{t('dash.overview.newPatients')}</span>
           <strong>{newPatientsCount}</strong>
-          <span className="dashboard-stat-note">À suivre</span>
+          <span className="dashboard-stat-note">{t('dash.overview.toFollow')}</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon treatments-icon"><i className="bi bi-clipboard2-check" aria-hidden="true"></i></div>
-          <span className="dashboard-stat-label">Soins réalisés</span>
+          <span className="dashboard-stat-label">{t('dash.overview.treatmentsDone')}</span>
           <strong>{completedToday}</strong>
-          <span className="dashboard-stat-note">Aujourd’hui</span>
+          <span className="dashboard-stat-note">{t('dash.overview.today')}</span>
         </article>
         <article className="dashboard-stat-card">
           <div className="dashboard-stat-icon stock-alert-icon"><i className="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
-          <span className="dashboard-stat-label">Alertes de stock</span>
+          <span className="dashboard-stat-label">{t('dash.overview.stockAlerts')}</span>
           <strong>{inventoryAlertCount}</strong>
-          <span className="dashboard-stat-note">Produits à réapprovisionner</span>
+          <span className="dashboard-stat-note">{t('dash.overview.restockProducts')}</span>
         </article>
       </section>
 
-      <section className="dashboard-filter-toolbar" aria-label="Filtres des graphiques">
+      <section className="dashboard-filter-toolbar" aria-label={t('dash.overview.filtersAria')}>
         <label className="dashboard-filter-control">
-          <span>Catégorie des rendez-vous</span>
+          <span>{t('dash.overview.categoryLabel')}</span>
           <select value={selectedCategory} onChange={(event) => definirCategorie(event.target.value)}>
-            <option value="all">Toutes les catégories</option>
+            <option value="all">{t('dash.overview.allCategories')}</option>
             {appointmentCategories.map((appointmentCategory) => (
-              <option key={appointmentCategory} value={appointmentCategory}>{appointmentCategory}</option>
+              <option key={appointmentCategory} value={appointmentCategory}>{t(appointmentCategory)}</option>
             ))}
           </select>
         </label>
@@ -471,8 +480,8 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
         <article className="dashboard-panel revenue-panel">
           <div className="dashboard-panel-heading">
             <div>
-              <h2>Revenus du cabinet</h2>
-              <p>Encaissements des factures · ce mois</p>
+              <h2>{t('dash.overview.clinicRevenue')}</h2>
+              <p>{t('dash.overview.invoicePayments')} · {t('dash.charts.periodMonth')}</p>
             </div>
             <span className="dashboard-period">{periodLabel}</span>
           </div>
@@ -480,7 +489,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
             {formaterMontant(selectedPeriodRevenue)}
             <span className={selectedPeriodRevenue < previousPeriodRevenue ? 'is-negative' : ''}>{revenueTrend}</span>
           </div>
-          <div className="revenue-chart" role="img" aria-label={`Courbe des revenus · ${periodLabel}`}>
+          <div className="revenue-chart" role="img" aria-label={`${t('dash.overview.revenueCurveAria')} · ${periodLabel}`}>
             <div className="chart-y-labels">
               {yLabels.map((label, index) => <span key={`${label}-${index}`}>{label}</span>)}
             </div>
@@ -507,25 +516,25 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
         <article className="dashboard-panel appointments-panel">
           <div className="dashboard-panel-heading">
             <div>
-              <h2>Rendez-vous du jour</h2>
-              <p className="dashboard-date-label">{todayLabel} · {todayAppointments.length} rendez-vous</p>
+              <h2>{t('dash.overview.todaysAppointments')}</h2>
+              <p className="dashboard-date-label">{todayLabel} · {todayAppointments.length} {t('dash.charts.appointmentsWord')}</p>
             </div>
             <button className="text-button" onClick={() => naviguerVers('appointments')}>
-              {todayAppointments.length ? 'Tout voir' : 'Ajouter'} <i className="bi bi-arrow-right" aria-hidden="true"></i>
+              {todayAppointments.length ? t('dash.overview.seeAll') : t('common.add')} <i className="bi bi-arrow-right" aria-hidden="true"></i>
             </button>
           </div>
           <div className="appointment-list">
-            {todayAppointments.length === 0 && <p className="appointment-list-empty">Aucun rendez-vous prévu aujourd’hui.</p>}
+            {todayAppointments.length === 0 && <p className="appointment-list-empty">{t('dash.overview.noAppointmentsToday')}</p>}
             {todayAppointments.slice(0, 4).map((appointment) => (
               <div className="appointment-row" key={appointment.id}>
                 <time>{appointment.start}</time>
                 <span className="appointment-avatar">{obtenirInitiales(appointment.patient)}</span>
                 <div className="appointment-patient">
                   <strong>{appointment.patient}</strong>
-                  <span>{appointment.reason}</span>
+                  <span>{t(appointment.reason)}</span>
                 </div>
                 <span className={`appointment-status ${classeStatutRendezVous(appointment.status)}`}>
-                  {appointment.status}
+                  {t(appointment.status)}
                 </span>
               </div>
             ))}
@@ -544,11 +553,11 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
       <section className="dashboard-panel recent-patients-panel">
         <div className="dashboard-panel-heading">
           <div>
-            <h2>Patients récents</h2>
-            <p>Les dernières activités de vos patients</p>
+            <h2>{t('dash.overview.recentPatients')}</h2>
+            <p>{t('dash.overview.recentPatientsSubtitle')}</p>
           </div>
           <button className="text-button" onClick={() => naviguerVers('patients')}>
-            Voir tous les patients <i className="bi bi-arrow-right" aria-hidden="true"></i>
+            {t('dash.overview.viewAllPatients')} <i className="bi bi-arrow-right" aria-hidden="true"></i>
           </button>
         </div>
         <PatientList patients={patients} />

@@ -4,12 +4,38 @@ import { comparerValeurs, exporterCSV } from './dashboardHelpers';
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import EntityDetails from './EntityDetails';
+import { useLangue } from '../../i18n/i18n.jsx';
 
 const appointmentColors = ['blue', 'purple', 'green', 'orange'];
 const hoursList = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+const weekdayKeys = [
+  'dash.appointments.mon',
+  'dash.appointments.tue',
+  'dash.appointments.wed',
+  'dash.appointments.thu',
+  'dash.appointments.fri',
+  'dash.appointments.sat',
+  'dash.appointments.sun',
+];
+const weekdayInitialKeys = [
+  'dash.appointments.monInit',
+  'dash.appointments.tueInit',
+  'dash.appointments.wedInit',
+  'dash.appointments.thuInit',
+  'dash.appointments.friInit',
+  'dash.appointments.satInit',
+  'dash.appointments.sunInit',
+];
 
 // Section Rendez-vous : calendrier Jour / Semaine + formulaire d'ajout
 function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
+  const { langue, t } = useLangue();
+  const dateLocale = langue === 'ar' ? 'ar-MA' : langue === 'en' ? 'en-GB' : 'fr-FR';
+  const statutLibelle = (statut) => statut === 'En attente'
+    ? t('dash.appointments.pending')
+    : statut === 'Confirmé' ? t('dash.appointments.confirmed')
+      : statut === 'Terminé' ? t('dash.appointments.completed')
+        : statut === 'Annulé' ? t('dash.appointments.cancelled') : statut;
   const [todayDate] = useState(() => new Date());
   const [selectedDate, definirDateSelectionnee] = useState(() => new Date());
   const [visibleMonth, definirMoisAffiche] = useState(() => new Date());
@@ -42,11 +68,11 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
   }
 
   const columns = view === 'day'
-    ? [{ id: 'day', name: 'Rendez-vous', date: selectedDate }]
+    ? [{ id: 'day', name: t('dash.nav.appointments'), date: selectedDate }]
     : weekDays.map((date, index) => ({
         id: String(index),
         date,
-        label: date.toLocaleDateString('fr-FR', { weekday: 'short' }),
+        label: t(weekdayKeys[(date.getDay() + 6) % 7]),
       }));
 
   // Données du petit calendrier mensuel à droite
@@ -65,8 +91,8 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
   }
 
   const calendarTitle = view === 'day'
-    ? selectedDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-    : `${weekDays[0].toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} – ${weekDays[6].toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    ? selectedDate.toLocaleDateString(dateLocale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    : `${weekDays[0].toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' })} – ${weekDays[6].toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 
   // Récupérer les rendez-vous d'une colonne triés par heure
   const obtenirRendezVousColonne = (column) => {
@@ -87,7 +113,7 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
   const ajouterRendezVous = (e) => {
     e.preventDefault();
     if (!patientName.trim() || !reason.trim() || !dateValue || !hoursList.includes(startTime)) {
-      definirErreurFormulaire('Veuillez vérifier le patient, la date, l’heure et le motif.');
+      definirErreurFormulaire(t('dash.appointments.formError'));
       return;
     }
 
@@ -113,7 +139,7 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
     definirHeureDebut('09:00');
     definirMotif('');
     definirStatut('Confirmé');
-    definirMessageSucces(appointmentToEdit ? 'Le rendez-vous a bien été modifié.' : 'Le rendez-vous a bien été ajouté.');
+    definirMessageSucces(appointmentToEdit ? t('dash.appointments.updated') : t('dash.appointments.added'));
   };
 
   const ouvrirAjoutRendezVous = () => {
@@ -141,7 +167,7 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
   const confirmerSuppressionRendezVous = () => {
     if (!appointmentToDelete) return;
     mettreAJourRendezVous(appointments.filter((appointment) => appointment.id !== appointmentToDelete.id));
-    definirMessageSucces(`Le rendez-vous de ${appointmentToDelete.patient} a été supprimé.`);
+    definirMessageSucces(`${t('dash.appointments.deleteSuccessPrefix')} ${appointmentToDelete.patient}${t('dash.appointments.deleteSuccessSuffix')}`);
     definirRendezVousASupprimer(null);
   };
 
@@ -163,8 +189,8 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
 
   const exporterRendezVousCSV = () => exporterCSV(
     'rendez-vous.csv',
-    ['Patient', 'Date', 'Heure', 'Motif', 'Statut'],
-    rendezVousFiltres.map((appointment) => [appointment.patient, appointment.date, appointment.start, appointment.reason, appointment.status])
+    [t('dash.appointments.patient'), t('dash.appointments.date'), t('dash.appointments.time'), t('dash.appointments.reason'), t('common.status')],
+    rendezVousFiltres.map((appointment) => [appointment.patient, appointment.date, appointment.start, appointment.reason, statutLibelle(appointment.status)])
   );
 
   const ouvrirAjoutDepuisPlanning = () => ouvrirAjoutRendezVous();
@@ -174,21 +200,21 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
     return (
       <section className="appointments-page">
         <EntityDetails
-          title={`Rendez-vous · ${appointment.patient}`}
-          subtitle={`${appointment.date} à ${appointment.start}`}
+          title={`${t('dash.nav.appointments')} · ${appointment.patient}`}
+          subtitle={`${appointment.date} ${t('dash.appointments.at')} ${appointment.start}`}
           fields={[
-            { label: 'Patient', value: appointment.patient },
-            { label: 'Date', value: appointment.date },
-            { label: 'Heure', value: appointment.start },
-            { label: 'Motif', value: appointment.reason },
-            { label: 'Statut', value: appointment.status },
+            { label: t('dash.appointments.patient'), value: appointment.patient },
+            { label: t('dash.appointments.date'), value: appointment.date },
+            { label: t('dash.appointments.time'), value: appointment.start },
+            { label: t('dash.appointments.reason'), value: appointment.reason },
+            { label: t('common.status'), value: statutLibelle(appointment.status) },
           ]}
           onBack={() => definirDetailRendezVous(null)}
           onEdit={() => { definirDetailRendezVous(null); ouvrirModificationRendezVous(appointment); }}
           onDelete={() => { definirDetailRendezVous(null); definirRendezVousASupprimer(appointment); }}
         />
         {appointmentToDelete && (
-          <ConfirmDeleteModal itemName={`${appointmentToDelete.patient} · ${appointmentToDelete.date} à ${appointmentToDelete.start}`} itemType="le rendez-vous de"
+          <ConfirmDeleteModal itemName={`${appointmentToDelete.patient} · ${appointmentToDelete.date} ${t('dash.appointments.at')} ${appointmentToDelete.start}`} itemType={t('dash.appointments.deleteItemType')}
             annuler={() => definirRendezVousASupprimer(null)} confirmer={confirmerSuppressionRendezVous} />
         )}
       </section>
@@ -199,13 +225,13 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
     <section className="appointments-page">
       <header className="appointments-heading">
         <div>
-          <p className="dashboard-eyebrow">PLANNING</p>
-          <h1>Rendez-vous</h1>
-          <p>Organisez les consultations et suivez le planning.</p>
+          <p className="dashboard-eyebrow">{t('dash.appointments.eyebrow')}</p>
+          <h1>{t('dash.nav.appointments')}</h1>
+          <p>{t('dash.appointments.subtitle')}</p>
         </div>
         <button className="dashboard-primary-button" onClick={ouvrirAjoutDepuisPlanning}>
           <i className="bi bi-plus-lg" aria-hidden="true"></i>
-          Nouveau rendez-vous
+          {t('dash.appointments.new')}
         </button>
       </header>
 
@@ -213,7 +239,7 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
 
       <div className="appointment-toolbar">
         <div className="appointment-date-controls">
-          <button className="calendar-arrow" aria-label="Période précédente" onClick={() => changerDate(view === 'day' ? -1 : -7)}>
+          <button className="calendar-arrow" aria-label={t('dash.appointments.prevPeriod')} onClick={() => changerDate(view === 'day' ? -1 : -7)}>
             <i className="bi bi-chevron-left" aria-hidden="true"></i>
           </button>
           <button
@@ -224,17 +250,17 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
               definirMoisAffiche(new Date(now.getFullYear(), now.getMonth(), 1));
             }}
           >
-            Aujourd’hui
+            {t('dash.appointments.today')}
           </button>
-          <button className="calendar-arrow" aria-label="Période suivante" onClick={() => changerDate(view === 'day' ? 1 : 7)}>
+          <button className="calendar-arrow" aria-label={t('dash.appointments.nextPeriod')} onClick={() => changerDate(view === 'day' ? 1 : 7)}>
             <i className="bi bi-chevron-right" aria-hidden="true"></i>
           </button>
           <h2>{calendarTitle}</h2>
         </div>
 
-        <div className="calendar-view-switch" role="group" aria-label="Mode d’affichage">
-          <button className={view === 'day' ? 'is-selected' : ''} onClick={() => definirVue('day')}>Jour</button>
-          <button className={view === 'week' ? 'is-selected' : ''} onClick={() => definirVue('week')}>Semaine</button>
+        <div className="calendar-view-switch" role="group" aria-label={t('dash.appointments.viewMode')}>
+          <button className={view === 'day' ? 'is-selected' : ''} onClick={() => definirVue('day')}>{t('dash.appointments.day')}</button>
+          <button className={view === 'week' ? 'is-selected' : ''} onClick={() => definirVue('week')}>{t('dash.appointments.week')}</button>
         </div>
       </div>
 
@@ -298,26 +324,26 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
             </div>
           </div>
           <div className="schedule-note">
-            <i className="bi bi-info-circle" aria-hidden="true"></i> Horaires de 09:00 à 18:00
+            <i className="bi bi-info-circle" aria-hidden="true"></i> {t('dash.appointments.hoursPrefix')} 09:00 {t('dash.appointments.hoursTo')} 18:00
           </div>
         </div>
 
         <aside className="appointment-side-panel">
           <section className="mini-calendar">
             <div className="mini-calendar-heading">
-              <strong>{visibleMonth.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</strong>
+              <strong>{visibleMonth.toLocaleDateString(dateLocale, { month: 'long', year: 'numeric' })}</strong>
               <div>
-                <button aria-label="Mois précédent" onClick={() => definirMoisAffiche(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1))}>
+                <button aria-label={t('dash.appointments.prevMonth')} onClick={() => definirMoisAffiche(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() - 1, 1))}>
                   <i className="bi bi-chevron-left" aria-hidden="true"></i>
                 </button>
-                <button aria-label="Mois suivant" onClick={() => definirMoisAffiche(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1))}>
+                <button aria-label={t('dash.appointments.nextMonth')} onClick={() => definirMoisAffiche(new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 1))}>
                   <i className="bi bi-chevron-right" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
 
             <div className="mini-calendar-grid mini-calendar-weekdays">
-              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}
+              {weekdayInitialKeys.map((dayKey, index) => <span key={`${dayKey}-${index}`}>{t(dayKey)}</span>)}
             </div>
 
             <div className="mini-calendar-grid">
@@ -329,7 +355,7 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
                     className={`${estMemeJour(date, selectedDate) ? 'is-selected' : ''} ${estMemeJour(date, todayDate) ? 'is-today' : ''}`}
                     key={day}
                     onClick={() => definirDateSelectionnee(date)}
-                    aria-label={date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    aria-label={date.toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' })}
                     aria-pressed={estMemeJour(date, selectedDate)}
                   >
                     {day}
@@ -343,57 +369,57 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
 
       <section className="inventory-panel appointment-list-panel">
         <div className="patients-list-toolbar">
-          <div><h2>Liste des rendez-vous</h2><span>{rendezVousFiltres.length} rendez-vous</span></div>
+          <div><h2>{t('dash.appointments.listTitle')}</h2><span>{rendezVousFiltres.length} {t('dash.appointments.countLabel')}</span></div>
         </div>
         <div className="entity-list-filters">
-          <label>Recherche
-            <input value={search} onChange={(e) => { definirRecherche(e.target.value); definirPageActuelle(1); }} placeholder="Patient ou motif" />
+          <label>{t('common.search')}
+            <input value={search} onChange={(e) => { definirRecherche(e.target.value); definirPageActuelle(1); }} placeholder={t('dash.appointments.searchPlaceholder')} />
           </label>
-          <label>Statut
+          <label>{t('common.status')}
             <select value={statusFilter} onChange={(e) => { definirFiltreStatut(e.target.value); definirPageActuelle(1); }}>
-              <option value="all">Tous les statuts</option>
-              <option>En attente</option>
-              <option>Confirmé</option>
-              <option>Terminé</option>
-              <option>Annulé</option>
+              <option value="all">{t('dash.appointments.allStatuses')}</option>
+              <option value="En attente">{t('dash.appointments.pending')}</option>
+              <option value="Confirmé">{t('dash.appointments.confirmed')}</option>
+              <option value="Terminé">{t('dash.appointments.completed')}</option>
+              <option value="Annulé">{t('dash.appointments.cancelled')}</option>
             </select>
           </label>
-          <label>Période
+          <label>{t('dash.appointments.period')}
             <select value={dateFilter} onChange={(e) => { definirFiltreDate(e.target.value); definirPageActuelle(1); }}>
-              <option value="all">Toutes les dates</option>
-              <option value="today">Aujourd’hui</option>
-              <option value="week">Cette semaine</option>
-              <option value="upcoming">À venir</option>
-              <option value="past">Passés</option>
+              <option value="all">{t('dash.appointments.allDates')}</option>
+              <option value="today">{t('dash.appointments.today')}</option>
+              <option value="week">{t('dash.appointments.thisWeek')}</option>
+              <option value="upcoming">{t('dash.appointments.upcoming')}</option>
+              <option value="past">{t('dash.appointments.past')}</option>
             </select>
           </label>
-          <label>Trier par
+          <label>{t('dash.appointments.sortBy')}
             <select value={sortKey} onChange={(e) => definirTri(e.target.value)}>
-              <option value="date">Date</option>
-              <option value="patient">Patient</option>
-              <option value="reason">Motif</option>
-              <option value="status">Statut</option>
+              <option value="date">{t('dash.appointments.date')}</option>
+              <option value="patient">{t('dash.appointments.patient')}</option>
+              <option value="reason">{t('dash.appointments.reason')}</option>
+              <option value="status">{t('common.status')}</option>
             </select>
           </label>
           <button type="button" className="calendar-today" onClick={exporterRendezVousCSV}>
-            <i className="bi bi-download" aria-hidden="true"></i> Exporter CSV
+            <i className="bi bi-download" aria-hidden="true"></i> {t('dash.appointments.exportCsv')}
           </button>
         </div>
         <div className="dashboard-table-wrap">
           <table className="dashboard-table">
-            <thead><tr><th>Patient</th><th>Date</th><th>Heure</th><th>Motif</th><th>Statut</th><th>Actions</th></tr></thead>
+            <thead><tr><th>{t('dash.appointments.patient')}</th><th>{t('dash.appointments.date')}</th><th>{t('dash.appointments.time')}</th><th>{t('dash.appointments.reason')}</th><th>{t('common.status')}</th><th>{t('common.actions')}</th></tr></thead>
             <tbody>
               {rendezVousVisibles.map((appointment) => (
                 <tr key={appointment.id}>
-                  <td>{appointment.patient}</td><td>{appointment.date}</td><td>{appointment.start}</td><td>{appointment.reason}</td><td>{appointment.status}</td>
+                  <td>{appointment.patient}</td><td>{appointment.date}</td><td>{appointment.start}</td><td>{appointment.reason}</td><td>{statutLibelle(appointment.status)}</td>
                   <td className="patient-table-actions">
-                    <button type="button" className="text-button" onClick={() => definirDetailRendezVous(appointment)}>Détails</button>
-                    <button type="button" className="btn-edit-row" onClick={() => ouvrirModificationRendezVous(appointment)}>Modifier</button>
-                    <button type="button" className="btn-delete-row" onClick={() => definirRendezVousASupprimer(appointment)}>Supprimer</button>
+                    <button type="button" className="text-button" onClick={() => definirDetailRendezVous(appointment)}>{t('dash.appointments.details')}</button>
+                    <button type="button" className="btn-edit-row" onClick={() => ouvrirModificationRendezVous(appointment)}>{t('common.edit')}</button>
+                    <button type="button" className="btn-delete-row" onClick={() => definirRendezVousASupprimer(appointment)}>{t('common.delete')}</button>
                   </td>
                 </tr>
               ))}
-              {!rendezVousFiltres.length && <tr><td className="inventory-empty" colSpan="6">Aucun rendez-vous ne correspond aux filtres.</td></tr>}
+              {!rendezVousFiltres.length && <tr><td className="inventory-empty" colSpan="6">{t('dash.appointments.emptyFiltered')}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -405,51 +431,51 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
         <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) definirFormulaireOuvert(false); }}>
           <section className="appointment-modal" role="dialog" aria-modal="true" aria-labelledby="appointment-form-title">
             <div className="appointment-modal-heading">
-              <div><p className="dashboard-eyebrow">PLANNING</p><h2 id="appointment-form-title">{appointmentToEdit ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'}</h2></div>
-              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => { definirFormulaireOuvert(false); definirRendezVousAModifier(null); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+              <div><p className="dashboard-eyebrow">{t('dash.appointments.eyebrow')}</p><h2 id="appointment-form-title">{appointmentToEdit ? t('dash.appointments.editTitle') : t('dash.appointments.new')}</h2></div>
+              <button type="button" className="modal-close" aria-label={t('common.close')} onClick={() => { definirFormulaireOuvert(false); definirRendezVousAModifier(null); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
             <p className="appointment-form-date">
-              Choisissez le patient, la date et le motif du rendez-vous.
+              {t('dash.appointments.formIntro')}
             </p>
             <form onSubmit={ajouterRendezVous}>
               <label>
-                Nom du patient
-                <input value={patientName} onChange={(e) => definirNomPatient(e.target.value)} required autoFocus placeholder="Ex. Sara Bennani" />
+                {t('dash.appointments.patientName')}
+                <input value={patientName} onChange={(e) => definirNomPatient(e.target.value)} required autoFocus placeholder={t('dash.appointments.patientPlaceholder')} />
               </label>
               <label>
-                Date
+                {t('dash.appointments.date')}
                 <input type="date" value={dateValue} onChange={(e) => definirDateFormulaire(e.target.value)} required />
               </label>
               <label>
-                Heure
+                {t('dash.appointments.time')}
                 <select value={startTime} onChange={(e) => definirHeureDebut(e.target.value)}>
                   {hoursList.map((time) => <option key={time} value={time}>{time}</option>)}
                 </select>
               </label>
               <label>
-                Motif
-                <input value={reason} onChange={(e) => definirMotif(e.target.value)} required placeholder="Ex. Consultation" />
+                {t('dash.appointments.reason')}
+                <input value={reason} onChange={(e) => definirMotif(e.target.value)} required placeholder={t('dash.appointments.reasonPlaceholder')} />
               </label>
               <label>
-                Statut
+                {t('common.status')}
                 <select value={status} onChange={(e) => definirStatut(e.target.value)}>
-                  <option>En attente</option>
-                  <option>Confirmé</option>
-                  <option>Terminé</option>
-                  <option>Annulé</option>
+                  <option value="En attente">{t('dash.appointments.pending')}</option>
+                  <option value="Confirmé">{t('dash.appointments.confirmed')}</option>
+                  <option value="Terminé">{t('dash.appointments.completed')}</option>
+                  <option value="Annulé">{t('dash.appointments.cancelled')}</option>
                 </select>
               </label>
               {formError && <p className="billing-form-error" role="alert">{formError}</p>}
               <div className="appointment-form-actions">
-                <button type="button" className="calendar-today" onClick={() => { definirFormulaireOuvert(false); definirRendezVousAModifier(null); }}>Annuler</button>
-                <button type="submit" className="dashboard-primary-button">{appointmentToEdit ? 'Enregistrer les modifications' : 'Ajouter au planning'}</button>
+                <button type="button" className="calendar-today" onClick={() => { definirFormulaireOuvert(false); definirRendezVousAModifier(null); }}>{t('common.cancel')}</button>
+                <button type="submit" className="dashboard-primary-button">{appointmentToEdit ? t('dash.appointments.saveChanges') : t('dash.appointments.addToSchedule')}</button>
               </div>
             </form>
           </section>
         </div>
       )}
       {appointmentToDelete && (
-        <ConfirmDeleteModal itemName={`${appointmentToDelete.patient} · ${appointmentToDelete.date} à ${appointmentToDelete.start}`} itemType="le rendez-vous de"
+        <ConfirmDeleteModal itemName={`${appointmentToDelete.patient} · ${appointmentToDelete.date} ${t('dash.appointments.at')} ${appointmentToDelete.start}`} itemType={t('dash.appointments.deleteItemType')}
           annuler={() => definirRendezVousASupprimer(null)} confirmer={confirmerSuppressionRendezVous} />
       )}
     </section>

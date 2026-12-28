@@ -59,6 +59,42 @@
     gap: 12px;
 }
 
+.language-selector {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 50px;
+    border: 1px solid #d6e4ec;
+    background: #f4f9fb;
+}
+
+.language-selector button {
+    border: none;
+    background: transparent;
+    color: var(--primary-dark);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.language-selector button.is-active {
+    background: var(--primary);
+    color: #fff;
+}
+
+body.dark .language-selector {
+    background: #1c3148;
+    border-color: #2c4663;
+}
+
+body.dark .language-selector button {
+    color: #e6eef5;
+}
+
 .user-greeting {
     color: var(--primary-dark);
     font-weight: 600;

@@ -1,16 +1,19 @@
 // src/pages/About.jsx
 import '../styles/about.css';
+import { useLangue } from '../i18n/i18n.jsx';
 
 function About() {
+  const { t } = useLangue();
+
   return (
     <div className="about-page">
       
       {/* ================= EN-TÊTE DE LA PAGE ================= */}
       <section className="about-header">
         <div className="about-header-content">
-          <h1 className="about-title">À propos de <span className="text-gradient">Denta</span></h1>
+          <h1 className="about-title">{t('about.title')} <span className="text-gradient">Denta</span></h1>
           <p className="about-subtitle">
-            Plus de <strong>10 ans d'expérience</strong> à votre service pour des sourires éclatants et une santé bucco-dentaire irréprochable.
+            {t('about.subtitle1')} <strong>{t('about.subtitleStrong')}</strong> {t('about.subtitle2')}
           </p>
         </div>
       </section>
@@ -19,32 +22,26 @@ function About() {
       <section className="about-story">
         <div className="story-container">
           <div className="story-text">
-            <h2>Notre Mission</h2>
-            <p>
-              Au sein du cabinet Denta, nous croyons que chaque patient mérite des soins personnalisés dans un environnement rassurant et moderne. 
-              Depuis plus de 10 ans, notre équipe pluridisciplinaire met son expertise et sa bienveillance au service de votre sourire.
-            </p>
-            <p>
-              Nous combinons des technologies de pointe (radiographie numérique, empreintes 3D, Invisalign) avec une approche humaine, 
-              pour que chaque visite soit une expérience agréable et sans douleur.
-            </p>
+            <h2>{t('about.mission')}</h2>
+            <p>{t('about.missionP1')}</p>
+            <p>{t('about.missionP2')}</p>
             <div className="story-stats">
               <div className="stat-item">
                 <span className="stat-number">+10</span>
-                <span className="stat-label">Années d'expérience</span>
+                <span className="stat-label">{t('about.statYears')}</span>
               </div>
               <div className="stat-item">
                 <span className="stat-number">+2000</span>
-                <span className="stat-label">Patients satisfaits</span>
+                <span className="stat-label">{t('about.statPatients')}</span>
               </div>
               <div className="stat-item">
                 <span className="stat-number">2</span>
-                <span className="stat-label">Expertes dévouées</span>
+                <span className="stat-label">{t('about.statExperts')}</span>
               </div>
             </div>
           </div>
           <div className="story-image">
-            <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=800&auto=format&fit=crop" alt="Cabinet dentaire Denta" />
+            <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?q=80&w=800&auto=format&fit=crop" alt={t('about.imageAlt')} />
           </div>
         </div>
       </section>
@@ -53,7 +50,7 @@ function About() {
       <section className="about-team">
         <div className="team-header">
           <div className="line"></div>
-          <h2>Notre Équipe d'Expertes</h2>
+          <h2>{t('about.teamTitle')}</h2>
           <div className="line"></div>
         </div>
         
@@ -66,16 +63,16 @@ function About() {
             </div>
             <div className="team-info">
               <h3>Dr. Houda</h3>
-              <p className="team-role">Chirurgienne-Dentiste</p>
+              <p className="team-role">{t('about.roleSurgeon')}</p>
               
               <div className="team-details">
                 <div className="detail-item">
                   <i className="bi bi-briefcase-fill"></i>
-                  <span><strong>7 ans</strong> d'expérience</span>
+                  <span><strong>7 ans</strong> {t('about.yearsExperience')}</span>
                 </div>
                 <div className="detail-item">
                   <i className="bi bi-mortarboard-fill"></i>
-                  <span>Diplômée de l'Université de <strong>Rabat</strong></span>
+                  <span>{t('about.degreeRabat1')} <strong>Rabat</strong></span>
                 </div>
               </div>
             </div>
@@ -88,16 +85,16 @@ function About() {
             </div>
             <div className="team-info">
               <h3>Dr. Meryem</h3>
-              <p className="team-role">Orthodontiste & Esthéticienne</p>
+              <p className="team-role">{t('about.roleOrtho')}</p>
               
               <div className="team-details">
                 <div className="detail-item">
                   <i className="bi bi-briefcase-fill"></i>
-                  <span><strong>10 ans</strong> d'expérience</span>
+                  <span><strong>10 ans</strong> {t('about.yearsExperience')}</span>
                 </div>
                 <div className="detail-item">
                   <i className="bi bi-mortarboard-fill"></i>
-                  <span>Diplômée au <strong>Canada</strong></span>
+                  <span>{t('about.degreeCanada1')} <strong>Canada</strong></span>
                 </div>
               </div>
             </div>
@@ -108,10 +105,10 @@ function About() {
 
       {/* ================= CALL TO ACTION ================= */}
       <section className="about-cta">
-        <h2>Prêt à retrouver votre plus beau sourire ?</h2>
-        <p>Prenez rendez-vous dès aujourd'hui avec l'une de nos expertes.</p>
+        <h2>{t('about.ctaTitle')}</h2>
+        <p>{t('about.ctaDesc')}</p>
         <a href="/login" className="btn-hero-primary">
-          <i className="bi bi-calendar-check"></i> Prendre rendez-vous
+          <i className="bi bi-calendar-check"></i> {t('hero.book')}
         </a>
       </section>
 

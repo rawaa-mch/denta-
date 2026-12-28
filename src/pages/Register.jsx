@@ -4,8 +4,10 @@ import { useNavigate, Link } from 'react-router-dom';
 import '../styles/auth.css';
 import logo from '../assets/logo.png';
 import toothImg from '../assets/hero1.png';
+import { useLangue } from '../i18n/i18n.jsx';
 
 function Register() {
+  const { t } = useLangue();
   const navigate = useNavigate();
 
   const [name, definirNom] = useState('');
@@ -20,12 +22,12 @@ function Register() {
 
     // Validation de base
     if (password !== confirmPassword) {
-      definirErreur("Les mots de passe ne correspondent pas.");
+      definirErreur('register.errorMismatch');
       return;
     }
 
     if (password.length < 6) {
-      definirErreur("Le mot de passe doit contenir au moins 6 caractères.");
+      definirErreur('register.errorShort');
       return;
     }
 
@@ -36,7 +38,7 @@ function Register() {
       // On vérifie si l'email existe déjà
       const emailExists = registeredUsers.find(u => u.email === email);
       if (emailExists) {
-        definirErreur("Cet email est déjà utilisé.");
+        definirErreur('register.errorEmailUsed');
         return;
       }
 
@@ -60,31 +62,31 @@ function Register() {
 
     } catch (err) {
       console.error(err);
-      definirErreur("Erreur lors de l'inscription.");
+      definirErreur('register.errorGeneric');
     }
   };
 
   return (
     <div className="auth-page">
       <div className="auth-image">
-        <img src={toothImg} alt="Dent 3D" />
-        <h2>Rejoignez-nous</h2>
-        <p>Créez votre compte pour gérer vos rendez-vous.</p>
+        <img src={toothImg} alt={t('login.imageAlt')} />
+        <h2>{t('register.welcome')}</h2>
+        <p>{t('register.welcomeDesc')}</p>
       </div>
 
       <div className="auth-form-container">
         <div className="auth-card">
-          <img src={logo} alt="Logo" className="auth-logo" />
-          <h1 className="auth-title">Inscription</h1>
-          <p className="auth-subtitle">Remplissez le formulaire ci-dessous.</p>
+          <img src={logo} alt={t('login.logoAlt')} className="auth-logo" />
+          <h1 className="auth-title">{t('register.title')}</h1>
+          <p className="auth-subtitle">{t('register.subtitle')}</p>
 
           <form className="auth-form" onSubmit={gererInscription}>
             
             <div className="auth-input-group">
-              <label>Nom complet</label>
+              <label>{t('form.fullName')}</label>
               <input 
                 type="text" 
-                placeholder="Votre nom"
+                placeholder={t('form.namePlaceholder')}
                 value={name}
                 onChange={(e) => definirNom(e.target.value)}
                 required 
@@ -92,10 +94,10 @@ function Register() {
             </div>
 
             <div className="auth-input-group">
-              <label>Email</label>
+              <label>{t('form.email')}</label>
               <input 
                 type="email" 
-                placeholder="exemple@app.com"
+                placeholder={t('form.emailPlaceholder')}
                 value={email}
                 onChange={(e) => definirCourriel(e.target.value)}
                 required 
@@ -103,10 +105,10 @@ function Register() {
             </div>
 
             <div className="auth-input-group">
-              <label>Mot de passe</label>
+              <label>{t('form.password')}</label>
               <input 
                 type="password" 
-                placeholder="••••••••"
+                placeholder={t('form.passwordPlaceholder')}
                 value={password}
                 onChange={(e) => definirMotDePasse(e.target.value)}
                 required 
@@ -114,10 +116,10 @@ function Register() {
             </div>
 
             <div className="auth-input-group">
-              <label>Confirmer le mot de passe</label>
+              <label>{t('form.confirmPassword')}</label>
               <input 
                 type="password" 
-                placeholder="••••••••"
+                placeholder={t('form.passwordPlaceholder')}
                 value={confirmPassword}
                 onChange={(e) => definirConfirmationMotDePasse(e.target.value)}
                 required 
@@ -126,17 +128,17 @@ function Register() {
 
             {error && (
               <div className="error-message">
-                <i className="bi bi-exclamation-circle-fill"></i> {error}
+                <i className="bi bi-exclamation-circle-fill"></i> {t(error)}
               </div>
             )}
 
             <button type="submit" className="btn-auth">
-              S'inscrire <i className="bi bi-person-plus-fill"></i>
+              {t('register.submit')} <i className="bi bi-person-plus-fill"></i>
             </button>
           </form>
 
           <div className="auth-switch">
-            Déjà un compte ? <Link to="/login">Se connecter</Link>
+            {t('register.hasAccount')} <Link to="/login">{t('register.loginLink')}</Link>
           </div>
         </div>
       </div>

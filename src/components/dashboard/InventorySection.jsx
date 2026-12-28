@@ -4,9 +4,17 @@ import { comparerValeurs, exporterCSV } from './dashboardHelpers';
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import EntityDetails from './EntityDetails';
+import { useLangue } from '../../i18n/i18n.jsx';
 
 // Section Gestion du stock (code simple et lisible)
 function InventorySection({ inventory, mettreAJourStock }) {
+  const { t } = useLangue();
+  const typeLibelle = (type) => type === 'Médicaments'
+    ? t('dash.inventory.medications') : t('dash.inventory.dentalSupplies');
+  const unitLibelle = (unit) => unit === 'unités' ? t('dash.inventory.units')
+    : unit === 'boîtes' ? t('dash.inventory.boxes')
+      : unit === 'flacons' ? t('dash.inventory.bottles')
+        : unit === 'tubes' ? t('dash.inventory.tubes') : unit;
   // États des filtres et de la pagination
   const [activeFilter, definirFiltreActif] = useState('all');
   const [search, definirRecherche] = useState('');
@@ -103,8 +111,8 @@ function InventorySection({ inventory, mettreAJourStock }) {
   const exporterStockCSV = () => {
     exporterCSV(
       'stock.csv',
-      ['Nom', 'Catégorie', 'SKU', 'Fournisseur', 'Quantité', 'Unité', 'Seuil', 'Prix unitaire'],
-      inventorySortie.map((item) => [item.name, item.type, item.sku, item.supplier, item.quantity, item.unit, item.minimum, item.unitPrice])
+      [t('common.name'), t('dash.inventory.category'), 'SKU', t('dash.inventory.supplier'), t('dash.inventory.quantity'), t('dash.inventory.unit'), t('dash.inventory.threshold'), t('dash.inventory.unitPrice')],
+      inventorySortie.map((item) => [item.name, typeLibelle(item.type), item.sku, item.supplier, item.quantity, unitLibelle(item.unit), item.minimum, item.unitPrice])
     );
   };
 
@@ -128,7 +136,7 @@ function InventorySection({ inventory, mettreAJourStock }) {
     if (!name.trim() || !supplier.trim() || !Number.isFinite(quantityNumber) || quantityNumber < 0
       || !Number.isInteger(quantityNumber) || !Number.isFinite(minimumNumber) || minimumNumber < 0
       || !Number.isInteger(minimumNumber) || !Number.isFinite(priceNumber) || priceNumber < 0) {
-      definirErreurFormulaire('Vérifiez le nom, le fournisseur, la quantité, le seuil et le prix.');
+      definirErreurFormulaire(t('dash.inventory.formError'));
       return;
     }
 
@@ -150,8 +158,8 @@ function InventorySection({ inventory, mettreAJourStock }) {
       ? inventory.map((item) => item.id === itemToEdit.id ? newProduct : item)
       : [...inventory, newProduct]);
     definirMessageSucces(itemToEdit
-      ? `Le produit « ${newProduct.name} » a bien été modifié.`
-      : `Le produit « ${newProduct.name} » a bien été ajouté.`);
+      ? `${t('dash.inventory.updatedPrefix')} « ${newProduct.name} »${t('dash.inventory.updatedSuffix')}`
+      : `${t('dash.inventory.addedPrefix')} « ${newProduct.name} »${t('dash.inventory.addedSuffix')}`);
     definirFormulaireOuvert(false);
     definirProduitAModifier(null);
   };
@@ -169,14 +177,14 @@ function InventorySection({ inventory, mettreAJourStock }) {
       definirPageActuelle(maxPage);
     }
 
-    definirMessageSucces(`Le produit « ${itemToDelete.name} » a bien été supprimé.`);
+    definirMessageSucces(`${t('dash.inventory.deletedPrefix')} « ${itemToDelete.name} »${t('dash.inventory.deletedSuffix')}`);
     definirProduitASupprimer(null);
   };
 
   const filterTabs = [
-    { id: 'all', label: 'Tous les produits', count: inventory.length },
-    { id: 'in', label: 'En stock', count: inStockCount },
-    { id: 'alerts', label: 'Alertes', count: alertsCount },
+    { id: 'all', label: t('dash.inventory.allProducts'), count: inventory.length },
+    { id: 'in', label: t('dash.inventory.inStock'), count: inStockCount },
+    { id: 'alerts', label: t('dash.inventory.alerts'), count: alertsCount },
   ];
 
   const totalItems = inventory.length || 1;
@@ -187,23 +195,23 @@ function InventorySection({ inventory, mettreAJourStock }) {
       <section className="inventory-page">
         <EntityDetails
           title={item.name}
-          subtitle={`Référence ${item.sku} · ${item.type}`}
+          subtitle={`${t('dash.inventory.reference')} ${item.sku} · ${typeLibelle(item.type)}`}
           fields={[
-            { label: 'Catégorie', value: item.type },
+            { label: t('dash.inventory.category'), value: typeLibelle(item.type) },
             { label: 'SKU', value: item.sku },
-            { label: 'Fournisseur', value: item.supplier },
-            { label: 'Quantité', value: `${item.quantity} ${item.unit}` },
-            { label: 'Seuil d’alerte', value: item.minimum },
-            { label: 'Prix unitaire', value: formaterMontant(item.unitPrice) },
-            { label: 'Valeur totale', value: formaterMontant(item.quantity * item.unitPrice) },
-            { label: 'Statut', value: { in: 'En stock', low: 'Stock faible', out: 'Rupture' }[obtenirStatutStock(item)] },
+            { label: t('dash.inventory.supplier'), value: item.supplier },
+            { label: t('dash.inventory.quantity'), value: `${item.quantity} ${unitLibelle(item.unit)}` },
+            { label: t('dash.inventory.alertThreshold'), value: item.minimum },
+            { label: t('dash.inventory.unitPrice'), value: formaterMontant(item.unitPrice) },
+            { label: t('dash.inventory.totalValue'), value: formaterMontant(item.quantity * item.unitPrice) },
+            { label: t('common.status'), value: { in: t('dash.inventory.inStock'), low: t('dash.inventory.lowStock'), out: t('dash.inventory.outOfStock') }[obtenirStatutStock(item)] },
           ]}
           onBack={() => definirDetailProduit(null)}
           onEdit={() => { definirDetailProduit(null); ouvrirModificationProduit(item); }}
           onDelete={() => { definirDetailProduit(null); definirProduitASupprimer(item); }}
         />
         {itemToDelete && (
-          <ConfirmDeleteModal itemName={itemToDelete.name} itemType="le produit"
+          <ConfirmDeleteModal itemName={itemToDelete.name} itemType={t('dash.inventory.deleteItemType')}
             annuler={() => definirProduitASupprimer(null)} confirmer={confirmerSuppression} />
         )}
       </section>
@@ -213,13 +221,13 @@ function InventorySection({ inventory, mettreAJourStock }) {
     <section className="inventory-page">
       <header className="inventory-heading">
         <div>
-          <p className="dashboard-eyebrow">GESTION DES FOURNITURES</p>
-          <h1>Gestion du stock</h1>
-          <p>Suivez les médicaments et le matériel dentaire disponibles.</p>
+          <p className="dashboard-eyebrow">{t('dash.inventory.eyebrow')}</p>
+          <h1>{t('dash.nav.inventory')}</h1>
+          <p>{t('dash.inventory.subtitle')}</p>
         </div>
         <button className="dashboard-primary-button" onClick={ouvrirAjoutProduit}>
           <i className="bi bi-plus-lg" aria-hidden="true"></i>
-          Nouveau produit
+          {t('dash.inventory.newProduct')}
         </button>
       </header>
 
@@ -229,55 +237,55 @@ function InventorySection({ inventory, mettreAJourStock }) {
             <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
             {successMessage}
           </span>
-          <button type="button" className="delete-success-close" aria-label="Fermer le message" onClick={() => definirMessageSucces('')}>
+          <button type="button" className="delete-success-close" aria-label={t('dash.inventory.closeMessage')} onClick={() => definirMessageSucces('')}>
             <i className="bi bi-x-lg" aria-hidden="true"></i>
           </button>
         </div>
       )}
 
-      <section className="inventory-summary" aria-label="Résumé du stock">
+      <section className="inventory-summary" aria-label={t('dash.inventory.summaryAria')}>
         <article className="inventory-summary-card">
           <span className="inventory-summary-icon asset-icon"><i className="bi bi-currency-exchange" aria-hidden="true"></i></span>
-          <div><span>Valeur du stock</span><strong>{formaterMontant(totalAssetValue)}</strong></div>
+          <div><span>{t('dash.inventory.stockValue')}</span><strong>{formaterMontant(totalAssetValue)}</strong></div>
         </article>
         <article className="inventory-summary-card">
           <span className="inventory-summary-icon product-icon"><i className="bi bi-box-seam" aria-hidden="true"></i></span>
-          <div><span>Produits référencés</span><strong>{inventory.length} <small>produits</small></strong></div>
+          <div><span>{t('dash.inventory.listedProducts')}</span><strong>{inventory.length} <small>{t('dash.inventory.productsCount')}</small></strong></div>
         </article>
         <article className="inventory-alert-card">
           <span className="inventory-summary-icon alert-icon"><i className="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
           <div>
-            <strong>{alertsCount} alertes de stock</strong>
-            <span>{lowStockCount} faible · {outStockCount} en rupture</span>
+            <strong>{alertsCount} {t('common.stockAlerts')}</strong>
+            <span>{lowStockCount} {t('dash.inventory.lowShort')} · {outStockCount} {t('dash.inventory.outShort')}</span>
           </div>
         </article>
       </section>
 
-      <div className="inventory-stock-overview" aria-label="Répartition des produits">
+      <div className="inventory-stock-overview" aria-label={t('dash.inventory.distributionAria')}>
         <div className="inventory-stock-bar">
           <span className="stock-bar-in" style={{ width: `${inventory.length ? (inStockCount / totalItems) * 100 : 0}%` }}></span>
           <span className="stock-bar-low" style={{ width: `${inventory.length ? (lowStockCount / totalItems) * 100 : 0}%` }}></span>
           <span className="stock-bar-out" style={{ width: `${inventory.length ? (outStockCount / totalItems) * 100 : 0}%` }}></span>
         </div>
         <div className="inventory-stock-legend">
-          <span><i className="status-dot dot-in"></i>En stock : {inStockCount}</span>
-          <span><i className="status-dot dot-low"></i>Stock faible : {lowStockCount}</span>
-          <span><i className="status-dot dot-out"></i>Rupture : {outStockCount}</span>
+          <span><i className="status-dot dot-in"></i>{t('dash.inventory.inStock')} : {inStockCount}</span>
+          <span><i className="status-dot dot-low"></i>{t('dash.inventory.lowStock')} : {lowStockCount}</span>
+          <span><i className="status-dot dot-out"></i>{t('dash.inventory.outOfStock')} : {outStockCount}</span>
         </div>
       </div>
 
       {alertsCount > 0 && (
         <div className="inventory-alert-banner" role="status">
           <i className="bi bi-exclamation-circle" aria-hidden="true"></i>
-          <span><strong>Vérifiez les niveaux de stock.</strong> {alertsCount} produit(s) nécessitent un réapprovisionnement.</span>
+          <span><strong>{t('dash.inventory.checkLevels')}</strong> {alertsCount} {t('dash.inventory.restockNeeded')}</span>
           <button onClick={() => { definirFiltreActif('alerts'); definirPageActuelle(1); }}>
-            Voir les alertes <i className="bi bi-arrow-right" aria-hidden="true"></i>
+            {t('dash.inventory.viewAlerts')} <i className="bi bi-arrow-right" aria-hidden="true"></i>
           </button>
         </div>
       )}
 
       <section className="inventory-panel">
-        <div className="inventory-tabs" role="tablist" aria-label="Filtrer les produits par état">
+        <div className="inventory-tabs" role="tablist" aria-label={t('dash.inventory.filterAria')}>
           {filterTabs.map((tab) => (
             <button
               className={`inventory-tab ${activeFilter === tab.id ? 'is-active' : ''}`}
@@ -303,8 +311,8 @@ function InventorySection({ inventory, mettreAJourStock }) {
                 definirRecherche(e.target.value);
                 definirPageActuelle(1);
               }}
-              placeholder="Rechercher un produit, SKU ou fournisseur..."
-              aria-label="Rechercher dans le stock"
+              placeholder={t('dash.inventory.searchPlaceholder')}
+              aria-label={t('dash.inventory.searchAria')}
             />
           </label>
           <label className="inventory-type-filter">
@@ -315,24 +323,24 @@ function InventorySection({ inventory, mettreAJourStock }) {
                 definirFiltreType(e.target.value);
                 definirPageActuelle(1);
               }}
-              aria-label="Filtrer par catégorie"
+              aria-label={t('dash.inventory.filterCategoryAria')}
             >
-              <option value="all">Toutes les catégories</option>
-              <option value="Médicaments">Médicaments</option>
-              <option value="Matériel dentaire">Matériel dentaire</option>
+              <option value="all">{t('dash.inventory.allCategories')}</option>
+              <option value="Médicaments">{t('dash.inventory.medications')}</option>
+              <option value="Matériel dentaire">{t('dash.inventory.dentalSupplies')}</option>
             </select>
           </label>
           <label className="inventory-type-filter">
             <i className="bi bi-sort-down" aria-hidden="true"></i>
-            <select value={sortKey} onChange={(e) => definirTri(e.target.value)} aria-label="Trier les produits par">
-              <option value="name">Nom</option>
-              <option value="type">Catégorie</option>
-              <option value="quantity">Quantité</option>
-              <option value="unitPrice">Prix unitaire</option>
+            <select value={sortKey} onChange={(e) => definirTri(e.target.value)} aria-label={t('dash.inventory.sortAria')}>
+              <option value="name">{t('common.name')}</option>
+              <option value="type">{t('dash.inventory.category')}</option>
+              <option value="quantity">{t('dash.inventory.quantity')}</option>
+              <option value="unitPrice">{t('dash.inventory.unitPrice')}</option>
             </select>
           </label>
           <button type="button" className="calendar-today" onClick={exporterStockCSV}>
-            <i className="bi bi-download" aria-hidden="true"></i> Exporter CSV
+            <i className="bi bi-download" aria-hidden="true"></i> {t('dash.inventory.exportCsv')}
           </button>
         </div>
 
@@ -340,20 +348,20 @@ function InventorySection({ inventory, mettreAJourStock }) {
           <table className="inventory-table">
             <thead>
               <tr>
-                <th>Produit</th>
-                <th>Catégorie</th>
+                <th>{t('dash.inventory.product')}</th>
+                <th>{t('dash.inventory.category')}</th>
                 <th>SKU</th>
-                <th>Fournisseur</th>
-                <th>Quantité</th>
-                <th>Statut</th>
-                <th>Valeur</th>
-                <th>Actions</th>
+                <th>{t('dash.inventory.supplier')}</th>
+                <th>{t('dash.inventory.quantity')}</th>
+                <th>{t('common.status')}</th>
+                <th>{t('dash.inventory.value')}</th>
+                <th>{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
               {visibleInventory.map((item) => {
                 const status = obtenirStatutStock(item);
-                const statusLabels = { in: 'En stock', low: 'Stock faible', out: 'Rupture' };
+                const statusLabels = { in: t('dash.inventory.inStock'), low: t('dash.inventory.lowStock'), out: t('dash.inventory.outOfStock') };
 
                 return (
                   <tr key={item.id}>
@@ -363,16 +371,16 @@ function InventorySection({ inventory, mettreAJourStock }) {
                       </span>
                       <strong>{item.name}</strong>
                     </td>
-                    <td>{item.type}</td>
+                    <td>{typeLibelle(item.type)}</td>
                     <td className="inventory-sku">{item.sku}</td>
                     <td><i className="bi bi-building inventory-vendor-icon" aria-hidden="true"></i>{item.supplier}</td>
                     <td>
                       <div className="inventory-quantity-control">
-                        <button onClick={() => modifierQuantiteStock(item.id, -1)} disabled={item.quantity === 0} aria-label={`Retirer une unité de ${item.name}`}>
+                        <button onClick={() => modifierQuantiteStock(item.id, -1)} disabled={item.quantity === 0} aria-label={`${t('dash.inventory.removeUnitPrefix')} ${item.name}`}>
                           <i className="bi bi-dash" aria-hidden="true"></i>
                         </button>
-                        <strong>{item.quantity}</strong><span>{item.unit}</span>
-                        <button onClick={() => modifierQuantiteStock(item.id, 1)} aria-label={`Ajouter une unité à ${item.name}`}>
+                        <strong>{item.quantity}</strong><span>{unitLibelle(item.unit)}</span>
+                        <button onClick={() => modifierQuantiteStock(item.id, 1)} aria-label={`${t('dash.inventory.addUnitPrefix')} ${item.name}`}>
                           <i className="bi bi-plus" aria-hidden="true"></i>
                         </button>
                       </div>
@@ -380,12 +388,12 @@ function InventorySection({ inventory, mettreAJourStock }) {
                     <td><span className={`inventory-status status-${status}`}><i></i>{statusLabels[status]}</span></td>
                     <td className="inventory-value">{formaterMontant(item.quantity * item.unitPrice)}</td>
                     <td>
-                      <button type="button" className="text-button" onClick={() => definirDetailProduit(item)}>Détails</button>
+                      <button type="button" className="text-button" onClick={() => definirDetailProduit(item)}>{t('dash.inventory.details')}</button>
                       <button type="button" className="btn-edit-row" onClick={() => ouvrirModificationProduit(item)}>
-                        <i className="bi bi-pencil" aria-hidden="true"></i>Modifier
+                        <i className="bi bi-pencil" aria-hidden="true"></i>{t('common.edit')}
                       </button>
                       <button type="button" className="btn-delete-row" onClick={() => definirProduitASupprimer(item)}>
-                        <i className="bi bi-trash" aria-hidden="true"></i>Supprimer
+                        <i className="bi bi-trash" aria-hidden="true"></i>{t('common.delete')}
                       </button>
                     </td>
                   </tr>
@@ -399,12 +407,12 @@ function InventorySection({ inventory, mettreAJourStock }) {
                       <i className={`bi ${inventory.length ? 'bi-search' : 'bi-box-seam'}`} aria-hidden="true"></i>
                       <span>
                         {inventory.length
-                          ? 'Aucun produit ne correspond à ces filtres.'
-                          : 'Votre stock est vide. Ajoutez les produits de votre cabinet.'}
+                          ? t('dash.inventory.emptyFiltered')
+                          : t('dash.inventory.emptyStock')}
                       </span>
                       {!inventory.length && (
                         <button className="text-button" onClick={() => definirFormulaireOuvert(true)}>
-                          Ajouter un produit <i className="bi bi-arrow-right" aria-hidden="true"></i>
+                          {t('dash.inventory.addProduct')} <i className="bi bi-arrow-right" aria-hidden="true"></i>
                         </button>
                       )}
                     </div>
@@ -433,40 +441,40 @@ function InventorySection({ inventory, mettreAJourStock }) {
         <div className="appointment-modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { definirFormulaireOuvert(false); definirProduitAModifier(null); } }}>
           <section className="appointment-modal inventory-modal" role="dialog" aria-modal="true" aria-labelledby="inventory-form-title">
             <div className="appointment-modal-heading">
-              <div><p className="dashboard-eyebrow">GESTION DU STOCK</p><h2 id="inventory-form-title">{itemToEdit ? 'Modifier un produit' : 'Ajouter un produit'}</h2></div>
-              <button type="button" className="modal-close" aria-label="Fermer" onClick={() => { definirFormulaireOuvert(false); definirProduitAModifier(null); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
+              <div><p className="dashboard-eyebrow">{t('dash.inventory.modalEyebrow')}</p><h2 id="inventory-form-title">{itemToEdit ? t('dash.inventory.editProduct') : t('dash.inventory.addProduct')}</h2></div>
+              <button type="button" className="modal-close" aria-label={t('common.close')} onClick={() => { definirFormulaireOuvert(false); definirProduitAModifier(null); }}><i className="bi bi-x-lg" aria-hidden="true"></i></button>
             </div>
-            <p className="appointment-form-date">Renseignez les informations de l’article et son seuil d’alerte.</p>
+            <p className="appointment-form-date">{t('dash.inventory.formIntro')}</p>
             <form noValidate onSubmit={enregistrerProduit}>
-              <label>Nom du produit<input value={name} onChange={(e) => definirNom(e.target.value)} required autoFocus placeholder="Ex. Gants nitrile" /></label>
+              <label>{t('dash.inventory.productName')}<input value={name} onChange={(e) => definirNom(e.target.value)} required autoFocus placeholder={t('dash.inventory.productPlaceholder')} /></label>
               <label>
-                Catégorie
+                {t('dash.inventory.category')}
                 <select value={type} onChange={(e) => setType(e.target.value)}>
-                  <option>Médicaments</option>
-                  <option>Matériel dentaire</option>
+                  <option value="Médicaments">{t('dash.inventory.medications')}</option>
+                  <option value="Matériel dentaire">{t('dash.inventory.dentalSupplies')}</option>
                 </select>
               </label>
               <div className="appointment-form-row">
-                <label>Quantité initiale<input type="number" min="0" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} required /></label>
-                <label>Seuil d’alerte<input type="number" min="0" step="1" value={minimum} onChange={(e) => setMinimum(e.target.value)} required /></label>
+                <label>{t('dash.inventory.initialQuantity')}<input type="number" min="0" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} required /></label>
+                <label>{t('dash.inventory.alertThreshold')}<input type="number" min="0" step="1" value={minimum} onChange={(e) => setMinimum(e.target.value)} required /></label>
               </div>
               <div className="appointment-form-row">
                 <label>
-                  Unité
+                  {t('dash.inventory.unit')}
                   <select value={unit} onChange={(e) => setUnit(e.target.value)}>
-                    <option>unités</option>
-                    <option>boîtes</option>
-                    <option>flacons</option>
-                    <option>tubes</option>
+                    <option value="unités">{t('dash.inventory.units')}</option>
+                    <option value="boîtes">{t('dash.inventory.boxes')}</option>
+                    <option value="flacons">{t('dash.inventory.bottles')}</option>
+                    <option value="tubes">{t('dash.inventory.tubes')}</option>
                   </select>
                 </label>
-                <label>Prix unitaire (DH)<input type="number" min="0" step="0.01" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} required /></label>
+                <label>{t('dash.inventory.unitPrice')} (DH)<input type="number" min="0" step="0.01" value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} required /></label>
               </div>
-              <label>Fournisseur<input value={supplier} onChange={(e) => setSupplier(e.target.value)} required placeholder="Nom du fournisseur" /></label>
+              <label>{t('dash.inventory.supplier')}<input value={supplier} onChange={(e) => setSupplier(e.target.value)} required placeholder={t('dash.inventory.supplierPlaceholder')} /></label>
               {formError && <p className="billing-form-error" role="alert">{formError}</p>}
               <div className="appointment-form-actions">
-                <button type="button" className="calendar-today" onClick={() => { definirFormulaireOuvert(false); definirProduitAModifier(null); }}>Annuler</button>
-                <button type="submit" className="dashboard-primary-button"><i className="bi bi-plus-lg" aria-hidden="true"></i>{itemToEdit ? 'Enregistrer les modifications' : 'Ajouter au stock'}</button>
+                <button type="button" className="calendar-today" onClick={() => { definirFormulaireOuvert(false); definirProduitAModifier(null); }}>{t('common.cancel')}</button>
+                <button type="submit" className="dashboard-primary-button"><i className="bi bi-plus-lg" aria-hidden="true"></i>{itemToEdit ? t('dash.inventory.saveChanges') : t('dash.inventory.addToStock')}</button>
               </div>
             </form>
           </section>
@@ -476,7 +484,7 @@ function InventorySection({ inventory, mettreAJourStock }) {
       {itemToDelete && (
         <ConfirmDeleteModal
           itemName={itemToDelete.name}
-          itemType="le produit"
+          itemType={t('dash.inventory.deleteItemType')}
           annuler={() => definirProduitASupprimer(null)}
           confirmer={confirmerSuppression}
         />

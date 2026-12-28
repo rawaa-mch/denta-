@@ -3,8 +3,11 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import '../styles/nav.css';
 import logo from '../assets/logo.png';
+import SelecteurLangue from '../i18n/SelecteurLangue';
+import { useLangue } from '../i18n/i18n.jsx';
 
 function Navbar() {
+  const { t } = useLangue();
   const [menuOpen, definirMenuOuvert] = useState(false);
 
   // État du mode sombre (Dark / Light), sauvegardé dans localStorage
@@ -41,26 +44,28 @@ function Navbar() {
       <div className="navbar-container">
         
         <Link to="/" className="navbar-logo">
-          <img src={logo} alt="Logo Denta" className="logo-img" />
+          <img src={logo} alt={t('nav.logoAlt')} className="logo-img" />
         </Link>
 
         <ul className={`navbar-links ${menuOpen ? 'open' : ''}`}>
-          <li><Link to="/" className={classeLien('/')}>Accueil</Link></li>
-          <li><Link to="/about" className={classeLien('/about')}>À propos</Link></li>
-          <li><Link to="/contact" className={classeLien('/contact')}>Contactez-nous</Link></li>
+          <li><Link to="/" className={classeLien('/')}>{t('nav.home')}</Link></li>
+          <li><Link to="/about" className={classeLien('/about')}>{t('nav.about')}</Link></li>
+          <li><Link to="/contact" className={classeLien('/contact')}>{t('nav.contact')}</Link></li>
           {session?.role === 'admin' && (
-            <li><Link to="/dashboard" className={classeLien('/dashboard')}>TableauDeBord</Link></li>
+            <li><Link to="/dashboard" className={classeLien('/dashboard')}>{t('nav.dashboard')}</Link></li>
           )}
         </ul>
 
         <div className="navbar-actions">
+          <SelecteurLangue />
+
           {/* Bouton pour changer entre mode clair et mode sombre */}
           <button
             type="button"
             className="btn-theme"
             onClick={() => definirModeSombre(!darkMode)}
-            title={darkMode ? 'Mode clair' : 'Mode sombre'}
-            aria-label={darkMode ? 'Activer le mode clair' : 'Activer le mode sombre'}
+            title={darkMode ? t('nav.lightMode') : t('nav.darkMode')}
+            aria-label={darkMode ? t('nav.enableLight') : t('nav.enableDark')}
           >
             <i className={darkMode ? 'bi bi-sun-fill' : 'bi bi-moon-fill'}></i>
           </button>
@@ -68,15 +73,15 @@ function Navbar() {
           {session ? (
             // Si connecté
             <>
-              <span className="user-greeting">Bonjour, {session.name}</span>
+              <span className="user-greeting">{t('nav.hello')} {session.name}</span>
               <button onClick={deconnecterUtilisateur} className="btn-login btn-logout">
-                <i className="bi bi-box-arrow-right"></i> Déconnexion
+                <i className="bi bi-box-arrow-right"></i> {t('nav.logout')}
               </button>
             </> 
           ) : (
             // Si non connecté
             <Link to="/login" className="btn-login">
-              <i className="bi bi-box-arrow-in-right"></i> Connexion
+              <i className="bi bi-box-arrow-in-right"></i> {t('nav.login')}
             </Link>
           )}
         </div>

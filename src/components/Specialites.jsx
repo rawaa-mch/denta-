@@ -1,6 +1,7 @@
 // src/components/Specialites.jsx
 import { useEffect, useRef } from 'react';
 import '../styles/specialite.css';
+import { useLangue } from '../i18n/i18n.jsx';
 
 // Importation des images
 import facette from '../assets/facette.jfif';
@@ -10,6 +11,7 @@ import occlusodontie from '../assets/occlusodontie.jpg';
 import soins from '../assets/soins.jpg';
 
 function Specialites() {
+  const { langue, t } = useLangue();
   const trackRef = useRef(null);
 
   useEffect(() => {
@@ -57,7 +59,7 @@ function Specialites() {
       track.removeEventListener('mouseout', reprendreAnimation);
       clone.remove();
     };
-  }, []);
+  }, [langue]);
 
   return (
     <section id="specialites" className="specialties-section">
@@ -65,11 +67,11 @@ function Specialites() {
       {/* En-tête */}
       <div className="specialties-header">
         <div className="line"></div>
-        <h2 className="specialties-title">Nos Spécialités</h2>
+        <h2 className="specialties-title">{t('specialties.title')}</h2>
         <div className="line"></div>
       </div>
       <p className="specialties-subtitle">
-        Une expertise complète pour prendre soin de votre sourire à Casablanca.
+        {t('specialties.subtitle')}
       </p>
 
       {/* Carrousel */}
@@ -82,55 +84,55 @@ function Specialites() {
             {/* Carte 1 : Facettes */}
             <div className="specialty-card">
               <div className="card-image-wrapper">
-                <img src={facette} alt="Facettes Dentaires" />
+                <img src={facette} alt={t('specialties.facetteAlt')} />
               </div>
               <div className="card-content">
-                <h3>Facettes</h3>
-                <p>Un sourire harmonieux grâce à une esthétique dentaire personnalisée.</p>
+                <h3>{t('specialties.facetteTitle')}</h3>
+                <p>{t('specialties.facetteDesc')}</p>
               </div>
             </div>
 
             {/* Carte 2 : Blanchiment */}
             <div className="specialty-card">
               <div className="card-image-wrapper">
-                <img src={blanchiment} alt="Blanchiment Dentaire" />
+                <img src={blanchiment} alt={t('specialties.blanchimentAlt')} />
               </div>
               <div className="card-content">
-                <h3>Blanchiment</h3>
-                <p>Retrouvez un sourire lumineux grâce à un éclaircissement dentaire.</p>
+                <h3>{t('specialties.blanchimentTitle')}</h3>
+                <p>{t('specialties.blanchimentDesc')}</p>
               </div>
             </div>
 
             {/* Carte 3 : Invisalign */}
             <div className="specialty-card">
               <div className="card-image-wrapper">
-                <img src={invisalign} alt="Invisalign" />
+                <img src={invisalign} alt={t('specialties.invisalignAlt')} />
               </div>
               <div className="card-content">
-                <h3>Invisalign</h3>
-                <p>Alignez vos dents progressivement avec des gouttières transparentes.</p>
+                <h3>{t('specialties.invisalignTitle')}</h3>
+                <p>{t('specialties.invisalignDesc')}</p>
               </div>
             </div>
 
             {/* Carte 4 : Occlusodontie */}
             <div className="specialty-card">
               <div className="card-image-wrapper">
-                <img src={occlusodontie} alt="Occlusodontie" />
+                <img src={occlusodontie} alt={t('specialties.occlusodontieAlt')} />
               </div>
               <div className="card-content">
-                <h3>Occlusodontie</h3>
-                <p>Améliorez l'équilibre de votre mâchoire et le confort de votre occlusion.</p>
+                <h3>{t('specialties.occlusodontieTitle')}</h3>
+                <p>{t('specialties.occlusodontieDesc')}</p>
               </div>
             </div>
 
             {/* Carte 5 : Soins Courants */}
             <div className="specialty-card">
               <div className="card-image-wrapper">
-                <img src={soins} alt="Soins Courants" />
+                <img src={soins} alt={t('specialties.soinsAlt')} />
               </div>
               <div className="card-content">
-                <h3>Soins Courants</h3>
-                <p>Préservez votre santé bucco-dentaire grâce à des soins adaptés.</p>
+                <h3>{t('specialties.soinsTitle')}</h3>
+                <p>{t('specialties.soinsDesc')}</p>
               </div>
             </div>
 

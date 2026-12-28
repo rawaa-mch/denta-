@@ -4,8 +4,10 @@ import { useNavigate, Link } from 'react-router-dom';
 import '../styles/auth.css';
 import logo from '../assets/logo.png';
 import toothImg from '../assets/hero1.png';
+import { useLangue } from '../i18n/i18n.jsx';
 
 function Login() {
+  const { t } = useLangue();
   const navigate = useNavigate();
   
   // États pour les champs
@@ -40,11 +42,11 @@ function Login() {
         navigate(user.role === 'admin' ? '/dashboard' : '/');
       } else {
         // Échec
-        definirErreur("Email ou mot de passe incorrect.");
+        definirErreur('login.errorInvalid');
       }
     } catch (err) {
       console.error(err);
-      definirErreur("Une erreur est survenue lors de la connexion.");
+      definirErreur('login.errorGeneric');
     }
   };
 
@@ -52,25 +54,25 @@ function Login() {
     <div className="auth-page">
       {/* Partie Gauche : Design */}
       <div className="auth-image">
-        <img src={toothImg} alt="Dent 3D" />
-        <h2>Bienvenue chez Denta</h2>
-        <p>Connectez-vous pour accéder à votre espace sécurisé.</p>
+        <img src={toothImg} alt={t('login.imageAlt')} />
+        <h2>{t('login.welcome')}</h2>
+        <p>{t('login.welcomeDesc')}</p>
       </div>
 
       {/* Partie Droite : Formulaire */}
       <div className="auth-form-container">
         <div className="auth-card">
-          <img src={logo} alt="Logo" className="auth-logo" />
-          <h1 className="auth-title">Connexion</h1>
-          <p className="auth-subtitle">Entrez vos identifiants pour continuer.</p>
+          <img src={logo} alt={t('login.logoAlt')} className="auth-logo" />
+          <h1 className="auth-title">{t('login.title')}</h1>
+          <p className="auth-subtitle">{t('login.subtitle')}</p>
 
           <form className="auth-form" onSubmit={gererConnexion}>
             
             <div className="auth-input-group">
-              <label>Email</label>
+              <label>{t('form.email')}</label>
               <input 
                 type="email" 
-                placeholder="exemple@app.com"
+                placeholder={t('form.emailPlaceholder')}
                 value={email}
                 onChange={(e) => definirCourriel(e.target.value)}
                 required 
@@ -78,10 +80,10 @@ function Login() {
             </div>
 
             <div className="auth-input-group">
-              <label>Mot de passe</label>
+              <label>{t('form.password')}</label>
               <input 
                 type="password" 
-                placeholder="••••••••"
+                placeholder={t('form.passwordPlaceholder')}
                 value={password}
                 onChange={(e) => definirMotDePasse(e.target.value)}
                 required 
@@ -91,17 +93,17 @@ function Login() {
             {/* Message d'erreur */}
             {error && (
               <div className="error-message">
-                <i className="bi bi-exclamation-circle-fill"></i> {error}
+                <i className="bi bi-exclamation-circle-fill"></i> {t(error)}
               </div>
             )}
 
             <button type="submit" className="btn-auth">
-              Se connecter <i className="bi bi-box-arrow-in-right"></i>
+              {t('login.submit')} <i className="bi bi-box-arrow-in-right"></i>
             </button>
           </form>
 
           <div className="auth-switch">
-            Pas encore de compte ? <Link to="/register">S'inscrire</Link>
+            {t('login.noAccount')} <Link to="/register">{t('login.registerLink')}</Link>
           </div>
         </div>
       </div>

@@ -1,8 +1,11 @@
 // src/components/Footer.jsx
 import '../styles/footer.css';
 import logo from '../assets/logo.png';
+import { useLangue } from '../i18n/i18n.jsx';
 
 function Footer() {
+  const { t } = useLangue();
+
   return (
     <footer className="footer">
       
@@ -17,9 +20,9 @@ function Footer() {
       {/* ================= LE CONTENU DU FOOTER ================= */}
       <div className="footer-container">
         <div className="footer-col">
-          <img src={logo} alt="Logo Denta" className="footer-logo" />
+          <img src={logo} alt={t('nav.logoAlt')} className="footer-logo" />
           <p className="footer-desc">
-            Votre partenaire de confiance pour un sourire éclatant. Des soins de qualité, une équipe attentive et des technologies modernes à Casablanca.
+            {t('footer.desc')}
           </p>
           <div className="social-links">
             <a href="#"><i className="bi bi-facebook"></i></a>
@@ -30,28 +33,28 @@ function Footer() {
         </div>
 
         <div className="footer-col">
-          <h3>Liens Rapides</h3>
+          <h3>{t('footer.quickLinks')}</h3>
           <ul className="footer-links">
-            <li><a href="#home">Accueil</a></li>
-            <li><a href="#about">À propos</a></li>
-            <li><a href="#specialites">Nos Spécialités</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="#home">{t('nav.home')}</a></li>
+            <li><a href="#about">{t('nav.about')}</a></li>
+            <li><a href="#specialites">{t('specialties.title')}</a></li>
+            <li><a href="#contact">{t('footer.contact')}</a></li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h3>Horaires d'ouverture</h3>
+          <h3>{t('footer.hours')}</h3>
           <ul className="footer-links">
-            <li>Lundi - Vendredi : <span>09h00 - 19h00</span></li>
-            <li>Samedi : <span>09h00 - 14h00</span></li>
-            <li>Dimanche : <span>Fermé</span></li>
+            <li>{t('footer.weekdays')} <span>09h00 - 19h00</span></li>
+            <li>{t('footer.saturday')} <span>09h00 - 14h00</span></li>
+            <li>{t('footer.sunday')} <span>{t('footer.closed')}</span></li>
           </ul>
         </div>
 
         <div className="footer-col">
-          <h3>Contact</h3>
+          <h3>{t('footer.contact')}</h3>
           <ul className="footer-contact">
-            <li><i className="bi bi-geo-alt-fill"></i> 12 Rue des Dents, Casablanca</li>
+            <li><i className="bi bi-geo-alt-fill"></i> {t('footer.address')}</li>
             <li><i className="bi bi-telephone-fill"></i> +212 6 52 23 93 85</li>
             <li><i className="bi bi-envelope-fill"></i> contact@dentacare.ma</li>
           </ul>
@@ -59,7 +62,7 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>&copy; 2026 Denta Cabinet Dentaire. Tous droits réservés.</p>
+        <p>&copy; 2026 {t('footer.rights')}</p>
       </div>
     </footer>
   );

@@ -24,6 +24,10 @@ body {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+html[dir="rtl"] body {
+    font-family: 'Tahoma', 'Segoe UI', system-ui, sans-serif;
+}
+
 /* Les liens par défaut */
 a {
     text-decoration: none;

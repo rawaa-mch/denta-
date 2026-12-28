@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLangue } from '../i18n/i18n.jsx';
 import '../styles/dashboard.css';
 import {
   DASHBOARD_STORAGE_KEYS,
@@ -14,12 +15,12 @@ import MedicalRecordsSection from '../components/dashboard/MedicalRecordsSection
 
 // Menu latéral du tableau de bord
 const navigation = [
-  { id: 'overview', label: 'Dashboard', icon: 'bi-grid-1x2' },
-  { id: 'patients', label: 'Patients', icon: 'bi-people' },
-  { id: 'appointments', label: 'Rendez-vous', icon: 'bi-calendar2-week' },
-  { id: 'records', label: 'Dossiers médicaux', icon: 'bi-clipboard2-pulse' },
-  { id: 'billing', label: 'Facturation', icon: 'bi-receipt' },
-  { id: 'inventory', label: 'Gestion du stock', icon: 'bi-box-seam' },
+  { id: 'overview', labelKey: 'dash.nav.overview', icon: 'bi-grid-1x2' },
+  { id: 'patients', labelKey: 'dash.nav.patients', icon: 'bi-people' },
+  { id: 'appointments', labelKey: 'dash.nav.appointments', icon: 'bi-calendar2-week' },
+  { id: 'records', labelKey: 'dash.nav.records', icon: 'bi-clipboard2-pulse' },
+  { id: 'billing', labelKey: 'dash.nav.billing', icon: 'bi-receipt' },
+  { id: 'inventory', labelKey: 'dash.nav.inventory', icon: 'bi-box-seam' },
 ];
 
 // Clés utilisées dans localStorage
@@ -31,6 +32,7 @@ const {
 } = DASHBOARD_STORAGE_KEYS;
 
 function Dashboard() {
+  const { t } = useLangue();
   const [activeSection, definirSectionActive] = useState('overview');
   const [dataLoaded, definirDonneesChargees] = useState(false);
   const [loadError, definirErreurChargement] = useState('');
@@ -62,7 +64,7 @@ function Dashboard() {
       } catch (error) {
         console.error('Erreur de chargement du tableau de bord :', error);
         if (isMounted) {
-          definirErreurChargement(error instanceof Error ? error.message : 'Une erreur inconnue est survenue.');
+          definirErreurChargement(error instanceof Error ? error.message : 'common.unknownError');
         }
       }
     }
@@ -117,7 +119,7 @@ function Dashboard() {
     } catch (error) {
       console.error('Erreur de réinitialisation des données :', error);
       definirErreurReinitialisation(
-        error instanceof Error ? error.message : 'La réinitialisation des données a échoué.'
+        error instanceof Error ? error.message : 'common.resetFailed'
       );
       definirReinitialisationEnCours(false);
     }
@@ -189,13 +191,13 @@ function Dashboard() {
         <div className="dashboard-load-state" role={loadError ? 'alert' : 'status'}>
           {loadError ? (
             <>
-              <p>Impossible de charger le tableau de bord : {loadError}</p>
+              <p>{t('common.dashboardLoadError')} {t(loadError)}</p>
               <button type="button" className="dashboard-primary-button" onClick={() => definirTentativeChargement((attempt) => attempt + 1)}>
-                Réessayer
+                {t('common.retry')}
               </button>
             </>
           ) : (
-            <p>Chargement du tableau de bord…</p>
+            <p>{t('common.loadingDashboard')}</p>
           )}
         </div>
       </main>
@@ -206,8 +208,8 @@ function Dashboard() {
     <main className="dashboard-page">
       <div className="dashboard-layout">
         {/* Menu de navigation à gauche */}
-        <aside className="dashboard-sidebar" aria-label="Navigation du tableau de bord">
-          <div className="sidebar-title">ESPACE CABINET</div>
+        <aside className="dashboard-sidebar" aria-label={t('dash.sidebar.navAria')}>
+          <div className="sidebar-title">{t('dash.space')}</div>
           <nav>
             {navigation.map((item) => (
               <button
@@ -217,9 +219,9 @@ function Dashboard() {
                 aria-current={activeSection === item.id ? 'page' : undefined}
               >
                 <i className={`bi ${item.icon}`} aria-hidden="true"></i>
-                {item.label}
+                {t(item.labelKey)}
                 {item.id === 'inventory' && inventoryAlertCount > 0 && (
-                  <span className="sidebar-alert" aria-label={`${inventoryAlertCount} alertes de stock`}>
+                  <span className="sidebar-alert" aria-label={`${inventoryAlertCount} ${t('common.stockAlerts')}`}>
                     {inventoryAlertCount}
                   </span>
                 )}
@@ -230,8 +232,8 @@ function Dashboard() {
           <div className="sidebar-help">
             <i className="bi bi-info-circle" aria-hidden="true"></i>
             <div>
-              <strong>Besoin d’aide ?</strong>
-              <span>Contactez l’assistance du cabinet.</span>
+              <strong>{t('dash.helpTitle')}</strong>
+              <span>{t('dash.helpText')}</span>
             </div>
           </div>
           <button
@@ -240,27 +242,27 @@ function Dashboard() {
             onClick={() => { definirErreurReinitialisation(''); definirConfirmationReinitialisation(true); }}
           >
             <i className="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
-            Réinitialiser les données
+            {t('dash.reset')}
           </button>
         </aside>
 
         {/* Contenu principal à droite */}
         <div className="dashboard-content">
           <div className="dashboard-mobile-heading">
-            <span>ESPACE CABINET</span>
+            <span>{t('dash.space')}</span>
             <select
               value={activeSection}
               onChange={(e) => definirSectionActive(e.target.value)}
-              aria-label="Choisir une section"
+              aria-label={t('dash.chooseSection')}
             >
               {navigation.map((item) => (
-                <option value={item.id} key={item.id}>{item.label}</option>
+                <option value={item.id} key={item.id}>{t(item.labelKey)}</option>
               ))}
             </select>
             <button
               type="button"
               className="dashboard-reset-button dashboard-reset-button-mobile"
-              aria-label="Réinitialiser les données"
+              aria-label={t('dash.reset')}
               onClick={() => { definirErreurReinitialisation(''); definirConfirmationReinitialisation(true); }}
             >
               <i className="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
@@ -277,13 +279,13 @@ function Dashboard() {
           <section className="appointment-modal" role="alertdialog" aria-modal="true" aria-labelledby="reset-dialog-title">
             <div className="appointment-modal-heading">
               <div>
-                <p className="dashboard-eyebrow">RÉINITIALISATION</p>
-                <h2 id="reset-dialog-title">Restaurer les données initiales</h2>
+                <p className="dashboard-eyebrow">{t('dash.resetEyebrow')}</p>
+                <h2 id="reset-dialog-title">{t('dash.resetTitle')}</h2>
               </div>
               <button
                 type="button"
                 className="modal-close"
-                aria-label="Fermer"
+                aria-label={t('common.close')}
                 disabled={resetting}
                 onClick={() => definirConfirmationReinitialisation(false)}
               >
@@ -291,13 +293,13 @@ function Dashboard() {
               </button>
             </div>
             <p className="confirm-modal-message">
-              Cette action remplacera les patients, rendez-vous, factures et produits actuels par les données de départ du projet. Les dossiers médicaux enregistrés seront également supprimés.
+              {t('dash.resetMessage')}
             </p>
             <div className="confirm-modal-warning">
               <i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-              Cette action est définitive. Les données supprimées ne pourront pas être récupérées.
+              {t('dash.resetWarning')}
             </div>
-            {resetError && <p className="billing-form-error" role="alert">{resetError}</p>}
+            {resetError && <p className="billing-form-error" role="alert">{t(resetError)}</p>}
             <div className="appointment-form-actions">
               <button
                 type="button"
@@ -305,7 +307,7 @@ function Dashboard() {
                 disabled={resetting}
                 onClick={() => definirConfirmationReinitialisation(false)}
               >
-                Annuler
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -314,7 +316,7 @@ function Dashboard() {
                 onClick={reinitialiserDonnees}
               >
                 <i className="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
-                {resetting ? 'Réinitialisation…' : 'Restaurer les données initiales'}
+                {resetting ? t('dash.resetInProgress') : t('dash.resetTitle')}
               </button>
             </div>
           </section>

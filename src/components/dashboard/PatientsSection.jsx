@@ -3,6 +3,7 @@ import { calculerAge, afficherAge, formaterDateNaissance, obtenirInitiales, lire
 import PaginationBar from './PaginationBar';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import EntityDetails from './EntityDetails';
+import MedicalRecordsSection from './MedicalRecordsSection';
 import { comparerValeurs, exporterCSV } from './dashboardHelpers';
 import { useLangue } from '../../i18n/i18n.jsx';
 
@@ -38,7 +39,6 @@ function traduireValeurPatient(valeur, t) {
   if (valeur === 'Homme') return t('dash.patients.genderMale');
   if (valeur === 'Non précisé') return t('dash.patients.genderUnspecified');
   if (valeur === 'Non renseigné') return t('dash.patients.notSpecified');
-  if (valeur === 'Aucune connue') return t('dash.patients.noKnownAllergies');
   return valeur;
 }
 
@@ -90,11 +90,7 @@ function PatientFormModal({ patient, fermer, enregistrer }) {
   const [status, definirStatut] = useState(patient && patient.status ? patient.status : 'Nouveau');
   const [phone, definirTelephone] = useState(patient ? patient.phone : '');
   const [email, definirCourriel] = useState(patient && patient.email !== '—' ? patient.email : '');
-  const [bloodGroup, definirGroupeSanguin] = useState(patient && patient.bloodGroup ? patient.bloodGroup : 'Non renseigné');
   const [address, definirAdresse] = useState(patient && patient.address !== '—' ? patient.address : '');
-  const [allergies, definirAllergies] = useState(
-    patient && patient.allergies && patient.allergies !== 'Aucune connue' ? patient.allergies : ''
-  );
   const [error, definirErreur] = useState('');
 
   // 2. Calcul automatique de l'âge dès que le jour, le mois ou l'année change
@@ -143,12 +139,8 @@ function PatientFormModal({ patient, fermer, enregistrer }) {
       return;
     }
 
-    const cleanAllergies = allergies.trim() || 'Aucune connue';
     const details = [];
     if (calculatedAge !== null) details.push(ageDisplay);
-    if (cleanAllergies !== 'Aucune connue') {
-      details.push(`${t('dash.patients.allergiesPrefix')} ${cleanAllergies}`);
-    }
     if (cleanPhone) details.push(cleanPhone);
 
     enregistrer({
@@ -160,9 +152,7 @@ function PatientFormModal({ patient, fermer, enregistrer }) {
       status,
       phone: cleanPhone,
       email: email.trim() || '—',
-      bloodGroup,
       address: address.trim() || '—',
-      allergies: cleanAllergies,
       detail: details.join(' · ') || t('dash.patients.noAdditionalInfo'),
     });
   };
@@ -294,29 +284,13 @@ function PatientFormModal({ patient, fermer, enregistrer }) {
             </label>
           </div>
 
-          <div className="appointment-form-row">
-            <label>
-              {t('dash.patients.bloodGroup')}
-              <select value={bloodGroup} onChange={(e) => definirGroupeSanguin(e.target.value)}>
-                <option value="Non renseigné">{t('dash.patients.notSpecified')}</option>
-                <option value="A+">A+</option>
-                <option value="A-">A-</option>
-                <option value="B+">B+</option>
-                <option value="B-">B-</option>
-                <option value="AB+">AB+</option>
-                <option value="AB-">AB-</option>
-                <option value="O+">O+</option>
-                <option value="O-">O-</option>
-              </select>
-            </label>
-            <label>
-              {t('common.status')}
-              <select value={status} onChange={(e) => definirStatut(e.target.value)}>
-                <option value="Nouveau">{t('dash.patients.statusNew')}</option>
-                <option value="Actif">{t('dash.patients.statusActive')}</option>
-              </select>
-            </label>
-          </div>
+          <label>
+            {t('common.status')}
+            <select value={status} onChange={(e) => definirStatut(e.target.value)}>
+              <option value="Nouveau">{t('dash.patients.statusNew')}</option>
+              <option value="Actif">{t('dash.patients.statusActive')}</option>
+            </select>
+          </label>
 
           <label>
             {t('dash.patients.addressOptional')}
@@ -325,16 +299,6 @@ function PatientFormModal({ patient, fermer, enregistrer }) {
               value={address}
               onChange={(e) => definirAdresse(e.target.value)}
               placeholder={`${t('dash.patients.exampleAbbr')} Casablanca`}
-            />
-          </label>
-
-          <label>
-            {t('dash.patients.allergiesOptional')}
-            <input
-              type="text"
-              value={allergies}
-              onChange={(e) => definirAllergies(e.target.value)}
-              placeholder={t('dash.patients.allergiesPlaceholder')}
             />
           </label>
 
@@ -372,7 +336,7 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
   // 1. Filtrer les patients selon le texte recherché
   const searchLower = search.trim().toLowerCase();
   const filteredPatients = patients.filter((patient) => {
-    const text = `${patient.name} ${patient.phone} ${patient.email} ${patient.allergies || ''} ${patient.address || ''} ${patient.birthDate || ''} ${patient.birthYear || ''}`.toLowerCase();
+    const text = `${patient.name} ${patient.phone} ${patient.email} ${patient.address || ''} ${patient.birthDate || ''} ${patient.birthYear || ''}`.toLowerCase();
     return (!searchLower || text.includes(searchLower))
       && (statusFilter === 'all' || patient.status === statusFilter);
   });
@@ -392,14 +356,12 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
       t('dash.patients.gender'),
       t('common.phone'),
       t('common.email'),
-      t('dash.patients.bloodGroup'),
       t('common.status'),
       t('common.address'),
-      t('dash.patients.allergies'),
     ];
     const lignes = patientsTries.map((patient) => [
       patient.name, patient.birthDate || patient.birthYear, patient.gender, patient.phone,
-      patient.email, patient.bloodGroup, patient.status, patient.address, patient.allergies,
+      patient.email, patient.status, patient.address,
     ]);
     exporterCSV('patients.csv', colonnes, lignes);
   };
@@ -417,9 +379,7 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
             { label: t('common.phone'), value: patient.phone },
             { label: t('common.email'), value: patient.email },
             { label: t('dash.patients.gender'), value: traduireValeurPatient(patient.gender, t) },
-            { label: t('dash.patients.bloodGroup'), value: traduireValeurPatient(patient.bloodGroup, t) },
             { label: t('common.address'), value: patient.address },
-            { label: t('dash.patients.allergies'), value: traduireValeurPatient(patient.allergies, t) },
           ]}
           onBack={() => definirPatientDetail(null)}
           onEdit={() => {
@@ -431,6 +391,7 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
             definirPatientASupprimer(patient);
           }}
         />
+        <MedicalRecordsSection patient={patient} />
         {patientToDelete && (
           <ConfirmDeleteModal
             itemName={patientToDelete.name}
@@ -568,17 +529,14 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
                 <th>{t('dash.patients.age')}</th>
                 <th>{t('common.phone')}</th>
                 <th>{t('common.email')}</th>
-                <th>{t('dash.patients.allergies')}</th>
                 <th>{t('common.status')}</th>
                 <th>{t('common.actions')}</th>
               </tr>
             </thead>
             <tbody>
               {visiblePatients.map((patient) => {
-                const hasAllergy = patient.allergies && patient.allergies !== 'Aucune connue';
                 const extraList = [];
                 if (patient.gender && patient.gender !== 'Non précisé') extraList.push(traduireValeurPatient(patient.gender, t));
-                if (patient.bloodGroup && patient.bloodGroup !== 'Non renseigné') extraList.push(traduireValeurPatient(patient.bloodGroup, t));
                 if (patient.address && patient.address !== '—') extraList.push(patient.address);
 
                 let birthInfo = '';
@@ -609,13 +567,6 @@ function PatientsSection({ patients, mettreAJourPatients, apresRenommerPatient }
                     </td>
                     <td>{patient.phone}</td>
                     <td>{patient.email}</td>
-                    <td>
-                      {hasAllergy ? (
-                        <span className="table-badge badge-danger">{patient.allergies}</span>
-                      ) : (
-                        <span className="allergy-none">{t('dash.patients.noKnownAllergies')}</span>
-                      )}
-                    </td>
                     <td>
                       <span className={`table-badge ${patient.status === 'Nouveau' ? 'badge-info' : 'badge-success'}`}>
                         {traduireStatut(patient.status, t)}

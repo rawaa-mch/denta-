@@ -1181,15 +1181,6 @@
     background: #ffeded;
 }
 
-.allergy-none {
-    color: #8995a5;
-    font-size: 0.72rem;
-}
-
-.text-allergy-alert {
-    color: #c34e53 !important;
-}
-
 .patients-table td:nth-child(3),
 .patients-table td:nth-child(4) {
     color: #718096;
@@ -3137,10 +3128,6 @@
         color: #53647b;
     }
 
-    .print-patient-allergies {
-        grid-column: 1 / -1;
-    }
-
     .print-record-table {
         width: 100%;
         border-collapse: collapse;
@@ -3184,4 +3171,46 @@
     gap: 1rem;
     padding: 2rem;
     text-align: center;
+}
+
+.dashboard-notif-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding: 0.9rem 1.15rem;
+    border-radius: 14px;
+    background: #eef8fc;
+    border: 1px solid #bce4f3;
+    color: #0f3d56;
+}
+
+.dashboard-notif-content {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.dashboard-notif-content i {
+    font-size: 1.2rem;
+    color: #0096c7;
+}
+
+.dashboard-notif-content strong {
+    display: block;
+    font-size: 0.95rem;
+}
+
+.dashboard-notif-content span {
+    display: block;
+    font-size: 0.85rem;
+    color: #4a6b7c;
+}
+
+.dashboard-notif-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
 }

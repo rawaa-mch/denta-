@@ -1,5 +1,6 @@
 // src/components/Hero.jsx
 import '../styles/hero.css';
+import { Link } from 'react-router-dom';
 import heroImg from '../assets/hero1.png';
 import { useLangue } from '../i18n/i18n.jsx';
 
@@ -22,9 +23,9 @@ function Hero() {
             {t('hero.desc')}
           </p>
           <div className="hero-buttons">
-            <a href="/login" className="btn-hero-primary">
+            <Link to="/contact" className="btn-hero-primary">
               <i className="bi bi-calendar-check"></i> {t('hero.book')} <i className="bi bi-arrow-right"></i>
-            </a>
+            </Link>
             <a href="#about" className="btn-hero-play">
               <div className="play-icon"><i className="bi bi-play-fill"></i></div> {t('hero.discover')}
             </a>

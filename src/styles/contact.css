@@ -105,6 +105,7 @@
 
 /* Champs de saisie */
 .input-group input,
+.input-group select,
 .input-group textarea {
     width: 100%;
     padding: 15px 15px 15px 45px; /* Padding à gauche pour l'icône */
@@ -118,11 +119,34 @@
 }
 
 .input-group input:focus,
+.input-group select:focus,
 .input-group textarea:focus {
     outline: none;
     border-color: var(--primary);
     background: white;
     box-shadow: 0 0 0 4px rgba(0, 150, 199, 0.1);
+}
+
+.contact-field-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+}
+
+.contact-field-wrapper {
+    width: 100%;
+}
+
+.contact-success-banner {
+    background: #e7f9f2;
+    color: #0b6d4a;
+    border: 1px solid #bce8d7;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 500;
 }
 
 .input-group textarea {

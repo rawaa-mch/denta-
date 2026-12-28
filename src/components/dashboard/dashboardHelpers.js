@@ -8,6 +8,7 @@ export const DASHBOARD_STORAGE_KEYS = {
 };
 
 export const MEDICAL_RECORDS_STORAGE_KEY = 'denta-medical-records';
+export const APPOINTMENT_NOTIFICATIONS_KEY = 'denta-appointment-notifications';
 
 // 1. Lire une liste sauvegardée dans le navigateur (localStorage)
 export function lireDepuisStockage(key, fallback = []) {
@@ -62,6 +63,7 @@ export async function reinitialiserDonneesTableauDeBord() {
   await chargerDonneesInitiales();
   Object.values(DASHBOARD_STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
   localStorage.removeItem(MEDICAL_RECORDS_STORAGE_KEY);
+  localStorage.removeItem(APPOINTMENT_NOTIFICATIONS_KEY);
 }
 
 // 2. Calculer automatiquement l'âge à partir de la date de naissance (Jour/Mois/Année)

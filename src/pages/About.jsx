@@ -1,5 +1,6 @@
 // src/pages/About.jsx
 import '../styles/about.css';
+import { Link } from 'react-router-dom';
 import { useLangue } from '../i18n/i18n.jsx';
 
 function About() {
@@ -107,9 +108,9 @@ function About() {
       <section className="about-cta">
         <h2>{t('about.ctaTitle')}</h2>
         <p>{t('about.ctaDesc')}</p>
-        <a href="/login" className="btn-hero-primary">
+        <Link to="/contact" className="btn-hero-primary">
           <i className="bi bi-calendar-check"></i> {t('hero.book')}
-        </a>
+        </Link>
       </section>
 
     </div>

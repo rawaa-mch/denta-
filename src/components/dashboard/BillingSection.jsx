@@ -32,9 +32,7 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
   const [currentPage, definirPageActuelle] = useState(1);
   const [itemsPerPage, definirElementsParPage] = useState(10);
   const [search, definirRecherche] = useState('');
-  const [statusFilter, definirFiltreStatut] = useState('all');
   const [patientFilter, definirFiltrePatient] = useState('all');
-  const [sortKey, definirTri] = useState('patient');
 
   // Calcul des totaux avec reduce
   const { collectedAmount, remainingAmount } = invoices.reduce((totals, invoice) => {
@@ -44,16 +42,10 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
   }, { collectedAmount: 0, remainingAmount: 0 });
 
   const facturesFiltrees = invoices.filter((invoice) => {
-    const status = invoice.amount === invoice.paidAmount
-      ? 'Payée'
-      : invoice.paidAmount > 0 ? 'Partiellement payée' : 'En attente';
     const matchesSearch = invoice.patient.toLowerCase().includes(search.trim().toLowerCase());
     return matchesSearch
-      && (statusFilter === 'all' || status === statusFilter)
       && (patientFilter === 'all' || invoice.patient === patientFilter);
-  }).sort((a, b) => {
-    return comparerValeurs(a[sortKey], b[sortKey]);
-  });
+  }).sort((a, b) => comparerValeurs(a.patient, b.patient));
   const startIndex = (currentPage - 1) * itemsPerPage;
   const visibleInvoices = facturesFiltrees.slice(startIndex, startIndex + itemsPerPage);
   const paymentInvoice = invoices.find((inv) => inv.id === paymentInvoiceId);
@@ -278,25 +270,10 @@ function BillingSection({ invoices, mettreAJourFactures, patients }) {
           <label>{t('common.search')}
             <input value={search} onChange={(e) => { definirRecherche(e.target.value); definirPageActuelle(1); }} placeholder={t('dash.billing.searchPlaceholder')} />
           </label>
-          <label>{t('common.status')}
-            <select value={statusFilter} onChange={(e) => { definirFiltreStatut(e.target.value); definirPageActuelle(1); }}>
-              <option value="all">{t('dash.billing.allStatuses')}</option>
-              <option value="En attente">{t('dash.billing.pending')}</option>
-              <option value="Partiellement payée">{t('dash.billing.partiallyPaid')}</option>
-              <option value="Payée">{t('dash.billing.paid')}</option>
-            </select>
-          </label>
           <label>{t('dash.billing.patient')}
             <select value={patientFilter} onChange={(e) => { definirFiltrePatient(e.target.value); definirPageActuelle(1); }}>
               <option value="all">{t('dash.billing.allPatients')}</option>
               {[...new Set(invoices.map((invoice) => invoice.patient))].sort((a, b) => a.localeCompare(b, 'fr')).map((name) => <option key={name}>{name}</option>)}
-            </select>
-          </label>
-          <label>{t('dash.billing.sortBy')}
-            <select value={sortKey} onChange={(e) => definirTri(e.target.value)}>
-              <option value="patient">{t('dash.billing.patient')}</option>
-              <option value="amount">{t('dash.billing.amount')}</option>
-              <option value="paidAmount">{t('dash.billing.paidAmount')}</option>
             </select>
           </label>
           <button type="button" className="calendar-today" onClick={exporterFacturesCSV}>

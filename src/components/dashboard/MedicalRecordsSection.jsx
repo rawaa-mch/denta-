@@ -44,18 +44,16 @@ function traduireValeurDossier(valeur, t) {
   if (valeur === 'Homme') return t('dash.patients.genderMale');
   if (valeur === 'Non précisé') return t('dash.patients.genderUnspecified');
   if (valeur === 'Non renseigné') return t('dash.patients.notSpecified');
-  if (valeur === 'Aucune connue') return t('dash.patients.noKnownAllergies');
   if (valeur === 'Consultation') return t('dash.records.typeConsultation');
   if (valeur === 'Diagnostic') return t('dash.records.typeDiagnostic');
   if (valeur === 'Traitement') return t('dash.records.typeTreatment');
   return valeur;
 }
 
-// Section Dossiers médicaux : historique, prescriptions et documents
-function MedicalRecordsSection({ patients, ajouterPatient }) {
+// Dossier médical d'un patient : historique, prescriptions et documents
+function MedicalRecordsSection({ patient }) {
   const { t } = useLangue();
   const [activeTab, definirOngletActif] = useState('history');
-  const [selectedPatientId, definirPatientSelectionne] = useState(() => patients[0]?.id ?? '');
   const [initialStorage] = useState(() => lireDossiersMedicaux(t));
   const [recordsByPatient, definirDossiersMedicaux] = useState(initialStorage.records);
   const [storageError, definirErreurStockage] = useState(initialStorage.error);
@@ -69,7 +67,7 @@ function MedicalRecordsSection({ patients, ajouterPatient }) {
 
   const [exportDate] = useState(() => new Date().toLocaleDateString('fr-FR'));
 
-  const currentPatient = patients.find((p) => String(p.id) === String(selectedPatientId)) || patients[0];
+  const currentPatient = patient;
   const currentRecord = currentPatient
     ? recordsByPatient[String(currentPatient.id)] || creerDossierMedicalVide()
     : creerDossierMedicalVide();
@@ -96,19 +94,9 @@ function MedicalRecordsSection({ patients, ajouterPatient }) {
     }
   };
 
-  // Si aucun patient n'est enregistré, afficher un message clair
+  // Si aucun patient n'est fourni, ne rien afficher
   if (!currentPatient) {
-    return (
-      <section className="records-content records-empty-state">
-        <i className="bi bi-person-plus" aria-hidden="true"></i>
-        <h1>{t('dash.records.noRecords')}</h1>
-        <p>{t('dash.records.addPatientFirst')}</p>
-        <button className="dashboard-primary-button" onClick={ajouterPatient}>
-          <i className="bi bi-person-plus" aria-hidden="true"></i>
-          {t('dash.patients.addPatient')}
-        </button>
-      </section>
-    );
+    return null;
   }
 
   const enregistrerEntreeHistorique = (e) => {
@@ -197,36 +185,15 @@ function MedicalRecordsSection({ patients, ajouterPatient }) {
     window.print();
   };
 
-  let ageText = afficherAge(currentPatient.birthDate, currentPatient.birthYear);
-  if (currentPatient.birthDate) {
-    ageText += ` (${currentPatient.birthDate})`;
-  } else if (currentPatient.birthYear) {
-    ageText += ` (${currentPatient.birthYear})`;
-  }
-
-  // Informations résumées du patient
-  const patientSubtitle = [];
-  if (currentPatient.gender && currentPatient.gender !== 'Non précisé') patientSubtitle.push(traduireValeurDossier(currentPatient.gender, t));
-  if (currentPatient.bloodGroup && currentPatient.bloodGroup !== 'Non renseigné') patientSubtitle.push(`${t('dash.records.bloodGroupPrefix')} ${traduireValeurDossier(currentPatient.bloodGroup, t)}`);
-  if (currentPatient.phone) patientSubtitle.push(currentPatient.phone);
-
-  const hasAllergy = currentPatient.allergies && currentPatient.allergies !== 'Aucune connue';
-
   return (
     <section className="medical-records-page">
       <header className="records-heading">
         <div>
           <p className="dashboard-eyebrow">{t('dash.records.eyebrow')}</p>
-          <h1>{t('dash.nav.records')}</h1>
+          <h2>{t('dash.nav.records')}</h2>
           <p>{t('dash.records.subtitle')}</p>
         </div>
         <div className="records-actions">
-          <label className="records-patient-select">
-            <i className="bi bi-person" aria-hidden="true"></i>
-            <select value={String(currentPatient.id)} onChange={(e) => definirPatientSelectionne(e.target.value)} aria-label={t('dash.records.choosePatient')}>
-              {patients.map((p) => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
-            </select>
-          </label>
           <button type="button" className="dashboard-primary-button" onClick={exporterDossierPdf}>
             <i className="bi bi-file-earmark-pdf" aria-hidden="true"></i>
             {t('common.pdf')}
@@ -236,27 +203,6 @@ function MedicalRecordsSection({ patients, ajouterPatient }) {
 
       {storageError && <p className="billing-form-error" role="alert">{storageError}</p>}
       {recordSuccess && <p className="delete-success-banner" role="status">{recordSuccess}</p>}
-
-      <section className="records-patient-card">
-        <span className="records-patient-avatar">{currentPatient.initials}</span>
-        <div className="records-patient-info">
-          <h2>{currentPatient.name}</h2>
-          <span>{patientSubtitle.join(' · ') || t('dash.patients.recordPrefix')}</span>
-        </div>
-        <div className="records-patient-detail">
-          <span>{t('dash.patients.age')}</span>
-          <strong>{ageText}</strong>
-        </div>
-        <div className="records-patient-detail">
-          <span>{t('dash.patients.allergies')}</span>
-          <strong className={hasAllergy ? 'text-allergy-alert' : ''}>
-            {traduireValeurDossier(currentPatient.allergies || 'Aucune connue', t)}
-          </strong>
-        </div>
-        <span className={`table-badge ${currentPatient.status === 'Nouveau' ? 'badge-info' : 'badge-success'}`}>
-          {traduireValeurDossier(currentPatient.status, t)}
-        </span>
-      </section>
 
       <div className="records-tabs" role="tablist" aria-label={t('dash.records.tabsAria')}>
         {[
@@ -407,14 +353,7 @@ function MedicalRecordsSection({ patients, ajouterPatient }) {
             <div><span>{t('dash.records.printGender')}</span> <strong>{traduireValeurDossier(currentPatient.gender || 'Non précisé', t)}</strong></div>
             <div><span>{t('dash.records.printPhone')}</span> <strong>{currentPatient.phone || '—'}</strong></div>
             <div><span>{t('dash.records.printEmail')}</span> <strong>{currentPatient.email || '—'}</strong></div>
-            <div><span>{t('dash.records.printBloodGroup')}</span> <strong>{traduireValeurDossier(currentPatient.bloodGroup || 'Non renseigné', t)}</strong></div>
             <div><span>{t('dash.records.printAddress')}</span> <strong>{currentPatient.address || '—'}</strong></div>
-            <div className="print-patient-allergies">
-              <span>{t('dash.records.printAllergies')}</span>{' '}
-              <strong className={hasAllergy ? 'text-allergy-alert' : ''}>
-                {traduireValeurDossier(currentPatient.allergies || 'Aucune connue', t)}
-              </strong>
-            </div>
           </div>
         </section>
 

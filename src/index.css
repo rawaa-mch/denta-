@@ -355,18 +355,13 @@ body.dark .birth-date-label {
 }
 
 body.dark .patient-table-meta,
-body.dark .patient-age-cell span,
-body.dark .allergy-none {
+body.dark .patient-age-cell span {
     color: #9bb0c6;
 }
 
 body.dark .badge-danger {
     background: #3a1a1f;
     color: #ff8787;
-}
-
-body.dark .text-allergy-alert {
-    color: #ff8787 !important;
 }
 
 /* Footer */

@@ -46,9 +46,6 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
   const [appointmentDetail, definirDetailRendezVous] = useState(null);
   const [dateValue, definirDateFormulaire] = useState(() => formaterCleDate(new Date()));
   const [search, definirRecherche] = useState('');
-  const [statusFilter, definirFiltreStatut] = useState('all');
-  const [dateFilter, definirFiltreDate] = useState('all');
-  const [sortKey, definirTri] = useState('date');
   const [currentPage, definirPageActuelle] = useState(1);
   const [itemsPerPage, definirElementsParPage] = useState(10);
   const [successMessage, definirMessageSucces] = useState('');
@@ -174,17 +171,8 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
   const rendezVousFiltres = [...appointments]
     .filter((appointment) => (
       `${appointment.patient} ${appointment.reason}`.toLowerCase().includes(search.trim().toLowerCase())
-      && (statusFilter === 'all' || appointment.status === statusFilter)
-      && (dateFilter === 'all'
-        || (dateFilter === 'today' && appointment.date === formaterCleDate(todayDate))
-        || (dateFilter === 'upcoming' && appointment.date >= formaterCleDate(todayDate))
-        || (dateFilter === 'past' && appointment.date < formaterCleDate(todayDate))
-        || (dateFilter === 'week' && appointment.date >= formaterCleDate(debutDeSemaine(todayDate))
-          && appointment.date <= formaterCleDate(ajouterJours(debutDeSemaine(todayDate), 6))))
     ))
-    .sort((a, b) => {
-      return comparerValeurs(a[sortKey], b[sortKey]);
-    });
+    .sort((a, b) => comparerValeurs(a.date, b.date));
   const rendezVousVisibles = rendezVousFiltres.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const exporterRendezVousCSV = () => exporterCSV(
@@ -374,32 +362,6 @@ function AppointmentsSection({ appointments, mettreAJourRendezVous }) {
         <div className="entity-list-filters">
           <label>{t('common.search')}
             <input value={search} onChange={(e) => { definirRecherche(e.target.value); definirPageActuelle(1); }} placeholder={t('dash.appointments.searchPlaceholder')} />
-          </label>
-          <label>{t('common.status')}
-            <select value={statusFilter} onChange={(e) => { definirFiltreStatut(e.target.value); definirPageActuelle(1); }}>
-              <option value="all">{t('dash.appointments.allStatuses')}</option>
-              <option value="En attente">{t('dash.appointments.pending')}</option>
-              <option value="Confirmé">{t('dash.appointments.confirmed')}</option>
-              <option value="Terminé">{t('dash.appointments.completed')}</option>
-              <option value="Annulé">{t('dash.appointments.cancelled')}</option>
-            </select>
-          </label>
-          <label>{t('dash.appointments.period')}
-            <select value={dateFilter} onChange={(e) => { definirFiltreDate(e.target.value); definirPageActuelle(1); }}>
-              <option value="all">{t('dash.appointments.allDates')}</option>
-              <option value="today">{t('dash.appointments.today')}</option>
-              <option value="week">{t('dash.appointments.thisWeek')}</option>
-              <option value="upcoming">{t('dash.appointments.upcoming')}</option>
-              <option value="past">{t('dash.appointments.past')}</option>
-            </select>
-          </label>
-          <label>{t('dash.appointments.sortBy')}
-            <select value={sortKey} onChange={(e) => definirTri(e.target.value)}>
-              <option value="date">{t('dash.appointments.date')}</option>
-              <option value="patient">{t('dash.appointments.patient')}</option>
-              <option value="reason">{t('dash.appointments.reason')}</option>
-              <option value="status">{t('common.status')}</option>
-            </select>
           </label>
           <button type="button" className="calendar-today" onClick={exporterRendezVousCSV}>
             <i className="bi bi-download" aria-hidden="true"></i> {t('dash.appointments.exportCsv')}

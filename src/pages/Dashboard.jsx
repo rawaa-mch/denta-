@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLangue } from '../i18n/i18n.jsx';
 import '../styles/dashboard.css';
 import {
+  APPOINTMENT_NOTIFICATIONS_KEY,
   DASHBOARD_STORAGE_KEYS,
   chargerDonneesTableauDeBord,
   reinitialiserDonneesTableauDeBord,
@@ -11,14 +12,12 @@ import PatientsSection from '../components/dashboard/PatientsSection';
 import AppointmentsSection from '../components/dashboard/AppointmentsSection';
 import BillingSection from '../components/dashboard/BillingSection';
 import InventorySection from '../components/dashboard/InventorySection';
-import MedicalRecordsSection from '../components/dashboard/MedicalRecordsSection';
 
 // Menu latéral du tableau de bord
 const navigation = [
   { id: 'overview', labelKey: 'dash.nav.overview', icon: 'bi-grid-1x2' },
   { id: 'patients', labelKey: 'dash.nav.patients', icon: 'bi-people' },
   { id: 'appointments', labelKey: 'dash.nav.appointments', icon: 'bi-calendar2-week' },
-  { id: 'records', labelKey: 'dash.nav.records', icon: 'bi-clipboard2-pulse' },
   { id: 'billing', labelKey: 'dash.nav.billing', icon: 'bi-receipt' },
   { id: 'inventory', labelKey: 'dash.nav.inventory', icon: 'bi-box-seam' },
 ];
@@ -30,6 +29,15 @@ const {
   appointments: APPOINTMENT_KEY,
   invoices: INVOICE_KEY,
 } = DASHBOARD_STORAGE_KEYS;
+
+// Lire une liste enregistrée dans localStorage
+function lireListe(cle) {
+  try {
+    return JSON.parse(localStorage.getItem(cle)) || [];
+  } catch {
+    return [];
+  }
+}
 
 function Dashboard() {
   const { t } = useLangue();
@@ -44,6 +52,27 @@ function Dashboard() {
   const [inventoryItems, definirProduits] = useState([]);
   const [appointmentList, definirListeRendezVous] = useState([]);
   const [invoiceList, definirFactures] = useState([]);
+  const [appointmentNotifications, definirNotificationsRendezVous] = useState(() => lireListe(APPOINTMENT_NOTIFICATIONS_KEY));
+
+  // Mettre à jour les rendez-vous et notifications si un autre onglet les modifie
+  useEffect(() => {
+    const quandStockageChange = (event) => {
+      if (event.key === APPOINTMENT_NOTIFICATIONS_KEY) {
+        definirNotificationsRendezVous(lireListe(APPOINTMENT_NOTIFICATIONS_KEY));
+      }
+      if (event.key === APPOINTMENT_KEY) {
+        definirListeRendezVous(lireListe(APPOINTMENT_KEY));
+      }
+    };
+    window.addEventListener('storage', quandStockageChange);
+    return () => window.removeEventListener('storage', quandStockageChange);
+  }, []);
+
+  // Marquer les notifications comme lues
+  const fermerNotificationsRendezVous = () => {
+    localStorage.removeItem(APPOINTMENT_NOTIFICATIONS_KEY);
+    definirNotificationsRendezVous([]);
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -146,15 +175,6 @@ function Dashboard() {
       );
     }
 
-    if (activeSection === 'records') {
-      return (
-        <MedicalRecordsSection
-          patients={patientList}
-          ajouterPatient={() => definirSectionActive('patients')}
-        />
-      );
-    }
-
     if (activeSection === 'billing') {
       return (
         <BillingSection
@@ -220,6 +240,11 @@ function Dashboard() {
               >
                 <i className={`bi ${item.icon}`} aria-hidden="true"></i>
                 {t(item.labelKey)}
+                {item.id === 'appointments' && appointmentNotifications.length > 0 && (
+                  <span className="sidebar-alert" aria-label={`${appointmentNotifications.length} ${t('dash.notif.newAppointment')}`}>
+                    {appointmentNotifications.length}
+                  </span>
+                )}
                 {item.id === 'inventory' && inventoryAlertCount > 0 && (
                   <span className="sidebar-alert" aria-label={`${inventoryAlertCount} ${t('common.stockAlerts')}`}>
                     {inventoryAlertCount}
@@ -229,13 +254,6 @@ function Dashboard() {
             ))}
           </nav>
 
-          <div className="sidebar-help">
-            <i className="bi bi-info-circle" aria-hidden="true"></i>
-            <div>
-              <strong>{t('dash.helpTitle')}</strong>
-              <span>{t('dash.helpText')}</span>
-            </div>
-          </div>
           <button
             type="button"
             className="dashboard-reset-button"
@@ -268,6 +286,44 @@ function Dashboard() {
               <i className="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
             </button>
           </div>
+
+          {appointmentNotifications.length > 0 && (
+            <div className="dashboard-notif-banner" role="status">
+              <div className="dashboard-notif-content">
+                <i className="bi bi-bell-fill" aria-hidden="true"></i>
+                <div>
+                  <strong>
+                    {appointmentNotifications.length === 1
+                      ? t('dash.notif.newAppointment')
+                      : `${appointmentNotifications.length} ${t('dash.notif.multipleAppointments')}`}
+                  </strong>
+                  <span>
+                    {appointmentNotifications[appointmentNotifications.length - 1].patient} · {appointmentNotifications[appointmentNotifications.length - 1].date} {appointmentNotifications[appointmentNotifications.length - 1].start}
+                  </span>
+                </div>
+              </div>
+              <div className="dashboard-notif-actions">
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    definirSectionActive('appointments');
+                    fermerNotificationsRendezVous();
+                  }}
+                >
+                  {t('dash.notif.viewAppointments')}
+                </button>
+                <button
+                  type="button"
+                  className="modal-close"
+                  aria-label={t('dash.notif.dismiss')}
+                  onClick={fermerNotificationsRendezVous}
+                >
+                  <i className="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          )}
 
           {afficherContenu()}
         </div>

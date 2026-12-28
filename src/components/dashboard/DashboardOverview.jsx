@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useLangue } from '../../i18n/i18n.jsx';
 import { ajouterJours, formaterMontant, formaterCleDate, obtenirInitiales, debutDeSemaine } from './dashboardHelpers';
-import { PatientList } from './PatientsSection';
 
 const chartColors = ['#08a9d2', '#8870d8', '#36a887', '#edae45', '#aab4c0'];
 
@@ -137,7 +136,7 @@ function revenusDePeriode(invoices, range) {
 }
 
 // Graphiques statistiques du tableau de bord
-function DashboardCharts({ patients, appointments, currentDate, period, category }) {
+function DashboardCharts({ patients, appointments, currentDate, period }) {
   const { langue, t } = useLangue();
   const locale = obtenirLocale(langue);
   const buckets = creerIntervallesPeriode(period, currentDate, t, locale);
@@ -150,11 +149,9 @@ function DashboardCharts({ patients, appointments, currentDate, period, category
   const periodRange = obtenirPeriode(period, currentDate);
   const periodAppointments = appointments.filter((appointment) => {
     const appointmentDate = new Date(`${appointment.date}T00:00:00`);
-    const matchesPeriod = !Number.isNaN(appointmentDate.getTime())
+    return !Number.isNaN(appointmentDate.getTime())
       && appointmentDate >= periodRange.start
       && appointmentDate < periodRange.end;
-    const matchesCategory = category === 'all' || appointment.reason.trim() === category;
-    return matchesPeriod && matchesCategory;
   });
 
   // 1. Compter les motifs des rendez-vous sur la période sélectionnée
@@ -357,17 +354,12 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
   const locale = obtenirLocale(langue);
   const [today] = useState(() => new Date());
   const period = 'month';
-  const [category, definirCategorie] = useState('all');
   const todayKey = formaterCleDate(today);
   const todayLabel = today.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const periodRange = obtenirPeriode(period, today);
   const previousPeriodRange = obtenirPeriodePrecedente(period, today);
   const periodBuckets = creerIntervallesPeriode(period, today, t, locale);
   const periodLabel = t('dash.overview.thisMonth');
-  const appointmentCategories = [...new Set(
-    appointments.map((appointment) => appointment.reason.trim()).filter(Boolean)
-  )].sort((first, second) => first.localeCompare(second, locale));
-  const selectedCategory = appointmentCategories.includes(category) ? category : 'all';
 
   const todayAppointments = appointments
     .filter((a) => a.date === todayKey)
@@ -464,18 +456,6 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
         </article>
       </section>
 
-      <section className="dashboard-filter-toolbar" aria-label={t('dash.overview.filtersAria')}>
-        <label className="dashboard-filter-control">
-          <span>{t('dash.overview.categoryLabel')}</span>
-          <select value={selectedCategory} onChange={(event) => definirCategorie(event.target.value)}>
-            <option value="all">{t('dash.overview.allCategories')}</option>
-            {appointmentCategories.map((appointmentCategory) => (
-              <option key={appointmentCategory} value={appointmentCategory}>{t(appointmentCategory)}</option>
-            ))}
-          </select>
-        </label>
-      </section>
-
       <section className="dashboard-overview-grid">
         <article className="dashboard-panel revenue-panel">
           <div className="dashboard-panel-heading">
@@ -547,21 +527,7 @@ function DashboardOverview({ patients, appointments, invoices, inventoryAlertCou
         appointments={appointments}
         currentDate={today}
         period={period}
-        category={selectedCategory}
       />
-
-      <section className="dashboard-panel recent-patients-panel">
-        <div className="dashboard-panel-heading">
-          <div>
-            <h2>{t('dash.overview.recentPatients')}</h2>
-            <p>{t('dash.overview.recentPatientsSubtitle')}</p>
-          </div>
-          <button className="text-button" onClick={() => naviguerVers('patients')}>
-            {t('dash.overview.viewAllPatients')} <i className="bi bi-arrow-right" aria-hidden="true"></i>
-          </button>
-        </div>
-        <PatientList patients={patients} />
-      </section>
     </>
   );
 }

@@ -1,0 +1,241 @@
+{
+  "patients": [
+    {
+      "id": 1001,
+      "initials": "SB",
+      "name": "Sara Bennani",
+      "birthDate": "14/05/1994",
+      "birthYear": 1994,
+      "gender": "Femme",
+      "status": "Actif",
+      "phone": "+212 6 61 23 45 67",
+      "email": "sara.bennani@example.com",
+      "address": "Maarif, Casablanca",
+      "detail": "32 ans · +212 6 61 23 45 67",
+      "createdAt": "2026-12-03T10:00:00.000Z"
+    },
+    {
+      "id": 1002,
+      "initials": "KA",
+      "name": "Karim Alami",
+      "birthDate": "22/09/1988",
+      "birthYear": 1988,
+      "gender": "Homme",
+      "status": "Actif",
+      "phone": "+212 6 62 34 56 78",
+      "email": "karim.alami@example.com",
+      "address": "Anfa, Casablanca",
+      "detail": "38 ans · +212 6 62 34 56 78",
+      "createdAt": "2026-12-08T11:30:00.000Z"
+    },
+    {
+      "id": 1003,
+      "initials": "NT",
+      "name": "Nadia Tazi",
+      "birthDate": "03/11/1999",
+      "birthYear": 1999,
+      "gender": "Femme",
+      "status": "Nouveau",
+      "phone": "+212 6 63 45 67 89",
+      "email": "nadia.tazi@example.com",
+      "address": "Gauthier, Casablanca",
+      "detail": "27 ans · +212 6 63 45 67 89",
+      "createdAt": "2026-12-15T09:15:00.000Z"
+    },
+    {
+      "id": 1004,
+      "initials": "YM",
+      "name": "Youssef Mansouri",
+      "birthDate": "19/02/1982",
+      "birthYear": 1982,
+      "gender": "Homme",
+      "status": "Actif",
+      "phone": "+212 6 64 56 78 90",
+      "email": "youssef.m@example.com",
+      "address": "Bourgogne, Casablanca",
+      "detail": "44 ans · +212 6 64 56 78 90",
+      "createdAt": "2026-12-20T14:20:00.000Z"
+    },
+    {
+      "id": 1005,
+      "initials": "LB",
+      "name": "Laila Berrada",
+      "birthDate": "08/07/2001",
+      "birthYear": 2001,
+      "gender": "Femme",
+      "status": "Nouveau",
+      "phone": "+212 6 65 67 89 01",
+      "email": "laila.berrada@example.com",
+      "address": "Ain Diab, Casablanca",
+      "detail": "25 ans · +212 6 65 67 89 01",
+      "createdAt": "2026-12-24T16:00:00.000Z"
+    }
+  ],
+  "appointments": [
+    {
+      "id": 2001,
+      "date": "2026-12-28",
+      "start": "09:00",
+      "duration": 60,
+      "patient": "Sara Bennani",
+      "reason": "Détartrage & Bilan",
+      "status": "Terminé",
+      "color": "blue"
+    },
+    {
+      "id": 2002,
+      "date": "2026-12-28",
+      "start": "11:00",
+      "duration": 60,
+      "patient": "Karim Alami",
+      "reason": "Blanchiment dentaire",
+      "status": "Confirmé",
+      "color": "purple"
+    },
+    {
+      "id": 2003,
+      "date": "2026-12-28",
+      "start": "15:00",
+      "duration": 60,
+      "patient": "Nadia Tazi",
+      "reason": "Consultation Invisalign",
+      "status": "En attente",
+      "color": "green"
+    },
+    {
+      "id": 2004,
+      "date": "2026-12-29",
+      "start": "10:00",
+      "duration": 60,
+      "patient": "Youssef Mansouri",
+      "reason": "Pose de facette",
+      "status": "Confirmé",
+      "color": "orange"
+    },
+    {
+      "id": 2005,
+      "date": "2026-12-30",
+      "start": "14:00",
+      "duration": 60,
+      "patient": "Laila Berrada",
+      "reason": "Soin carie",
+      "status": "Annulé",
+      "color": "blue"
+    }
+  ],
+  "invoices": [
+    {
+      "id": 3001,
+      "reference": "FAC-2026-001",
+      "patient": "Sara Bennani",
+      "amount": 1200,
+      "paidAmount": 1200,
+      "payments": [
+        { "id": 4001, "amount": 1200, "date": "2026-12-05T10:00:00.000Z" }
+      ]
+    },
+    {
+      "id": 3002,
+      "reference": "FAC-2026-002",
+      "patient": "Karim Alami",
+      "amount": 3500,
+      "paidAmount": 2000,
+      "payments": [
+        { "id": 4002, "amount": 2000, "date": "2026-12-12T15:30:00.000Z" }
+      ]
+    },
+    {
+      "id": 3003,
+      "reference": "FAC-2026-003",
+      "patient": "Nadia Tazi",
+      "amount": 4800,
+      "paidAmount": 1800,
+      "payments": [
+        { "id": 4003, "amount": 1800, "date": "2026-12-21T11:00:00.000Z" }
+      ]
+    },
+    {
+      "id": 3004,
+      "reference": "FAC-2026-004",
+      "patient": "Youssef Mansouri",
+      "amount": 2500,
+      "paidAmount": 0,
+      "payments": []
+    }
+  ],
+  "inventory": [
+    {
+      "id": 5001,
+      "name": "Gants nitrile stériles",
+      "type": "Matériel dentaire",
+      "sku": "DNT-5001",
+      "supplier": "MedSupply Maroc",
+      "quantity": 24,
+      "minimum": 10,
+      "unit": "boîtes",
+      "unitPrice": 85
+    },
+    {
+      "id": 5002,
+      "name": "Anesthésique local Articaïne",
+      "type": "Médicaments",
+      "sku": "DNT-5002",
+      "supplier": "PharmaDent",
+      "quantity": 4,
+      "minimum": 5,
+      "unit": "boîtes",
+      "unitPrice": 240
+    },
+    {
+      "id": 5003,
+      "name": "Composite esthétique A2",
+      "type": "Matériel dentaire",
+      "sku": "DNT-5003",
+      "supplier": "DentalPro Casablanca",
+      "quantity": 0,
+      "minimum": 3,
+      "unit": "tubes",
+      "unitPrice": 320
+    },
+    {
+      "id": 5004,
+      "name": "Bain de bouche antiseptique",
+      "type": "Médicaments",
+      "sku": "DNT-5004",
+      "supplier": "PharmaDent",
+      "quantity": 18,
+      "minimum": 6,
+      "unit": "flacons",
+      "unitPrice": 65
+    }
+  ],
+  "medicalRecordsList": [
+    {
+      "id": 6001,
+      "patientId": 1001,
+      "patientName": "Sara Bennani",
+      "type": "Consultation",
+      "title": "Bilan annuel & détartrage",
+      "detail": "Gencives saines, détartrage complet effectué sans sensibilité.",
+      "date": "28/12/2026"
+    },
+    {
+      "id": 6002,
+      "patientId": 1002,
+      "patientName": "Karim Alami",
+      "type": "Traitement",
+      "title": "Blanchiment fauteuil LED",
+      "detail": "Gain de 3 teintes, gel désensibilisant appliqué en fin de séance.",
+      "date": "22/12/2026"
+    },
+    {
+      "id": 6003,
+      "patientId": 1003,
+      "patientName": "Nadia Tazi",
+      "type": "Diagnostic",
+      "title": "Empreinte numérique Invisalign",
+      "detail": "Scan 3D complet réalisé, plan de traitement sur 14 aligneurs.",
+      "date": "18/12/2026"
+    }
+  ]
+}

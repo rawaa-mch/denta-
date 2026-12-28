@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapport de projet — Denta</title>
+  <style>
+    @page { size: A4; margin: 15mm 16mm 15mm; }
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #233348;
+      background: #e9eef4;
+      font: 10pt/1.48 "Segoe UI", Arial, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      position: relative;
+      width: 178mm;
+      min-height: 267mm;
+      margin: 12mm auto;
+      padding: 2mm 0 15mm;
+      background: #fff;
+      break-after: page;
+      page-break-after: always;
+    }
+    .page:last-child { break-after: auto; page-break-after: auto; }
+    .cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20mm 13mm;
+      background: linear-gradient(155deg, #f8fcff 0%, #fff 58%, #e8f7fb 100%);
+      border-left: 4px solid #23a6ba;
+    }
+    .eyebrow {
+      margin: 0 0 5mm;
+      color: #17889d;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; color: #173c59; font-size: 36pt; line-height: 1.08; }
+    h2 { margin: 0 0 6mm; color: #173c59; font-size: 22pt; line-height: 1.18; }
+    h3 { margin: 5mm 0 2mm; color: #177d92; font-size: 12pt; }
+    p { margin: 0 0 3.2mm; }
+    ul, ol { margin: 2mm 0 4mm; padding-left: 6mm; }
+    li { margin: 0 0 1.5mm; }
+    .subtitle { margin-top: 7mm; color: #52677e; font-size: 17pt; }
+    .lead { max-width: 145mm; margin-top: 7mm; color: #52677e; font-size: 12pt; }
+    .meta { margin-top: 18mm; color: #52677e; }
+    .tag {
+      display: inline-block;
+      margin: 1mm 1mm 1mm 0;
+      padding: 1.2mm 3mm;
+      color: #176f83;
+      background: #e8f7fa;
+      border-radius: 20px;
+      font-size: 9pt;
+    }
+    .rule { height: 1px; margin: 4mm 0 6mm; background: #dce5ec; }
+    .callout {
+      margin: 4mm 0;
+      padding: 3.5mm 4mm;
+      color: #35516b;
+      background: #eff8fa;
+      border-left: 3px solid #23a6ba;
+    }
+    .warning { background: #fff6e8; border-color: #e1a340; }
+    table { width: 100%; margin: 3mm 0 5mm; border-collapse: collapse; font-size: 9.2pt; }
+    th { color: #fff; background: #24536e; text-align: left; }
+    th, td { padding: 2.2mm 2.5mm; border: 1px solid #dce5ec; vertical-align: top; }
+    tr:nth-child(even) td { background: #f5f8fa; }
+    code {
+      padding: .2mm 1mm;
+      color: #17455d;
+      background: #eef3f6;
+      border-radius: 2px;
+      font: 9pt Consolas, monospace;
+    }
+    .footer {
+      position: absolute;
+      right: 0;
+      bottom: 1mm;
+      left: 0;
+      display: flex;
+      justify-content: space-between;
+      padding-top: 2mm;
+      color: #78889a;
+      border-top: 1px solid #dce5ec;
+      font-size: 8pt;
+    }
+    .cover .footer { border-color: #c9dce4; }
+    .small { color: #62758a; font-size: 9pt; }
+    .check { color: #147d70; font-weight: 700; }
+    @media screen {
+      .page { padding-right: 1mm; padding-left: 1mm; }
+    }
+    @media print {
+      body { background: #fff; }
+      .page { width: auto; min-height: 267mm; margin: 0; padding: 2mm 0 15mm; }
+      .cover { padding: 20mm 13mm; }
+    }
+  </style>
+</head>
+<body>
+  <section class="page cover">
+    <p class="eyebrow">Projet JavaScript · Année 2026–2027</p>
+    <h1>Denta</h1>
+    <p class="subtitle">Application de gestion d'un cabinet dentaire</p>
+    <p class="lead">Rapport de conception, de réalisation et de vérification du projet web.</p>
+    <div style="margin-top:8mm">
+      <span class="tag">React</span><span class="tag">JavaScript</span>
+      <span class="tag">Vite</span><span class="tag">Gestion dentaire</span>
+    </div>
+    <p class="meta"><strong>Rapport technique et fonctionnel</strong><br>Version examinée : dépôt Denta · 28 décembre 2026<br>Langue du rapport : français</p>
+    <p class="small" style="margin-top:12mm">Document établi à partir des fichiers présents dans le dépôt au moment de la vérification.</p>
+    <div class="footer"><span>Denta · Rapport de projet</span><span>01 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Synthèse</p><h2>Résumé exécutif</h2><div class="rule"></div>
+    <p>Denta est une application web de démonstration destinée à représenter les opérations courantes d'un cabinet dentaire. Le projet associe un site public de présentation à un espace de gestion organisé autour d'un tableau de bord. Son interface est construite avec React et JavaScript, et son environnement de développement et de production est assuré par Vite.</p>
+    <p>L'espace de gestion regroupe des vues consacrées aux patients, aux rendez-vous, à la facturation, au stock et aux dossiers médicaux. Les données de démonstration initiales sont chargées depuis un fichier JSON public. Les listes et certains dossiers sont enregistrés dans le <code>localStorage</code> du navigateur. Les fonctions de recherche, de filtrage, de tri, de pagination et d'export CSV sont intégrées à plusieurs listes.</p>
+    <h3>Résultat principal</h3>
+    <p>Le dépôt contient une application client exploitable en local, avec des opérations de gestion et un odontogramme interactif à 32 dents selon la numérotation FDI. Le build de production a été exécuté avec succès. Le lint s'exécute également ; il signale un import non utilisé déjà présent dans la page Contact.</p>
+    <h3>Lecture importante du périmètre</h3>
+    <div class="callout warning"><strong>Limite documentaire :</strong> le PDF du cahier des charges original n'est pas présent dans le dépôt examiné. Ce rapport décrit les fonctionnalités effectivement observées dans le code ; il ne certifie pas la conformité à un document externe.</div>
+    <h3>Composition des livrables</h3>
+    <ul><li>Ce rapport en PDF et son fichier HTML source imprimable.</li><li>Une archive ZIP contenant les sources, les fichiers de configuration et le build de production.</li><li>Des instructions de lancement, de vérification et de prévisualisation dans le README.</li></ul>
+    <div class="footer"><span>Denta · Synthèse</span><span>02 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Contexte et objectifs</p><h2>Problématique et objectifs</h2><div class="rule"></div>
+    <p>La gestion d'un cabinet implique des informations liées entre elles : identité d'un patient, rendez-vous, traitements, factures et consommables. L'objectif de Denta est de proposer une interface pédagogique qui rassemble ces besoins dans une application cohérente, tout en permettant d'illustrer les mécanismes fondamentaux du JavaScript moderne.</p>
+    <h3>Objectifs fonctionnels</h3>
+    <ul>
+      <li>Présenter le cabinet et donner accès aux pages publiques.</li>
+      <li>Centraliser des indicateurs de suivi et des listes administratives.</li>
+      <li>Permettre les opérations de gestion usuelles sur les patients, rendez-vous, factures et produits.</li>
+      <li>Conserver localement les modifications et fournir des exports CSV.</li>
+      <li>Consulter un dossier médical et modifier l'état d'une dent sur un schéma interactif.</li>
+    </ul>
+    <h3>Objectifs pédagogiques JavaScript</h3>
+    <p>Le projet met en pratique les composants et événements React, la manipulation du DOM, les événements délégués, le stockage local, le chargement asynchrone, les promesses, les méthodes de tableaux, les fonctions fléchées et la gestion d'erreurs.</p>
+    <h3>Frontières assumées</h3>
+    <p>Le code examiné est une application front-end. Il n'y a pas de serveur API, de base de données distante, de déploiement cloud, ni de service central de comptes. Les données demeurent dans le navigateur qui les a créées. Le résultat convient à une démonstration et à l'apprentissage, et non à la tenue réelle de dossiers médicaux.</p>
+    <div class="callout">Les choix de périmètre sont explicités pour distinguer une fonctionnalité d'interface d'un service de production sécurisé.</div>
+    <div class="footer"><span>Denta · Objectifs</span><span>03 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Fonctionnalités</p><h2>Périmètre fonctionnel</h2><div class="rule"></div>
+    <table>
+      <thead><tr><th>Zone</th><th>Fonctions visibles dans le code</th></tr></thead>
+      <tbody>
+        <tr><td>Site public</td><td>Accueil, présentation, contact, inscription et connexion.</td></tr>
+        <tr><td>Vue d'ensemble</td><td>Indicateurs, accès rapides et aperçu de l'activité du cabinet.</td></tr>
+        <tr><td>Patients</td><td>Formulaire, affichage de liste, détails, opérations de gestion, recherche/filtrage, tri et export CSV.</td></tr>
+        <tr><td>Rendez-vous</td><td>Calendrier jour/semaine, navigation par date, création, modification, suppression, détails et export CSV.</td></tr>
+        <tr><td>Facturation</td><td>Création, édition, suppression, suivi des paiements, recherche/filtre patient, détails et export CSV.</td></tr>
+        <tr><td>Stock</td><td>Ajout, modification, suppression, détails, recherche, filtres de statut/type, tri, quantité et export CSV.</td></tr>
+        <tr><td>Dossiers médicaux</td><td>Historique, prescriptions et états des dents persistés localement ; impression depuis le navigateur.</td></tr>
+        <tr><td>Internationalisation</td><td>Français, anglais et arabe ; direction droite-à-gauche pour l'arabe.</td></tr>
+      </tbody>
+    </table>
+    <h3>Expérience d'utilisation</h3>
+    <p>Les sections du tableau de bord sont accessibles par navigation latérale et menu mobile. Les opérations sensibles utilisent des dialogues de confirmation. Les listes paginées évitent d'afficher toute une collection sur une seule page ; les messages d'erreur et de succès sont gérés par les composants.</p>
+    <h3>Réinitialisation</h3>
+    <p>Le tableau de bord propose une action de réinitialisation avec confirmation. Elle efface les clés applicatives correspondantes du stockage local et recharge les données initiales. Le fichier <code>public/dashboard-data.json</code> présent lors de cette vérification contient des listes vides ; une réinitialisation mène donc à un jeu de données vide.</p>
+    <div class="footer"><span>Denta · Fonctionnalités</span><span>04 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Conception logicielle</p><h2>Architecture et technologies</h2><div class="rule"></div>
+    <table>
+      <thead><tr><th>Élément</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td>React 19</td><td>Composants d'interface, état local et rendu des vues.</td></tr>
+        <tr><td>JavaScript ES modules</td><td>Logique métier côté client et fonctions partagées.</td></tr>
+        <tr><td>Vite 8</td><td>Serveur de développement et compilation de production.</td></tr>
+        <tr><td>React Router</td><td>Navigation entre les pages publiques et l'espace de gestion.</td></tr>
+        <tr><td>CSS</td><td>Styles globaux, styles de pages et adaptations du tableau de bord.</td></tr>
+        <tr><td>localStorage / JSON</td><td>Persistance locale des données et de la préférence linguistique.</td></tr>
+      </tbody>
+    </table>
+    <h3>Structure observée</h3>
+    <p><code>src/pages</code> contient les pages, <code>src/components</code> les éléments réutilisables, <code>src/components/dashboard</code> les sections de gestion, <code>src/styles</code> les feuilles de style et <code>src/i18n</code> le contexte et les traductions. Le fichier <code>dashboardHelpers.js</code> regroupe les clés de stockage, le chargement initial, le formatage et l'export CSV.</p>
+    <h3>Navigation principale</h3>
+    <p>Le routeur expose les routes d'accueil, de présentation, de contact, de connexion, d'inscription et de tableau de bord. Le rendu de la route du tableau de bord dépend d'une vérification de rôle côté client. Cette vérification protège l'accès dans l'interface, mais ne constitue pas un contrôle d'accès serveur.</p>
+    <h3>Flux de données</h3>
+    <p>Au démarrage du tableau de bord, les listes initiales sont récupérées par <code>fetch</code> depuis le fichier public. Les valeurs enregistrées localement prennent ensuite le relais. Les composants de section reçoivent leurs données et des fonctions de mise à jour par propriétés ; le parent sauvegarde les listes lors de leur modification.</p>
+    <div class="footer"><span>Denta · Architecture</span><span>05 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Données et indicateurs</p><h2>Tableau de bord et persistance</h2><div class="rule"></div>
+    <h3>Chargement initial</h3>
+    <p>Le module d'aide charge <code>dashboard-data.json</code>, vérifie que les collections attendues sont des tableaux, puis lit les éventuelles valeurs sauvegardées dans le navigateur. Les erreurs de chargement sont transmises à l'interface, qui présente un message et une action pour réessayer.</p>
+    <h3>Collections persistées</h3>
+    <table>
+      <thead><tr><th>Collection</th><th>Clé locale</th><th>Contenu typique</th></tr></thead>
+      <tbody>
+        <tr><td>Patients</td><td><code>denta-patients</code></td><td>Identité, coordonnées facultatives, statut.</td></tr>
+        <tr><td>Stock</td><td><code>denta-inventory</code></td><td>Produit, quantité, seuil, prix, fournisseur.</td></tr>
+        <tr><td>Rendez-vous</td><td><code>denta-appointments</code></td><td>Date, heure, patient, motif, statut.</td></tr>
+        <tr><td>Factures</td><td><code>denta-invoices</code></td><td>Référence, montants, paiements et patient.</td></tr>
+        <tr><td>Dossiers</td><td><code>denta-medical-records</code></td><td>États dentaires, notes, historique, prescriptions.</td></tr>
+      </tbody>
+    </table>
+    <h3>Indicateurs et navigation</h3>
+    <p>La page d'ensemble calcule des valeurs à partir des collections fournies. Le stock utilise notamment un seuil minimum pour distinguer l'alerte et la rupture. Des notifications de rendez-vous peuvent être présentées dans le tableau de bord, et les changements de certaines clés sont écoutés via l'événement <code>storage</code>.</p>
+    <div class="callout warning"><strong>Persistance locale :</strong> effacer les données du navigateur ou changer d'appareil peut faire perdre les modifications. Aucune sauvegarde distante ni synchronisation inter-utilisateurs n'est observée.</div>
+    <div class="footer"><span>Denta · Tableau de bord</span><span>06 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Gestion administrative</p><h2>Module Patients</h2><div class="rule"></div>
+    <p>La section Patients présente les dossiers sous forme de liste paginée. Les actions de création et de modification passent par un formulaire ; une fiche de détails et une confirmation de suppression sont disponibles. La liste fournit des fonctions de recherche ou de filtrage, de tri et d'export CSV.</p>
+    <h3>Validation des informations</h3>
+    <ul>
+      <li>Le nom est obligatoire après suppression des espaces superflus.</li>
+      <li>Le téléphone et la date de naissance sont facultatifs.</li>
+      <li>Si une date est saisie, elle doit être complète, réelle, comprise entre 1900 et aujourd'hui.</li>
+      <li>Le courriel saisi est contrôlé par la validation native du champ.</li>
+      <li>Les initiales et l'âge affiché sont calculés à partir des données disponibles.</li>
+    </ul>
+    <h3>Liens avec les autres modules</h3>
+    <p>Les rendez-vous et les factures se réfèrent au patient par son nom dans les données actuelles. La mise à jour du nom d'un patient propage le nouveau nom dans ces listes depuis le parent du tableau de bord. Cette approche convient au prototype, mais une base réelle devrait utiliser une clé étrangère stable plutôt qu'un nom modifiable.</p>
+    <h3>Export</h3>
+    <p>Le helper CSV crée un fichier téléchargeable dans le navigateur, échappe les guillemets, sépare les colonnes et ajoute une marque BOM pour favoriser l'ouverture des caractères accentués dans les tableurs courants.</p>
+    <div class="callout">La validation et l'affichage sont exécutés dans le navigateur. Sans API, les données ne sont pas vérifiées ni partagées par un service central.</div>
+    <div class="footer"><span>Denta · Patients</span><span>07 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Gestion administrative</p><h2>Rendez-vous et facturation</h2><div class="rule"></div>
+    <h3>Calendrier des rendez-vous</h3>
+    <p>La section de rendez-vous propose une vue jour et une vue semaine, une navigation entre les dates et un petit calendrier mensuel. Les rendez-vous d'une journée sont triés par heure. Le formulaire gère l'ajout et la modification ; une vue de détails et la suppression avec confirmation complètent les opérations. La recherche, la pagination et l'export CSV sont également présents dans la section.</p>
+    <p>Les champs contrôlés comprennent le patient, la date, une heure choisie dans une liste et le motif. Le statut et la couleur différencient les éléments du calendrier. La validation bloque l'enregistrement si des champs requis ne sont pas renseignés.</p>
+    <h3>Factures et paiements</h3>
+    <p>Le module de facturation permet de créer une facture associée à un patient, d'enregistrer un montant payé, de modifier ou de supprimer une facture et de consulter ses détails. La référence est construite à partir de l'année et d'une séquence calculée dans la collection. La vue calcule les montants encaissés et restants, et propose une recherche par nom de patient ainsi qu'un filtre patient.</p>
+    <p>Les paiements sont suivis dans l'historique de la facture. La validation empêche notamment un montant total non positif, un paiement négatif ou un paiement supérieur au montant de la facture. Un export CSV présente référence, patient, montants, statut et paiements associés.</p>
+    <div class="callout warning"><strong>Limite de référence :</strong> une séquence fondée sur la taille courante de la liste peut être réutilisée après suppression. Une solution de production doit attribuer des références uniques côté serveur.</div>
+    <div class="footer"><span>Denta · Rendez-vous et factures</span><span>08 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Gestion et suivi clinique</p><h2>Stock et dossiers médicaux</h2><div class="rule"></div>
+    <h3>Stock</h3>
+    <p>Chaque produit peut inclure un nom, une catégorie, une référence SKU, une quantité, un seuil minimum, une unité, un prix unitaire et un fournisseur. Le module calcule le nombre d'articles disponibles, en alerte ou en rupture, ainsi que la valeur théorique du stock. Les filtres combinent statut et type avec une recherche textuelle. Le tri est configurable et les listes paginées peuvent être exportées en CSV.</p>
+    <h3>Dossiers médicaux</h3>
+    <p>Le dossier d'un patient regroupe des notes de consultation, prescriptions et informations liées aux dents. L'historique et les prescriptions peuvent être ajoutés et modifiés ; les entrées peuvent aussi être supprimées. Les changements sont enregistrés dans la clé dédiée du stockage local. L'interface contient une option d'impression du dossier via les fonctions du navigateur.</p>
+    <h3>Intégrité et confidentialité</h3>
+    <p>Le navigateur vérifie la structure de certaines valeurs JSON lors de leur lecture. Les erreurs de format peuvent être présentées plutôt que traitées comme des données valides. Cela évite de masquer silencieusement plusieurs cas de corruption, sans remplacer une validation serveur ou un mécanisme de sauvegarde.</p>
+    <div class="callout warning">Les renseignements de santé sont particulièrement sensibles. Le stockage navigateur de cette démonstration n'est pas chiffré, n'est pas contrôlé par un serveur et ne doit pas recevoir de données réelles de patients.</div>
+    <div class="footer"><span>Denta · Stock et dossiers</span><span>09 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Composant clinique interactif</p><h2>Odontogramme</h2><div class="rule"></div>
+    <p>Le dossier médical inclut un schéma dentaire SVG composé de 32 éléments interactifs. Les dents sont disposées sur deux arcades courbes, avec des repères de quadrant et une numérotation permanente FDI. Chaque dent peut être sélectionnée pour afficher ou modifier son état et ses notes.</p>
+    <h3>Repérage FDI</h3>
+    <table>
+      <thead><tr><th>Quadrant</th><th>Arcade</th><th>Zone représentée</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Maxillaire</td><td>Supérieure droite du patient.</td></tr>
+        <tr><td>2</td><td>Maxillaire</td><td>Supérieure gauche du patient.</td></tr>
+        <tr><td>3</td><td>Mandibulaire</td><td>Inférieure gauche du patient.</td></tr>
+        <tr><td>4</td><td>Mandibulaire</td><td>Inférieure droite du patient.</td></tr>
+      </tbody>
+    </table>
+    <h3>Types et états</h3>
+    <p>Les formes SVG varient selon le type de dent : incisive, canine, prémolaire ou molaire. Les états incluent sain, à traiter, soin réalisé, couronne et dent absente. La couleur et la légende aident à distinguer les états ; un marqueur signale la présence d'une note. Le schéma reste un outil de saisie pédagogique et non un instrument de diagnostic.</p>
+    <h3>Utilisation</h3>
+    <ol><li>Ouvrir un patient puis son dossier médical.</li><li>Sélectionner l'onglet de l'odontogramme.</li><li>Cliquer ou naviguer au clavier sur une dent.</li><li>Choisir l'état, saisir une note si nécessaire et enregistrer.</li></ol>
+    <div class="footer"><span>Denta · Odontogramme</span><span>10 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Compétences du cours</p><h2>Exigences JavaScript démontrées</h2><div class="rule"></div>
+    <table>
+      <thead><tr><th>Notion demandée</th><th>Exemple dans le projet</th></tr></thead>
+      <tbody>
+        <tr><td>DOM / sélection</td><td>Rendu React par JSX ; <code>querySelector</code> dans le carrousel des spécialités.</td></tr>
+        <tr><td>Création et insertion</td><td>Clone du groupe du carrousel ajouté au track avec <code>appendChild</code>.</td></tr>
+        <tr><td>Événements</td><td>Événements React pour les formulaires et commandes ; écouteurs DOM natifs dans le carrousel.</td></tr>
+        <tr><td>Délégation d'événements</td><td>Écouteurs <code>mouseover</code>/<code>mouseout</code> sur le track qui vérifient la carte ciblée.</td></tr>
+        <tr><td>localStorage et JSON</td><td>Lecture et écriture des collections, sérialisation JSON, préférence de langue.</td></tr>
+        <tr><td>Asynchrone</td><td>Chargement du JSON avec <code>fetch</code>, promesse et fonction <code>async/await</code>.</td></tr>
+        <tr><td>Méthodes de tableaux</td><td><code>map</code> pour rendre les éléments ; <code>filter</code> pour chercher ; <code>reduce</code> pour totaliser ; <code>find</code> pour localiser ; <code>sort</code> pour ordonner.</td></tr>
+        <tr><td>ES6</td><td>Fonctions fléchées, modules ES et paramètres par défaut dans les helpers.</td></tr>
+        <tr><td>Gestion d'erreurs</td><td>Blocs <code>try/catch</code> pour les opérations de chargement, de stockage et de réinitialisation concernées.</td></tr>
+      </tbody>
+    </table>
+    <h3>Équivalence React</h3>
+    <p>Dans les interfaces React, JSX et les gestionnaires d'événements React remplissent le rôle de mécanismes équivalents de création/mise à jour DOM et de gestion d'événements. Le projet inclut également des appels DOM natifs afin d'illustrer explicitement la sélection et la délégation d'événements demandées par le cours.</p>
+    <div class="callout">Les éléments présentés sont repérables dans les composants et les helpers de <code>src/</code> ; ils ne supposent pas un framework différent de React.</div>
+    <div class="footer"><span>Denta · JavaScript</span><span>11 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Interface</p><h2>Internationalisation et accessibilité</h2><div class="rule"></div>
+    <h3>Langues</h3>
+    <p>Le fournisseur de langue conserve la préférence sélectionnée dans le stockage local et expose une fonction de traduction aux composants. Le code de langue du document est actualisé ; la direction passe à droite-à-gauche lorsque l'arabe est sélectionné. Les dates du calendrier utilisent une locale adaptée à la langue choisie.</p>
+    <h3>Adaptation des écrans</h3>
+    <p>Le tableau de bord dispose d'un menu mobile en complément de la barre latérale. L'odontogramme est placé dans une zone défilante horizontalement, afin de préserver l'espace nécessaire aux dents et à leur numérotation sur un écran étroit.</p>
+    <h3>Comportements d'accessibilité présents</h3>
+    <ul>
+      <li>Libellés ARIA pour plusieurs zones et commandes.</li>
+      <li>Rôles de dialogue, d'alerte et de statut dans les interactions concernées.</li>
+      <li>Texte alternatif accessible pour le schéma SVG et repères de focus sur les dents.</li>
+      <li>Icônes décoratives masquées aux technologies d'assistance lorsqu'approprié.</li>
+    </ul>
+    <h3>Contrôles à prévoir</h3>
+    <p>Cette inspection du code n'est pas un audit complet WCAG. Les parcours clavier et lecteur d'écran, contrastes, messages d'erreur, traduction exhaustive et comportement sur plusieurs tailles d'écran doivent encore être vérifiés manuellement. Aucun résultat de validateur W3C externe n'est joint à ce rapport.</p>
+    <div class="footer"><span>Denta · Interface</span><span>12 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Qualité et limites</p><h2>Vérifications et points de vigilance</h2><div class="rule"></div>
+    <table>
+      <thead><tr><th>Vérification</th><th>Résultat observé</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm run build</code></td><td><span class="check">Réussi</span> — compilation Vite et production des ressources.</td></tr>
+        <tr><td><code>npm run lint</code></td><td>Commande exécutée ; avertissements React pour les exports mélangés dans <code>src/i18n/i18n.jsx</code> et l'appel de <code>Date</code> au rendu dans <code>src/pages/Contact.jsx</code>.</td></tr>
+        <tr><td><code>git diff --check</code></td><td><span class="check">Réussi</span> — pas d'erreur d'espacement signalée.</td></tr>
+        <tr><td>Tests automatisés</td><td>Aucun script de tests unitaires ou end-to-end n'est défini dans <code>package.json</code>.</td></tr>
+        <tr><td>Validation W3C</td><td>Non exécutée ; aucun rapport de validateur externe n'est revendiqué.</td></tr>
+      </tbody>
+    </table>
+    <h3>Limites techniques identifiées</h3>
+    <ul>
+      <li>Les données restent dans le stockage du navigateur et ne sont pas chiffrées par l'application.</li>
+      <li>L'identification/rôle côté client n'offre pas la sécurité d'une authentification serveur.</li>
+      <li>Le fichier de données initiales contient des tableaux vides.</li>
+      <li>Il n'existe pas de backend, journal d'audit, sauvegarde automatique distante ou contrôle de concurrence.</li>
+      <li>Le rapport de conformité au cahier des charges ne peut pas être certifié sans son document source.</li>
+    </ul>
+    <div class="callout warning"><strong>Usage :</strong> application scolaire de démonstration. Ne pas utiliser avec de véritables dossiers, coordonnées ou informations de santé.</div>
+    <div class="footer"><span>Denta · Vérifications</span><span>13 / 14</span></div>
+  </section>
+
+  <section class="page">
+    <p class="eyebrow">Installation et livraison</p><h2>Reproduction, suite et conclusion</h2><div class="rule"></div>
+    <h3>Lancer le projet</h3>
+    <ol>
+      <li>Installer une version de Node.js compatible avec Vite 8.</li>
+      <li>Ouvrir le dossier du projet dans un terminal.</li>
+      <li>Exécuter <code>npm install</code>, puis <code>npm run dev</code>.</li>
+      <li>Pour vérifier la compilation, lancer <code>npm run build</code>.</li>
+      <li>Pour consulter le build local, lancer <code>npm run preview</code>.</li>
+    </ol>
+    <h3>Améliorations recommandées avant tout usage réel</h3>
+    <ul>
+      <li>Ajouter une API avec authentification, autorisation et base de données sécurisée.</li>
+      <li>Protéger les données sensibles, chiffrer les échanges et définir sauvegardes et rétention.</li>
+      <li>Remplacer les références basées sur le nom par des identifiants immuables.</li>
+      <li>Créer des tests unitaires et end-to-end des parcours CRUD et de persistance.</li>
+      <li>Faire vérifier le projet par rapport au cahier des charges d'origine et par un validateur W3C.</li>
+    </ul>
+    <h3>Conclusion</h3>
+    <p>Denta rassemble dans une interface React les principaux modules attendus d'un prototype de gestion dentaire et met en œuvre les notions JavaScript requises. Le code se compile et les exports et contrôles visibles sont décrits dans ce document. Les prochaines étapes prioritaires concernent les tests, la validation indépendante des exigences, ainsi que le remplacement du stockage local par une architecture adaptée aux données sensibles.</p>
+    <p class="small">Livrables associés : <code>livraison/rapport-projet.pdf</code>, sa source HTML, et <code>livraison/denta-livraison.zip</code>.</p>
+    <div class="footer"><span>Denta · Conclusion</span><span>14 / 14</span></div>
+  </section>
+</body>
+</html>

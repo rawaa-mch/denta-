@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tableau de bord — Denta</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/footer.css" />
+    <script src="js/translations.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/common.js" defer></script>
+    <script src="js/dashboard-overview.js" defer></script>
+    <script src="js/dashboard-patients.js" defer></script>
+    <script src="js/dashboard-appointments.js" defer></script>
+    <script src="js/dashboard-billing.js" defer></script>
+    <script src="js/dashboard-inventory.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+  </head>
+  <body data-page="dashboard">
+    <div id="site-navbar"></div>
+
+    <main class="dashboard-page" id="dashboard-root">
+      <div class="dashboard-load-state" role="status">
+        <p data-i18n="common.loadingDashboard">Chargement du tableau de bord...</p>
+      </div>
+    </main>
+
+    <div id="dashboard-modal-root"></div>
+
+    <div id="site-footer"></div>
+  </body>
+</html>

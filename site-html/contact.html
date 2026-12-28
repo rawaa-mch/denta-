@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact — Denta</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/contact.css" />
+    <link rel="stylesheet" href="css/footer.css" />
+    <script src="js/translations.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/common.js" defer></script>
+    <script src="js/contact.js" defer></script>
+  </head>
+  <body data-page="contact">
+    <div id="site-navbar"></div>
+
+    <div class="contact-page">
+      <section class="contact-cards-container">
+        <div class="contact-card">
+          <h2 data-i18n="contact.coordinates">Nos coordonnées</h2>
+          <p class="card-desc" data-i18n="contact.coordinatesDesc"></p>
+
+          <div class="info-list">
+            <div class="info-item">
+              <div class="icon-box"><i class="bi bi-telephone-fill"></i></div>
+              <div>
+                <h4 data-i18n="contact.phone">Téléphone</h4>
+                <p>+212 5 22 12 34 56</p>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="icon-box"><i class="bi bi-envelope-fill"></i></div>
+              <div>
+                <h4 data-i18n="form.email">Email</h4>
+                <p>contact@denta.ma</p>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="icon-box"><i class="bi bi-geo-alt-fill"></i></div>
+              <div>
+                <h4 data-i18n="contact.address">Adresse</h4>
+                <p data-i18n="contact.addressValue"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <h2 data-i18n="contact.sendTitle">Prendre rendez-vous</h2>
+          <p class="card-desc" data-i18n="contact.sendDesc"></p>
+
+          <form class="contact-form" id="contact-form">
+            <div class="form-row">
+              <div class="input-group">
+                <i class="bi bi-person"></i>
+                <input type="text" id="contact-name" data-i18n-placeholder="form.namePlaceholder" placeholder="Nom complet" required />
+              </div>
+              <div class="input-group">
+                <i class="bi bi-envelope"></i>
+                <input type="email" id="contact-email" data-i18n-placeholder="form.yourEmail" placeholder="Votre email" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="contact-field-wrapper">
+                <label class="contact-field-label" for="contact-appointment-date" data-i18n="contact.appointmentDate">Date souhaitée</label>
+                <div class="input-group">
+                  <i class="bi bi-calendar-event"></i>
+                  <input id="contact-appointment-date" type="date" required />
+                </div>
+              </div>
+              <div class="contact-field-wrapper">
+                <label class="contact-field-label" for="contact-appointment-time" data-i18n="contact.appointmentTime">Heure souhaitée</label>
+                <div class="input-group">
+                  <i class="bi bi-clock"></i>
+                  <select id="contact-appointment-time" required></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <i class="bi bi-chat-left-text"></i>
+              <textarea id="contact-message" rows="5" data-i18n-placeholder="form.yourMessage" placeholder="Votre message" required></textarea>
+            </div>
+
+            <div id="contact-success" class="contact-success-banner" role="status" style="display: none;" data-i18n="contact.success"></div>
+
+            <button type="submit" class="btn-submit">
+              <i class="bi bi-send-fill"></i> <span data-i18n="contact.submit">Envoyer</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section class="contact-bottom-banner">
+        <div class="banner-item">
+          <i class="bi bi-clock"></i>
+          <div>
+            <h4 data-i18n="contact.hours">Horaires</h4>
+            <p><span data-i18n="contact.hoursWeek"></span><br /><span data-i18n="contact.hoursSat"></span></p>
+          </div>
+        </div>
+
+        <div class="banner-item">
+          <i class="bi bi-geo-alt"></i>
+          <div>
+            <h4 data-i18n="contact.ourAddress">Notre adresse</h4>
+            <p data-i18n="contact.addressValue"></p>
+          </div>
+        </div>
+
+        <div class="banner-item">
+          <i class="bi bi-headset"></i>
+          <div>
+            <h4 data-i18n="contact.support">Support</h4>
+            <p data-i18n="contact.supportDesc"></p>
+          </div>
+        </div>
+
+        <div class="banner-signature">
+          <h3><span data-i18n="contact.signature1"></span><br /><span data-i18n="contact.signature2"></span> <i class="bi bi-heart"></i></h3>
+        </div>
+      </section>
+    </div>
+
+    <div id="site-footer"></div>
+  </body>
+</html>

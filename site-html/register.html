@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inscription — Denta</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/footer.css" />
+    <script src="js/translations.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/common.js" defer></script>
+    <script src="js/auth.js" defer></script>
+  </head>
+  <body data-page="register">
+    <div id="site-navbar"></div>
+
+    <div class="auth-page">
+      <div class="auth-image">
+        <img src="assets/hero1.png" alt="Dent 3D" data-i18n-alt="login.imageAlt" />
+        <h2 data-i18n="register.welcome">Rejoignez-nous !</h2>
+        <p data-i18n="register.welcomeDesc"></p>
+      </div>
+
+      <div class="auth-form-container">
+        <div class="auth-card">
+          <img src="assets/logo.png" alt="Logo Denta" data-i18n-alt="login.logoAlt" class="auth-logo" />
+          <h1 class="auth-title" data-i18n="register.title">Inscription</h1>
+          <p class="auth-subtitle" data-i18n="register.subtitle"></p>
+
+          <form class="auth-form" id="register-form">
+            <div class="auth-input-group">
+              <label for="register-name" data-i18n="form.fullName">Nom complet</label>
+              <input id="register-name" type="text" data-i18n-placeholder="form.namePlaceholder" placeholder="Nom complet" required />
+            </div>
+
+            <div class="auth-input-group">
+              <label for="register-email" data-i18n="form.email">Email</label>
+              <input id="register-email" type="email" data-i18n-placeholder="form.emailPlaceholder" placeholder="exemple@email.com" required />
+            </div>
+
+            <div class="auth-input-group">
+              <label for="register-password" data-i18n="form.password">Mot de passe</label>
+              <input id="register-password" type="password" data-i18n-placeholder="form.passwordPlaceholder" placeholder="••••••••" required />
+            </div>
+
+            <div class="auth-input-group">
+              <label for="register-confirm" data-i18n="form.confirmPassword">Confirmer le mot de passe</label>
+              <input id="register-confirm" type="password" data-i18n-placeholder="form.passwordPlaceholder" placeholder="••••••••" required />
+            </div>
+
+            <div id="register-error" class="error-message" style="display: none;"></div>
+
+            <button type="submit" class="btn-auth">
+              <span data-i18n="register.submit">S'inscrire</span> <i class="bi bi-person-plus-fill"></i>
+            </button>
+          </form>
+
+          <div class="auth-switch">
+            <span data-i18n="register.hasAccount"></span> <a href="login.html" data-i18n="register.loginLink"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="site-footer"></div>
+  </body>
+</html>

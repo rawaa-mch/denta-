@@ -1,0 +1,110 @@
+/* ============ SPÉCIALITÉS ============ */
+.specialties-section {
+    padding: 80px 0;
+    background-color: #F4F9FB;
+    overflow: hidden;
+}
+
+.specialties-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.specialties-header .line {
+    width: 50px;
+    height: 2px;
+    background-color: var(--primary);
+}
+
+.specialties-title {
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    font-weight: 900;
+    margin: 0;
+}
+
+.specialties-subtitle {
+    text-align: center;
+    font-size: 1.1rem;
+    color: #5A6B7C;
+    margin-bottom: 40px;
+}
+
+/* Carrousel */
+.marquee-wrapper {
+    position: relative;
+    width: 100%;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.marquee-track {
+    display: flex;
+    width: max-content;
+}
+
+.marquee-group {
+    display: flex;
+    gap: 30px;
+    padding-right: 30px;
+}
+
+/* Cartes */
+.specialty-card {
+    width: 280px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #F0F4F8;
+    transition: transform 0.3s ease;
+}
+
+.specialty-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 40px rgba(0, 150, 199, 0.2);
+    border-color: var(--primary);
+}
+
+.card-image-wrapper {
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+}
+
+.card-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.specialty-card:hover .card-image-wrapper img {
+    transform: scale(1.1);
+}
+
+.card-content {
+    padding: 20px;
+    text-align: center;
+}
+
+.card-content h3 {
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+    margin: 0 0 10px 0;
+    font-weight: 700;
+}
+
+.card-content p {
+    font-size: 0.9rem;
+    color: #6C757D;
+    margin: 0;
+    line-height: 1.4;
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexion — Denta</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/footer.css" />
+    <script src="js/translations.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/common.js" defer></script>
+    <script src="js/auth.js" defer></script>
+  </head>
+  <body data-page="login">
+    <div id="site-navbar"></div>
+
+    <div class="auth-page">
+      <div class="auth-image">
+        <img src="assets/hero1.png" alt="Dent 3D" data-i18n-alt="login.imageAlt" />
+        <h2 data-i18n="login.welcome">Bienvenue !</h2>
+        <p data-i18n="login.welcomeDesc"></p>
+      </div>
+
+      <div class="auth-form-container">
+        <div class="auth-card">
+          <img src="assets/logo.png" alt="Logo Denta" data-i18n-alt="login.logoAlt" class="auth-logo" />
+          <h1 class="auth-title" data-i18n="login.title">Connexion</h1>
+          <p class="auth-subtitle" data-i18n="login.subtitle"></p>
+
+          <form class="auth-form" id="login-form">
+            <div class="auth-input-group">
+              <label for="login-email" data-i18n="form.email">Email</label>
+              <input id="login-email" type="email" data-i18n-placeholder="form.emailPlaceholder" placeholder="exemple@email.com" required />
+            </div>
+
+            <div class="auth-input-group">
+              <label for="login-password" data-i18n="form.password">Mot de passe</label>
+              <input id="login-password" type="password" data-i18n-placeholder="form.passwordPlaceholder" placeholder="••••••••" required />
+            </div>
+
+            <div id="login-error" class="error-message" style="display: none;"></div>
+
+            <button type="submit" class="btn-auth">
+              <span data-i18n="login.submit">Se connecter</span> <i class="bi bi-box-arrow-in-right"></i>
+            </button>
+          </form>
+
+          <div class="auth-switch">
+            <span data-i18n="login.noAccount"></span> <a href="register.html" data-i18n="login.registerLink"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="site-footer"></div>
+  </body>
+</html>

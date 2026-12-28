@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Denta — Cabinet Dentaire</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/nav.css" />
+    <link rel="stylesheet" href="css/hero.css" />
+    <link rel="stylesheet" href="css/specialite.css" />
+    <link rel="stylesheet" href="css/footer.css" />
+    <script src="js/translations.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/common.js" defer></script>
+    <script src="js/home.js" defer></script>
+  </head>
+  <body data-page="home">
+    <div id="site-navbar"></div>
+
+    <!-- Hero -->
+    <section id="home" class="hero">
+      <div class="bg-shape shape-1"></div>
+      <div class="hero-container">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <i class="bi bi-emoji-smile"></i> <span data-i18n="hero.badge">Cabinet Dentaire</span>
+          </div>
+          <h1 class="hero-title">
+            <span data-i18n="hero.title1">Votre sourire,</span><br />
+            <span data-i18n="hero.title2">notre</span> <span class="text-accent" data-i18n="hero.titleAccent">expertise.</span>
+          </h1>
+          <p class="hero-desc" data-i18n="hero.desc">
+            Des soins dentaires de qualité, des technologies modernes et une équipe attentive pour vous accompagner à chaque étape.
+          </p>
+          <div class="hero-buttons">
+            <a href="contact.html" class="btn-hero-primary">
+              <i class="bi bi-calendar-check"></i> <span data-i18n="hero.book">Prendre rendez-vous</span> <i class="bi bi-arrow-right"></i>
+            </a>
+            <a href="about.html" class="btn-hero-play">
+              <div class="play-icon"><i class="bi bi-play-fill"></i></div> <span data-i18n="hero.discover">Découvrir le cabinet</span>
+            </a>
+          </div>
+        </div>
+        <div class="hero-image">
+          <img src="assets/hero1.png" alt="Dent 3D" data-i18n-alt="hero.imageAlt" class="tooth-img" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Spécialités -->
+    <section id="specialites" class="specialties-section">
+      <div class="specialties-header">
+        <div class="line"></div>
+        <h2 class="specialties-title" data-i18n="specialties.title">Nos Spécialités</h2>
+        <div class="line"></div>
+      </div>
+      <p class="specialties-subtitle" data-i18n="specialties.subtitle">
+        Une expertise complète pour prendre soin de votre sourire à Casablanca.
+      </p>
+
+      <div class="marquee-wrapper">
+        <div class="marquee-track" id="marquee-track">
+          <div class="marquee-group" id="marquee-original">
+            <div class="specialty-card">
+              <div class="card-image-wrapper">
+                <img src="assets/facette.jfif" alt="Facettes dentaires" data-i18n-alt="specialties.facetteAlt" />
+              </div>
+              <div class="card-content">
+                <h3 data-i18n="specialties.facetteTitle">Facettes</h3>
+                <p data-i18n="specialties.facetteDesc"></p>
+              </div>
+            </div>
+
+            <div class="specialty-card">
+              <div class="card-image-wrapper">
+                <img src="assets/blanchiment.jfif" alt="Blanchiment dentaire" data-i18n-alt="specialties.blanchimentAlt" />
+              </div>
+              <div class="card-content">
+                <h3 data-i18n="specialties.blanchimentTitle">Blanchiment</h3>
+                <p data-i18n="specialties.blanchimentDesc"></p>
+              </div>
+            </div>
+
+            <div class="specialty-card">
+              <div class="card-image-wrapper">
+                <img src="assets/Invisalign.jpg" alt="Invisalign" data-i18n-alt="specialties.invisalignAlt" />
+              </div>
+              <div class="card-content">
+                <h3 data-i18n="specialties.invisalignTitle">Invisalign</h3>
+                <p data-i18n="specialties.invisalignDesc"></p>
+              </div>
+            </div>
+
+            <div class="specialty-card">
+              <div class="card-image-wrapper">
+                <img src="assets/Occlusodontie.jpg" alt="Occlusodontie" data-i18n-alt="specialties.occlusodontieAlt" />
+              </div>
+              <div class="card-content">
+                <h3 data-i18n="specialties.occlusodontieTitle">Occlusodontie</h3>
+                <p data-i18n="specialties.occlusodontieDesc"></p>
+              </div>
+            </div>
+
+            <div class="specialty-card">
+              <div class="card-image-wrapper">
+                <img src="assets/soins.jpg" alt="Soins courants" data-i18n-alt="specialties.soinsAlt" />
+              </div>
+              <div class="card-content">
+                <h3 data-i18n="specialties.soinsTitle">Soins Courants</h3>
+                <p data-i18n="specialties.soinsDesc"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="site-footer"></div>
+  </body>
+</html>

@@ -89,6 +89,24 @@
     }
   }
 
+  function saveList(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function upsertListItem(list, item, idKey = 'id', prepend = true) {
+    const index = list.findIndex((entry) => entry[idKey] === item[idKey]);
+    if (index === -1) return prepend ? [item, ...list] : [...list, item];
+    return list.map((entry, entryIndex) => (entryIndex === index ? item : entry));
+  }
+
+  function updateListItem(list, id, changes, idKey = 'id') {
+    return list.map((item) => (item[idKey] === id ? { ...item, ...changes } : item));
+  }
+
+  function removeListItem(list, id, idKey = 'id') {
+    return list.filter((item) => item[idKey] !== id);
+  }
+
   function readListStrict(key, fallback = []) {
     const savedData = localStorage.getItem(key);
     if (savedData === null) {
@@ -270,6 +288,46 @@
     lien.download = nomFichier;
     lien.click();
     URL.revokeObjectURL(url);
+  }
+
+  function renderPagination({
+    page,
+    totalItems,
+    itemsPerPage,
+    sizeId,
+    prevId,
+    nextId,
+    ariaLabelKey = 'dash.pagination.itemsPerPageAria',
+  }) {
+    if (!totalItems) return '';
+
+    const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+    const start = (page - 1) * itemsPerPage + 1;
+    const end = Math.min(page * itemsPerPage, totalItems);
+
+    return `
+      <div class="pagination-bar">
+        <label class="pagination-size">
+          ${escapeHtml(t('common.show'))}
+          <select id="${sizeId}" aria-label="${escapeHtml(t(ariaLabelKey))}">
+            ${[10, 25, 50]
+              .map((size) => `<option value="${size}" ${itemsPerPage === size ? 'selected' : ''}>${size}</option>`)
+              .join('')}
+          </select>
+          ${escapeHtml(t('common.itemsPerPage'))}
+        </label>
+        <span>${escapeHtml(t('dash.pagination.showing'))} ${start} ${escapeHtml(t('dash.pagination.to'))} ${end} ${escapeHtml(t('dash.pagination.of'))} ${totalItems}</span>
+        <div class="pagination-controls">
+          <button type="button" class="pagination-btn" id="${prevId}" ${page <= 1 ? 'disabled' : ''}>
+            <i class="bi bi-chevron-left" aria-hidden="true"></i> ${escapeHtml(t('common.prev'))}
+          </button>
+          <span class="pagination-page-info">${escapeHtml(t('common.page'))} ${page} / ${totalPages}</span>
+          <button type="button" class="pagination-btn" id="${nextId}" ${page >= totalPages ? 'disabled' : ''}>
+            ${escapeHtml(t('common.next'))} <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    `;
   }
 
   // Appliquer le thème sombre au chargement immédiat
@@ -470,6 +528,10 @@
     escapeHtml,
     getSession,
     readList,
+    saveList,
+    upsertListItem,
+    updateListItem,
+    removeListItem,
     chargerDonneesTableauDeBord,
     reinitialiserDonneesTableauDeBord,
     calculerAge,
@@ -484,6 +546,7 @@
     estMemeJour,
     comparerValeurs,
     exporterCSV,
+    renderPagination,
     renderNavbar,
     renderFooter,
   };

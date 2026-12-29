@@ -1,9 +1,9 @@
-﻿'use strict';
+'use strict';
 
 // Section Rendez-vous : calendrier Jour / Semaine + mini-calendrier + tableau CRUD
 (function () {
   const { t, getLocale } = window.DentaI18n;
-  const { escapeHtml, ajouterJours, formaterCleDate, estMemeJour, debutDeSemaine, comparerValeurs, exporterCSV } = window.DentaUtils;
+  const { escapeHtml, ajouterJours, formaterCleDate, estMemeJour, debutDeSemaine, comparerValeurs, exporterCSV, renderPagination, upsertListItem, removeListItem } = window.DentaUtils;
 
   const appointmentColors = ['blue', 'purple', 'green', 'orange'];
   const hoursList = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
@@ -119,9 +119,7 @@
         color: isEdit ? appointment.color : appointmentColors[state.appointments.length % appointmentColors.length],
       };
 
-      actions.setAppointments(
-        isEdit ? state.appointments.map((a) => (a.id === appointment.id ? nextApp : a)) : [...state.appointments, nextApp]
-      );
+      actions.setAppointments(upsertListItem(state.appointments, nextApp, 'id', false));
       ui.successMessage = isEdit ? t('dash.appointments.updated') : t('dash.appointments.added');
       close();
       rerender();
@@ -168,7 +166,7 @@
           document.getElementById('ad-print').addEventListener('click', () => window.print());
           document.getElementById('ad-del').addEventListener('click', () => {
             actions.confirmDelete(`${app.patient} · ${app.date} ${t('dash.appointments.at')} ${app.start}`, 'dash.appointments.deleteItemType', () => {
-              actions.setAppointments(state.appointments.filter((a) => a.id !== app.id));
+              actions.setAppointments(removeListItem(state.appointments, app.id));
               ui.detailId = null;
               ui.successMessage = `${t('dash.appointments.deleteSuccessPrefix')} ${app.patient}${t('dash.appointments.deleteSuccessSuffix')}`;
               rerender();
@@ -362,28 +360,14 @@
                 </tbody>
               </table>
             </div>
-            ${
-              filtered.length
-                ? `
-              <div class="pagination-bar">
-                <label class="pagination-size">${escapeHtml(t('common.show'))}
-                  <select id="app-page-size">
-                    <option value="10" ${ui.itemsPerPage === 10 ? 'selected' : ''}>10</option>
-                    <option value="25" ${ui.itemsPerPage === 25 ? 'selected' : ''}>25</option>
-                    <option value="50" ${ui.itemsPerPage === 50 ? 'selected' : ''}>50</option>
-                  </select>
-                  ${escapeHtml(t('common.itemsPerPage'))}
-                </label>
-                <span>${escapeHtml(t('dash.pagination.showing'))} ${(ui.currentPage - 1) * ui.itemsPerPage + 1} ${escapeHtml(t('dash.pagination.to'))} ${Math.min(ui.currentPage * ui.itemsPerPage, filtered.length)} ${escapeHtml(t('dash.pagination.of'))} ${filtered.length}</span>
-                <div class="pagination-controls">
-                  <button type="button" class="pagination-btn" id="app-prev-page" ${ui.currentPage <= 1 ? 'disabled' : ''}><i class="bi bi-chevron-left"></i> ${escapeHtml(t('common.prev'))}</button>
-                  <span class="pagination-page-info">${escapeHtml(t('common.page'))} ${ui.currentPage} / ${maxPage}</span>
-                  <button type="button" class="pagination-btn" id="app-next-page" ${ui.currentPage >= maxPage ? 'disabled' : ''}>${escapeHtml(t('common.next'))} <i class="bi bi-chevron-right"></i></button>
-                </div>
-              </div>
-            `
-                : ''
-            }
+            ${renderPagination({
+              page: ui.currentPage,
+              totalItems: filtered.length,
+              itemsPerPage: ui.itemsPerPage,
+              sizeId: 'app-page-size',
+              prevId: 'app-prev-page',
+              nextId: 'app-next-page',
+            })}
           </section>
         </section>
       `;
@@ -470,7 +454,7 @@
           const a = state.appointments.find((it) => String(it.id) === btn.getAttribute('data-a-del'));
           if (!a) return;
           actions.confirmDelete(`${a.patient} · ${a.date} ${t('dash.appointments.at')} ${a.start}`, 'dash.appointments.deleteItemType', () => {
-            actions.setAppointments(state.appointments.filter((it) => it.id !== a.id));
+            actions.setAppointments(removeListItem(state.appointments, a.id));
             ui.successMessage = `${t('dash.appointments.deleteSuccessPrefix')} ${a.patient}${t('dash.appointments.deleteSuccessSuffix')}`;
             rerender();
           });

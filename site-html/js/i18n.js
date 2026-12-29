@@ -22,20 +22,20 @@
   }
 
   function applyTranslations(root = document) {
-    root.querySelectorAll('[data-i18n]').forEach((el) => {
-      el.textContent = t(el.getAttribute('data-i18n'));
-    });
-    root.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-      el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder')));
-    });
-    root.querySelectorAll('[data-i18n-alt]').forEach((el) => {
-      el.setAttribute('alt', t(el.getAttribute('data-i18n-alt')));
-    });
-    root.querySelectorAll('[data-i18n-aria]').forEach((el) => {
-      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
-    });
-    root.querySelectorAll('[data-i18n-title]').forEach((el) => {
-      el.setAttribute('title', t(el.getAttribute('data-i18n-title')));
+    const attributes = [
+      ['data-i18n', 'textContent'],
+      ['data-i18n-placeholder', 'placeholder'],
+      ['data-i18n-alt', 'alt'],
+      ['data-i18n-aria', 'aria-label'],
+      ['data-i18n-title', 'title'],
+    ];
+
+    attributes.forEach(([selector, attribute]) => {
+      root.querySelectorAll(`[${selector}]`).forEach((el) => {
+        const value = t(el.getAttribute(selector));
+        if (attribute === 'textContent') el.textContent = value;
+        else el.setAttribute(attribute, value);
+      });
     });
   }
 

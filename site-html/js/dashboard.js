@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 // Contrôleur principal du tableau de bord
 (function () {
@@ -9,6 +9,7 @@
     escapeHtml,
     getSession,
     readList,
+    saveList,
     chargerDonneesTableauDeBord,
     reinitialiserDonneesTableauDeBord,
   } = window.DentaUtils;
@@ -30,10 +31,6 @@
   let activeSection = 'overview';
   let state = { patients: [], inventory: [], appointments: [], invoices: [] };
   let notifications = readList(APPOINTMENT_NOTIFICATIONS_KEY);
-
-  function saveList(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
-  }
 
   function confirmDelete(itemName, itemTypeKey, onConfirm) {
     const modalRoot = document.getElementById('dashboard-modal-root');

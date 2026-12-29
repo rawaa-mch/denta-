@@ -16,7 +16,7 @@
 
     if (!form) return;
 
-    const { DASHBOARD_STORAGE_KEYS, APPOINTMENT_NOTIFICATIONS_KEY, formaterCleDate, readList } = window.DentaUtils;
+    const { DASHBOARD_STORAGE_KEYS, APPOINTMENT_NOTIFICATIONS_KEY, formaterCleDate, readList, saveList } = window.DentaUtils;
     const todayKey = formaterCleDate(new Date());
 
     dateInput.min = todayKey;
@@ -51,10 +51,7 @@
         color: appointmentColors[rendezVous.length % appointmentColors.length],
       };
 
-      localStorage.setItem(
-        DASHBOARD_STORAGE_KEYS.appointments,
-        JSON.stringify([...rendezVous, nouveauRdv])
-      );
+      saveList(DASHBOARD_STORAGE_KEYS.appointments, [...rendezVous, nouveauRdv]);
 
       const notifs = readList(APPOINTMENT_NOTIFICATIONS_KEY);
       const nouvelleNotif = {
@@ -63,10 +60,7 @@
         date: nouveauRdv.date,
         start: nouveauRdv.start,
       };
-      localStorage.setItem(
-        APPOINTMENT_NOTIFICATIONS_KEY,
-        JSON.stringify([...notifs, nouvelleNotif])
-      );
+      saveList(APPOINTMENT_NOTIFICATIONS_KEY, [...notifs, nouvelleNotif]);
 
       nameInput.value = '';
       emailInput.value = '';

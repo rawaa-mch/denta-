@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 // Section Patients + Dossier médical (Historique, Ordonnances, Documents, Export PDF/CSV)
 (function () {
@@ -13,6 +13,10 @@
     obtenirInitiales,
     comparerValeurs,
     exporterCSV,
+    renderPagination,
+    saveList,
+    upsertListItem,
+    removeListItem,
   } = window.DentaUtils;
 
   const daysList = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -83,37 +87,7 @@
   }
 
   function saveRecords(records) {
-    localStorage.setItem(MEDICAL_RECORDS_STORAGE_KEY, JSON.stringify(records));
-  }
-
-  function renderPagination(page, totalItems, itemsPerPage) {
-    if (totalItems === 0) return '';
-    const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
-    const start = (page - 1) * itemsPerPage + 1;
-    const end = Math.min(page * itemsPerPage, totalItems);
-    return `
-      <div class="pagination-bar">
-        <label class="pagination-size">
-          ${escapeHtml(t('common.show'))}
-          <select id="patients-page-size" aria-label="${escapeHtml(t('dash.pagination.itemsPerPageAria'))}">
-            <option value="10" ${itemsPerPage === 10 ? 'selected' : ''}>10</option>
-            <option value="25" ${itemsPerPage === 25 ? 'selected' : ''}>25</option>
-            <option value="50" ${itemsPerPage === 50 ? 'selected' : ''}>50</option>
-          </select>
-          ${escapeHtml(t('common.itemsPerPage'))}
-        </label>
-        <span>${escapeHtml(t('dash.pagination.showing'))} ${start} ${escapeHtml(t('dash.pagination.to'))} ${end} ${escapeHtml(t('dash.pagination.of'))} ${totalItems}</span>
-        <div class="pagination-controls">
-          <button type="button" class="pagination-btn" id="patients-prev" ${page <= 1 ? 'disabled' : ''}>
-            <i class="bi bi-chevron-left" aria-hidden="true"></i> ${escapeHtml(t('common.prev'))}
-          </button>
-          <span class="pagination-page-info">${escapeHtml(t('common.page'))} ${page} / ${totalPages}</span>
-          <button type="button" class="pagination-btn" id="patients-next" ${page >= totalPages ? 'disabled' : ''}>
-            ${escapeHtml(t('common.next'))} <i class="bi bi-chevron-right" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
-    `;
+    saveList(MEDICAL_RECORDS_STORAGE_KEY, records);
   }
 
   function openPatientForm(patient, state, actions, rerender) {
@@ -288,13 +262,12 @@
 
       if (isEditing) {
         const oldName = patient.name;
-        const updated = state.patients.map((p) => (p.id === patient.id ? { ...p, ...patientData } : p));
-        actions.setPatients(updated);
+        actions.setPatients(upsertListItem(state.patients, { ...patient, ...patientData }));
         if (oldName !== patientData.name) actions.renamePatientRefs(oldName, patientData.name);
         ui.successMessage = `${t('dash.patients.updatedSuccessPrefix')} « ${patientData.name} » ${t('dash.patients.updatedSuccessSuffix')}`;
       } else {
         const newPatient = { id: Date.now(), ...patientData, createdAt: new Date().toISOString() };
-        actions.setPatients([newPatient, ...state.patients]);
+        actions.setPatients(upsertListItem(state.patients, newPatient));
         ui.currentPage = 1;
         ui.successMessage = `${t('dash.patients.addedSuccessPrefix')} « ${patientData.name} » ${t('dash.patients.addedSuccessSuffix')}`;
       }
@@ -588,7 +561,7 @@
     document.getElementById('pd-edit').addEventListener('click', () => openPatientForm(patient, state, actions, rerender));
     document.getElementById('pd-delete').addEventListener('click', () => {
       actions.confirmDelete(patient.name, 'dash.patients.deleteItemType', () => {
-        actions.setPatients(state.patients.filter((p) => p.id !== patient.id));
+        actions.setPatients(removeListItem(state.patients, patient.id));
         ui.detailPatientId = null;
         ui.successMessage = `${t('dash.patients.deletedSuccessPrefix')} « ${patient.name} » ${t('dash.patients.deletedSuccessSuffix')}`;
         rerender();
@@ -871,7 +844,14 @@
               </table>
             </div>
 
-            ${renderPagination(ui.currentPage, filtered.length, ui.itemsPerPage)}
+            ${renderPagination({
+              page: ui.currentPage,
+              totalItems: filtered.length,
+              itemsPerPage: ui.itemsPerPage,
+              sizeId: 'patients-page-size',
+              prevId: 'patients-prev',
+              nextId: 'patients-next',
+            })}
           </section>
         </section>
       `;
@@ -933,7 +913,7 @@
           const p = state.patients.find((it) => String(it.id) === btn.getAttribute('data-p-del'));
           if (!p) return;
           actions.confirmDelete(p.name, 'dash.patients.deleteItemType', () => {
-            actions.setPatients(state.patients.filter((it) => it.id !== p.id));
+            actions.setPatients(removeListItem(state.patients, p.id));
             ui.successMessage = `${t('dash.patients.deletedSuccessPrefix')} « ${p.name} » ${t('dash.patients.deletedSuccessSuffix')}`;
             rerender();
           });

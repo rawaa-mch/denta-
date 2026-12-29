@@ -1,9 +1,9 @@
-﻿'use strict';
+'use strict';
 
 // Section Gestion du stock : KPIs, barre de répartition, alertes, CRUD, +/- quantité, CSV
 (function () {
   const { t } = window.DentaI18n;
-  const { escapeHtml, formaterMontant, comparerValeurs, exporterCSV } = window.DentaUtils;
+  const { escapeHtml, formaterMontant, comparerValeurs, exporterCSV, renderPagination, upsertListItem, removeListItem } = window.DentaUtils;
 
   const ui = {
     activeFilter: 'all',
@@ -123,9 +123,7 @@
         unit,
         unitPrice,
       };
-      actions.setInventory(
-        isEdit ? state.inventory.map((it) => (it.id === item.id ? product : it)) : [...state.inventory, product]
-      );
+      actions.setInventory(upsertListItem(state.inventory, product, 'id', false));
       ui.successMessage = isEdit
         ? `${t('dash.inventory.updatedPrefix')} « ${product.name} »${t('dash.inventory.updatedSuffix')}`
         : `${t('dash.inventory.addedPrefix')} « ${product.name} »${t('dash.inventory.addedSuffix')}`;
@@ -175,7 +173,7 @@
           document.getElementById('id-print').addEventListener('click', () => window.print());
           document.getElementById('id-del').addEventListener('click', () => {
             actions.confirmDelete(item.name, 'dash.inventory.deleteItemType', () => {
-              actions.setInventory(state.inventory.filter((it) => it.id !== item.id));
+              actions.setInventory(removeListItem(state.inventory, item.id));
               ui.detailId = null;
               ui.successMessage = `${t('dash.inventory.deletedPrefix')} « ${item.name} »${t('dash.inventory.deletedSuffix')}`;
               rerender();
@@ -388,30 +386,14 @@
               </table>
             </div>
 
-            ${
-              filtered.length
-                ? `
-              <div class="inventory-table-footer">
-                <div class="pagination-bar">
-                  <label class="pagination-size">${escapeHtml(t('common.show'))}
-                    <select id="inv-page-size">
-                      <option value="10" ${ui.itemsPerPage === 10 ? 'selected' : ''}>10</option>
-                      <option value="25" ${ui.itemsPerPage === 25 ? 'selected' : ''}>25</option>
-                      <option value="50" ${ui.itemsPerPage === 50 ? 'selected' : ''}>50</option>
-                    </select>
-                    ${escapeHtml(t('common.itemsPerPage'))}
-                  </label>
-                  <span>${escapeHtml(t('dash.pagination.showing'))} ${(ui.currentPage - 1) * ui.itemsPerPage + 1} ${escapeHtml(t('dash.pagination.to'))} ${Math.min(ui.currentPage * ui.itemsPerPage, filtered.length)} ${escapeHtml(t('dash.pagination.of'))} ${filtered.length}</span>
-                  <div class="pagination-controls">
-                    <button type="button" class="pagination-btn" id="inv-prev-page" ${ui.currentPage <= 1 ? 'disabled' : ''}><i class="bi bi-chevron-left"></i> ${escapeHtml(t('common.prev'))}</button>
-                    <span class="pagination-page-info">${escapeHtml(t('common.page'))} ${ui.currentPage} / ${maxPage}</span>
-                    <button type="button" class="pagination-btn" id="inv-next-page" ${ui.currentPage >= maxPage ? 'disabled' : ''}>${escapeHtml(t('common.next'))} <i class="bi bi-chevron-right"></i></button>
-                  </div>
-                </div>
-              </div>
-            `
-                : ''
-            }
+            ${filtered.length ? `<div class="inventory-table-footer">${renderPagination({
+              page: ui.currentPage,
+              totalItems: filtered.length,
+              itemsPerPage: ui.itemsPerPage,
+              sizeId: 'inv-page-size',
+              prevId: 'inv-prev-page',
+              nextId: 'inv-next-page',
+            })}</div>` : ''}
           </section>
         </section>
       `;
@@ -482,7 +464,7 @@
           const item = state.inventory.find((it) => String(it.id) === btn.getAttribute('data-i-del'));
           if (!item) return;
           actions.confirmDelete(item.name, 'dash.inventory.deleteItemType', () => {
-            actions.setInventory(state.inventory.filter((it) => it.id !== item.id));
+            actions.setInventory(removeListItem(state.inventory, item.id));
             ui.successMessage = `${t('dash.inventory.deletedPrefix')} « ${item.name} »${t('dash.inventory.deletedSuffix')}`;
             rerender();
           });

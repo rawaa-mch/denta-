@@ -3,7 +3,7 @@
 // Pages Login & Register (authentification de démonstration via localStorage)
 (function () {
   const { t, onLangChange } = window.DentaI18n;
-  const { escapeHtml, readList } = window.DentaUtils;
+  const { escapeHtml, readList, saveList } = window.DentaUtils;
 
   const defaultUsers = [
     { email: 'admin@app.com', password: 'admin123', role: 'admin', name: 'Dr. Admin' },
@@ -41,7 +41,7 @@
 
           const user = allUsers.find((u) => u.email === email && u.password === password);
           if (user) {
-            localStorage.setItem('session', JSON.stringify(user));
+            saveList('session', user);
             window.location.href = user.role === 'admin' ? 'dashboard.html' : 'index.html';
           } else {
             showError(loginError, 'login.errorInvalid');
@@ -88,8 +88,8 @@
           }
 
           const newUser = { name, email, password, role: 'user' };
-          localStorage.setItem('registeredUsers', JSON.stringify([...registeredUsers, newUser]));
-          localStorage.setItem('session', JSON.stringify(newUser));
+          saveList('registeredUsers', [...registeredUsers, newUser]);
+          saveList('session', newUser);
           window.location.href = 'index.html';
         } catch (err) {
           console.error(err);
